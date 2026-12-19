@@ -63,12 +63,57 @@
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=de4e5aa5">
 <link rel="stylesheet" href="css/ny.css?v=ec62e4fb" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=c1202a96" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=85131d6e" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="index">
 <div id="site-header"></div>
 <main id="main">
+  <div class="fs"><div class="wrap">
+    <section class="fs-find" aria-labelledby="fsTitle">
+      <h1 class="fs-title" id="fsTitle">Finn fotograf, videograf og dronepilot</h1>
+      <div class="fs-search-row">
+        <form class="fs-search" action="sok" role="search">
+          <span class="fs-si" data-ic="search" aria-hidden="true"></span>
+          <label class="sr" for="q">Hva trenger du?</label>
+          <input id="q" name="q" maxlength="100" placeholder="Fotograf, video eller drone" autocomplete="off">
+          <button type="submit">Søk</button>
+        </form>
+        <a class="fs-kart" href="kart" aria-label="Kart"><span data-ic="map" aria-hidden="true"></span><span>Kart</span></a>
+      </div>
+      <ul class="fs-cats" id="fsCats" aria-label="Kategorier"></ul>
+    </section>
+
+    <section class="fs-sec">
+      <div class="fs-head"><h2>Frilansere nær deg</h2><a href="sok">Se alle</a></div>
+      <!-- Grå flater til kortene er hentet, like dem H.skel lager i js/app.js -->
+      <div class="fs-grid" id="fsCards" data-skel="cards:4" aria-busy="true"><div class="cards" style="grid-column:1/-1"><div><div class="sk sk-img"></div><div class="sk sk-line w60"></div><div class="sk sk-line w40"></div></div><div><div class="sk sk-img"></div><div class="sk sk-line w60"></div><div class="sk sk-line w40"></div></div><div><div class="sk sk-img"></div><div class="sk sk-line w60"></div><div class="sk sk-line w40"></div></div><div><div class="sk sk-img"></div><div class="sk sk-line w60"></div><div class="sk sk-line w40"></div></div></div></div>
+    </section>
+
+    <!-- Vises bare når det finnes ledige oppdrag -->
+    <section class="fs-sec" id="fsJobsSec" hidden>
+      <div class="fs-head"><h2>Ledige oppdrag</h2><a href="oppdrag">Se alle</a></div>
+      <div class="stack list" id="fsJobs"></div>
+    </section>
+
+    <section class="fs-end">
+      <div>
+        <h2>Trenger du foto eller film?</h2>
+        <p>Søk blant frilanserne, eller legg ut oppdraget og få tilbud. Pengene holdes til du har godkjent leveransen.</p>
+        <div class="fs-act"><a class="btn primary sm" href="ny-annonse">Legg ut oppdrag</a><a class="fs-more" href="slik-fungerer-det">Slik fungerer det</a></div>
+      </div>
+      <div>
+        <h2>Er du fotograf eller videograf?</h2>
+        <p>Lag profil gratis, så kan kunder i nærheten finne deg. Freelio tar 5&nbsp;% når du får betalt.</p>
+        <div class="fs-act"><a class="btn soft sm" href="bli-frilanser">Bli frilanser</a></div>
+      </div>
+    </section>
+  </div></div>
+</main>
+
+<!-- Forsiden for ?design=ny og ?design=gammel. Byttes inn med en gang, før noe hentes fra databasen,
+     så ingen ser feil forside mens siden laster. Stilene for forsiden over ligger i css/finn.css. -->
+<template id="forside-ny">
   <section class="hero"><div class="wrap hero-in">
     <h1>Finn fotografen eller videografen du trenger.</h1>
     <p>Lokale fotografer og videografer. Se arbeidet, sammenlign og book. Pengene utbetales først når jobben er levert.</p>
@@ -113,57 +158,21 @@
       </div>
     </section>
   </div>
-</main>
-
-<!-- Forsiden i det FINN-inspirerte designet (?design=finn, eller STANDARD = 'finn' i js/design.js).
-     Settes inn i <main> i stedet for forsiden over. Stilene ligger i css/finn.css. -->
-<template id="forside-finn">
-  <div class="fs"><div class="wrap">
-    <section class="fs-find" aria-labelledby="fsTitle">
-      <h1 class="fs-title" id="fsTitle">Finn fotograf, videograf og dronepilot</h1>
-      <div class="fs-search-row">
-        <form class="fs-search" action="sok" role="search">
-          <span class="fs-si" data-ic="search" aria-hidden="true"></span>
-          <label class="sr" for="q">Hva trenger du?</label>
-          <input id="q" name="q" maxlength="100" placeholder="Fotograf, video eller drone" autocomplete="off">
-          <button type="submit">Søk</button>
-        </form>
-        <a class="fs-kart" href="kart" aria-label="Kart"><span data-ic="map" aria-hidden="true"></span><span>Kart</span></a>
-      </div>
-      <ul class="fs-cats" id="fsCats" aria-label="Kategorier"></ul>
-    </section>
-
-    <section class="fs-sec">
-      <div class="fs-head"><h2>Frilansere nær deg</h2><a href="sok">Se alle</a></div>
-      <div class="fs-grid" id="fsCards" data-skel="cards:4"></div>
-    </section>
-
-    <!-- Vises bare når det finnes ledige oppdrag -->
-    <section class="fs-sec" id="fsJobsSec" hidden>
-      <div class="fs-head"><h2>Ledige oppdrag</h2><a href="oppdrag">Se alle</a></div>
-      <div class="stack list" id="fsJobs"></div>
-    </section>
-
-    <section class="fs-end">
-      <div>
-        <h2>Trenger du foto eller film?</h2>
-        <p>Søk blant frilanserne, eller legg ut oppdraget og få tilbud. Pengene holdes til du har godkjent leveransen.</p>
-        <div class="fs-act"><a class="btn primary sm" href="ny-annonse">Legg ut oppdrag</a><a class="fs-more" href="slik-fungerer-det">Slik fungerer det</a></div>
-      </div>
-      <div>
-        <h2>Er du fotograf eller videograf?</h2>
-        <p>Lag profil gratis, så kan kunder i nærheten finne deg. Freelio tar 5&nbsp;% når du får betalt.</p>
-        <div class="fs-act"><a class="btn soft sm" href="bli-frilanser">Bli frilanser</a></div>
-      </div>
-    </section>
-  </div></div>
 </template>
+<script>if (document.documentElement.dataset.design !== 'finn') document.getElementById('main').innerHTML = document.getElementById('forside-ny').innerHTML;</script>
 <div id="site-footer"></div>
 <script src="js/logo.js?v=e81a0a03"></script>
 <script src="js/data.js?v=13ca9b41"></script>
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
 <script src="js/app.js?v=8b6744b0"></script>
+<script>
+// Ikoner og kategorier trenger ikke databasen, så de tegnes før resten er hentet
+if (document.getElementById('fsCats')) {
+  document.querySelectorAll('.fs [data-ic]').forEach((e) => { e.innerHTML = H.icon(e.dataset.ic, 20, 1.8); });
+  document.getElementById('fsCats').innerHTML = HDATA.CATS.map((c) => `<li><a href="sok?kat=${c.id}"><span class="fs-ci">${H.icon(c.icon, 26, 1.4)}</span><span class="fs-cl">${c.name}</span></a></li>`).join('');
+}
+</script>
 <script src="js/cloud.js?v=fdd55e46"></script>
 <script type="text/freelio">
 // Forsiden i det FINN-inspirerte designet: samme data og samme knapper (lagre, lenker, søk), annet utseende
@@ -183,18 +192,14 @@ const fsCard = (f) => {
 // Forsiden: Ole Theiste først og Martinus Halvorsen helt sist. Resten i samme rekkefølge som frilanserlistene.
 const fsPlass = (f) => { const n = String(f.name || '').trim().toLowerCase(); return n === 'ole theiste' ? -1 : n === 'martinus halvorsen' ? 1 : 0; };
 const forsideFinn = () => {
-  document.querySelectorAll('.fs [data-ic]').forEach((e) => { e.innerHTML = H.icon(e.dataset.ic, +e.dataset.s || 20, e.dataset.s ? 2 : 1.8); });
-  document.getElementById('fsCats').innerHTML = HDATA.CATS.map((c) => `<li><a href="sok?kat=${c.id}"><span class="fs-ci">${H.icon(c.icon, 26, 1.4)}</span><span class="fs-cl">${c.name}</span></a></li>`).join('');
   const top = H.all().slice().sort((a, b) => fsPlass(a) - fsPlass(b)).slice(0, 8);
   document.getElementById('fsCards').innerHTML = top.map(fsCard).join('') || '<p class="muted" style="grid-column:1/-1;margin:0">Ingen frilansere ennå.</p>';
   const jobs = H.openJobs().slice(0, 3);
   document.getElementById('fsJobs').innerHTML = jobs.map(H.jobRow).join('');
   document.getElementById('fsJobsSec').hidden = !jobs.length;
 };
-if (document.documentElement.dataset.design === 'finn') {
-  document.getElementById('main').innerHTML = document.getElementById('forside-finn').innerHTML;
-  H.boot(forsideFinn);
-} else H.boot(() => {
+if (document.documentElement.dataset.design === 'finn') H.boot(forsideFinn);
+else H.boot(() => {
   document.getElementById('popular').innerHTML = ['Bryllupsfotograf', 'Dronefilm', 'Produktbilder', 'Reklamefilm'].map((t) => `<a class="chip" href="sok?q=${encodeURIComponent(t)}">${t}</a>`).join('');
   const all = H.all();
   document.getElementById('cats').innerHTML = HDATA.CATS.map((c) => `<a class="cat" href="sok?kat=${c.id}"><span class="ico">${H.icon(c.icon, 30, 1.5)}</span>${c.name}</a>`).join('');

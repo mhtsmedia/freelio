@@ -1,8 +1,7 @@
 /* FINN-inspirert design for hele nettsiden. Lastes etter style.css og ny.css, og brukes bare når
    js/design.js velger designet 'finn' (STANDARD = 'finn' for alle, eller ?design=finn for deg selv).
    Tilbake til det vanlige designet: STANDARD = 'ny', eller ?design=ny.
-   Bare utseendet endres. HTML og JS er de samme som i det nye designet, unntatt forsiden (index.html,
-   <template id="forside-finn">).
+   Bare utseendet endres. HTML og JS er de samme som i det nye designet, unntatt forsiden (index.html).
    Mål fra FINN: 948 px innhold på alle sider, 48 px søkefelt, 32 px ikoner og kort på rundt 225 px.
    Fargene er de samme som i det nye designet (skifer), så lys og mørk modus virker som før. */
 
@@ -72,10 +71,13 @@ html[data-design="finn"] .two{gap:32px}
 }
 
 /* =====================================================================
-   FORSIDEN (bare index.html, markup i <template id="forside-finn">)
+   FORSIDEN (bare index.html)
    ===================================================================== */
 html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
 .fs a:not(.btn){text-decoration:none}
+/* Før skriptene er lastet: hold av plass til toppmenyen (med «Meld feil»-stripen) og kategoriene, så siden ikke hopper */
+html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px}
+.fs-cats:empty{min-height:104px}
 
 /* overskrift og søk */
 .fs-find{padding-top:48px}
@@ -109,6 +111,10 @@ html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
 
 /* frilanserkort */
 .fs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 16px}
+/* mens kortene hentes: grå flater med samme mål som kortene, så siden under ikke hopper */
+.fs-grid .cards{grid-template-columns:subgrid;gap:inherit}
+.fs-grid .cards > div{padding-bottom:70px}
+.fs-grid .sk-img{aspect-ratio:1/1;border-radius:6px}
 .fs-card{position:relative;min-width:0}
 .fs-card .ph{display:block;aspect-ratio:1/1;border-radius:6px;overflow:hidden}
 .fs-card .ph > .fs-av{position:absolute;left:8px;bottom:8px;z-index:2;width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--bg);background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -143,6 +149,7 @@ html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
   .fs-end{gap:40px}
   .fs-find{padding-top:36px}
   .fs-cats{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}
+  .fs-cats:empty{min-height:220px}
   .fs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
@@ -156,6 +163,7 @@ html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
   .fs-kart span:last-child{display:none}
   .fs-kart svg{width:24px;height:24px}
   .fs-cats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:2px;margin-top:20px}
+  .fs-cats:empty{min-height:253px}
   .fs-cats a{padding:8px 4px;font-size:13px;gap:6px}
   .fs-ci{width:44px;height:44px}
   .fs-ci svg{width:22px;height:22px}
@@ -163,7 +171,8 @@ html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
   .fs-head{margin-bottom:14px}
   .fs-head h2{font-size:20px}
   .fs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
-  .fs-card .ph{aspect-ratio:5/4}
+  .fs-card .ph,.fs-grid .sk-img{aspect-ratio:5/4}
+  .fs-grid .cards > div{padding-bottom:54.5px}
   .fs-fav{top:6px;right:6px;width:30px;height:30px}
   .fs-fav svg{width:16px;height:16px}
   .fs-card .ph > .fs-av{left:6px;bottom:6px;width:28px;height:28px}
