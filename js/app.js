@@ -176,7 +176,9 @@
     if (String(key).startsWith('c:')) { const p = (S.partners || {})[key] || { name: 'Kunde' }; return { id: key, name: p.name, photo: p.photo || null, ini: String(p.name).split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(), col: '#5B5F97', resp: '', customer: true, gone: !!p.gone }; }
     return H.byId(key);
   };
-  H.ratingTxt = (f) => (f.reviews > 0 ? H.num((+f.rating).toFixed(1)) : 'Ny');
+  H.ratingTxt = (f) => (f.reviews > 0 ? H.num((+f.rating).toFixed(1)) : 'Ingen omtaler');
+  // Stjerne og snitt til kort og lister. Uten omtaler vises ingenting.
+  H.rate = (f) => (f.reviews > 0 ? `${H.star(12)} ${H.ratingTxt(f)}` : '');
   H.priceTxt = (f) => 'fra ' + H.kr(f.from) + H.esc(f.unit || '');
   // Standardfargen fra Bli frilanser (#0B6E5F) følger fargen i designet som er i bruk
   H.avatar = (f, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;background:${f.col === '#0B6E5F' ? 'var(--av-default,#0B6E5F)' : /^#[0-9a-f]{3,8}$/i.test(f.col) ? f.col : '#5B5F97'};font-size:${Math.round(s * 0.36)}px">${f.photo ? `<img src="${H.esc(f.photo)}" alt="" loading="lazy">` : H.esc(f.ini || '?')}</span>`;
@@ -193,6 +195,23 @@
   };
 
   /* ---------- bilder (profil og portefølje) ---------- */
+  // Krymper et bilde før det tegnes i endelig størrelse. Tegnes et stort bilde rett ned i et lite, hopper nettleseren
+  // over de fleste pikslene, og da ser bildet mye mer kornete ut enn originalen. Her halveres det i stedet til det er
+  // under dobbelt så stort som målet, så hver piksel blir et snitt av de den erstatter. Virker likt i alle nettlesere.
+  // w og h er størrelsen på src, k er hvor mye det skal krympes. Tegn resultatet med bredde og høyde, og med g.imageSmoothingQuality = 'high'.
+  H.shrink = (src, w, h, k) => {
+    let last = null;
+    while (k <= 0.5) {
+      // Safari på iPhone klarer ikke lerret på over 16 millioner piksler, så veldig store bilder tar et lengre første steg
+      let n = 2; while ((w / n) * (h / n) > 16e6) n *= 2;
+      if (k * n > 1) break;
+      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w / n)); cv.height = Math.max(1, Math.round(h / n));
+      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, cv.width, cv.height);
+      if (last) last.width = last.height = 0; // frigjør minnet med en gang
+      src = last = cv; w = cv.width; h = cv.height; k *= n;
+    }
+    return src;
+  };
   H.resizeImage = async (file, max, square = false, q = 0.82) => {
     if (!file || !/^image\//.test(file.type)) throw new Error('Velg en bildefil (JPG, PNG eller WebP).');
     let bmp;
@@ -203,7 +222,8 @@
     if (square) { const m = Math.min(w, h); sx = (w - m) / 2; sy = (h - m) / 2; sw = sh = m; }
     const k = Math.min(1, max / Math.max(sw, sh)), cw = Math.round(sw * k), ch = Math.round(sh * k);
     const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-    cv.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, cw, ch);
+    const g = cv.getContext('2d'), kx = cw / sw, ky = ch / sh; g.imageSmoothingQuality = 'high';
+    g.drawImage(H.shrink(bmp, w, h, k), -sx * kx, -sy * ky, w * kx, h * ky);
     const blob = await new Promise((r) => cv.toBlob((b) => (b && b.type === 'image/webp' ? r(b) : cv.toBlob(r, 'image/jpeg', q)), 'image/webp', q));
     return { blob, w: cw, h: ch };
   };
@@ -221,7 +241,8 @@
       v.onseeked = () => {
         const k = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
         c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
-        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+        g.drawImage(H.shrink(v, v.videoWidth, v.videoHeight, k), 0, 0, c.width, c.height);
         c.toBlob((b) => { clearTimeout(stop); URL.revokeObjectURL(u); b ? res({ blob: b, w: v.videoWidth, h: v.videoHeight, dur: Math.round(v.duration) }) : rej(new Error('Kunne ikke lage forhåndsvisning.')); }, 'image/jpeg', 0.82);
       };
     });
@@ -255,7 +276,7 @@
       if (o.overlay) {
         // Tegner hvert bilde på et lerret og legger laget oppå. Laget lages bare én gang.
         const lay = o.overlay(width, height), cv = document.createElement('canvas'); cv.width = width; cv.height = height;
-        const g = cv.getContext('2d');
+        const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
         Object.assign(video, { forceTranscode: true, processedWidth: width, processedHeight: height, process: (s) => { s.drawWithFit(g, { fit: 'fill' }); g.drawImage(lay, 0, 0); return cv; } });
       }
       const conv = await MB.Conversion.init({ input: src, output, video, audio: { bitrate: audioBr }, showWarnings: false });
@@ -366,7 +387,8 @@
         const cv = document.createElement('canvas'); cv.width = OUTW; cv.height = OUTH;
         const g = cv.getContext('2d'), k = OUTW / V, s = base * zoom * k;
         g.fillStyle = '#fff'; g.fillRect(0, 0, OUTW, OUTH);
-        g.translate(OUTW / 2 + x * k, OUTH / 2 + y * k); g.scale(s, s); g.drawImage(src, -iw / 2, -ih / 2);
+        g.translate(OUTW / 2 + x * k, OUTH / 2 + y * k); g.scale(s, s);
+        g.imageSmoothingQuality = 'high'; g.drawImage(H.shrink(src, iw, ih, s), -iw / 2, -ih / 2, iw, ih);
         const state = { zoom, rx: x / V, ry: y / VH, rot };
         const done = (b) => { if (b) b.cropState = state; finish(b); };
         cv.toBlob((b) => (b && b.type === 'image/webp' ? done(b) : cv.toBlob(done, 'image/jpeg', 0.88)), 'image/webp', 0.88);
@@ -447,7 +469,7 @@
       ${H.carousel(f, opts.cat) || H.ph(f, 'card', '', 'a', `href="frilanser?id=${f.id}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}"`)}
       <button class="ibtn heart" data-a="save" data-v="${f.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern fra lagrede' : 'Lagre'} ${H.esc(f.name)}" style="color:${saved ? 'var(--like)' : 'var(--fg)'}">${H.icon('heart', 18, 1.8, saved ? 'currentColor' : 'none')}</button>
       ${opts.cmp ? `<button class="cmp" data-a="cmp" data-v="${f.id}" aria-pressed="${inCmp}">${H.icon(inCmp ? 'check' : 'plus', 13, 2.4)} Sammenlign</button>` : ''}
-      <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a><span class="rate">${H.star(12)} ${H.ratingTxt(f)}</span></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a>${f.reviews > 0 ? `<span class="rate">${H.rate(f)}</span>` : ''}</div>
       <span class="meta">${H.esc(f.role)} · ${H.esc(f.area)}</span>
       <span class="price">${H.priceTxt(f)}</span>
     </article>`;
@@ -921,11 +943,11 @@
 
   /* ---------- toppmeny og bunntekst ---------- */
   const page = document.body.dataset.page || '';
-  // Stripe øverst på sidene så lenge Meld feil er på (H.BUGS). Kan skjules til fanen lukkes.
-  // Ikke på sider som fyller hele skjermen (meldinger og kart), der ligger lenken i menyen.
+  // Stripe øverst på forsiden så lenge Meld feil er på (H.BUGS). Skjuler du den, blir den borte.
+  // På de andre sidene ligger «Meld feil» i menyen og bunnteksten.
   const bugbar = () => {
-    if (!H.BUGS || ['meld-feil', 'meldinger', 'kart'].includes(page)) return '';
-    try { if (sessionStorage.getItem('freelio:feilstripe')) return ''; } catch (e) { /* privat modus */ }
+    if (!H.BUGS || page !== 'index') return '';
+    try { if (localStorage.getItem('freelio:feilstripe')) return ''; } catch (e) { /* privat modus */ }
     return `<div class="bugbar"><div class="wrap bugbar-in">${H.icon('bug', 18)}<span class="grow"><b>Freelio er i testfasen.</b><span class="bugbar-more"> Ser du noe som ikke virker, vil vi gjerne vite det.</span></span><a class="bugbar-btn" href="${H.bugLink()}">Meld feil</a><button class="ibtn bugbar-x" type="button" data-a="hideBugbar" aria-label="Skjul stripen" title="Skjul">${H.icon('close', 16, 2)}</button></div></div>`;
   };
   /* ---------- toppmeny i det nye designet ----------
@@ -1039,20 +1061,13 @@
     el.innerHTML = `<footer class="foot"><div class="wrap">
       <div class="foot-in">
         <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Finn, sammenlign og lei lokale frilansere. Pengene utbetales først når jobben er levert.</p></div>
-        <nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="cookies">Cookies</a></nav>
+        <nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
       </div>
       <div class="foot-bottom"><span>© 2026 Freelio</span><span>Betaling er ikke koblet på ennå. Ingen penger trekkes.</span></div>
     </div></footer>`;
   };
-  H.mountCookie = (force) => {
-    if (S.cookie && !force) return;
-    let el = document.getElementById('cookie');
-    if (!el) { el = document.createElement('div'); el.id = 'cookie'; el.className = 'cookie'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cookies'); document.body.appendChild(el); }
-    // Freelio bruker bare lagring som trengs for at siden skal virke (innlogging og innstillinger). Det krever ikke samtykke,
-    // så det er ingenting å godta. Kommer det statistikk eller reklame senere, må det spørres om samtykke her først.
-    el.innerHTML = `<b style="font-size:15px">Cookies</b><p class="small muted">Vi lagrer bare det som trengs for at siden skal virke, som innloggingen og innstillingene dine. Ingen statistikk, sporing eller reklame. <a href="cookies">Les mer</a></p>
-      <div class="row"><button class="btn primary sm" data-a="cookie" data-v="ok">Greit</button></div>`;
-  };
+  // Freelio bruker bare lagring som trengs for at siden skal virke, så det er ingenting å samtykke til og ingen boks å trykke bort.
+  // Kommer det statistikk eller reklame senere, må det spørres om samtykke her først. Se cookies.html.
 
   /* ---------- felles handlinger ---------- */
   const popIn = (sel) => requestAnimationFrame(() => { const n = document.querySelector(sel); if (n) n.classList.add('pop'); });
@@ -1088,12 +1103,7 @@
       } catch (e) { H.toast(e.message || 'Kunne ikke åpne bildet'); }
     },
     photoRemove: () => { const old = S.user && S.user.photo; H.dropImage(S.user && S.user.photoSrc); if (S.user) { S.user.photoSrc = null; S.user.photoCrop = null; } if (H.savePhotoMeta) H.savePhotoMeta(null, null); if (S.user) S.user.photo = null; if (S.profile) S.profile.photo = null; H.save(); H.dropImage(old); H.mountHeader(); H.toast('Profilbildet er fjernet'); H.rerender(); },
-    cookie: (v) => {
-      S.cookie = v; S.cookies = { analyse: false, ads: false }; H.save();
-      const c = document.getElementById('cookie'); if (c) { c.classList.add('out'); setTimeout(() => c.remove(), 300); }
-    },
-    cookieSettings: () => H.mountCookie(true),
-    hideBugbar: () => { try { sessionStorage.setItem('freelio:feilstripe', '1'); } catch (e) { /* privat modus */ } const b = document.querySelector('.bugbar'); if (b) b.remove(); },
+    hideBugbar: () => { try { localStorage.setItem('freelio:feilstripe', '1'); } catch (e) { /* privat modus */ } const b = document.querySelector('.bugbar'); if (b) b.remove(); },
     save: (v) => {
       const i = S.saved.indexOf(v);
       if (i > -1) {
@@ -1144,7 +1154,7 @@
   H.LOAD_MS = 450;
   H.boot = (render) => {
     H.render = render || null;
-    H.mountHeader(); H.mountFooter(); H.mountCookie();
+    H.mountHeader(); H.mountFooter();
     const sk = render ? [...document.querySelectorAll('[data-skel]')] : [];
     const go = () => {
       document.body.classList.add('reveal');

@@ -179,7 +179,11 @@ select.inp{padding-right:8px}
 .fcard .heart{position:absolute;top:10px;right:10px;z-index:2;background:var(--bg);width:36px;height:36px;opacity:0;transform:scale(.9);transition:opacity .2s,transform .25s var(--ease)}
 .fcard:hover .heart,.fcard .heart[aria-pressed="true"],.fcard .heart:focus-visible{opacity:1;transform:none}
 @media (hover:none){.fcard .heart{opacity:1;transform:none}}
-.fcard .cmp{position:absolute;top:10px;left:10px;z-index:2;height:30px;border-radius:15px;border:0;background:var(--bg);color:var(--fg);font-size:12px;font-weight:700;padding:0 11px;display:flex;align-items:center;gap:6px;transition:background .2s,color .2s}
+.fcard .cmp{position:absolute;top:10px;left:10px;z-index:2;height:30px;border-radius:15px;border:0;background:var(--bg);color:var(--fg);font-size:12px;font-weight:700;padding:0 11px;display:flex;align-items:center;gap:6px;transition:background .2s,color .2s,opacity .2s}
+/* «Sammenlign» ligger ikke over alle bildene: den kommer når du holder musen over kortet. Uten mus brukes knappen på profilen. */
+.fcard .cmp[aria-pressed="false"]{opacity:0}
+.fcard:hover .cmp,.fcard .cmp:focus-visible{opacity:1}
+@media (hover:none){.fcard .cmp[aria-pressed="false"]{display:none}}
 .fcard .cmp[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .pop{animation:pop .35s var(--ease)}
 .meta{font-size:13px;color:var(--muted)}
@@ -246,7 +250,7 @@ select.inp{padding-right:8px}
 .stats div{display:flex;flex-direction:column;gap:0;padding:0}
 .stats b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .stats span{font-size:12px;color:var(--muted)}
-@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .gallery .ph{aspect-ratio:1/1;border-radius:10px;max-width:100%;transition:transform .5s var(--ease)}
 .gallery .ph:hover{transform:scale(1.02)}
@@ -373,9 +377,6 @@ select.inp{padding-right:8px}
 .seg [aria-pressed="true"],.seg [aria-current="page"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .empty{text-align:center;color:var(--muted);padding:56px 16px;display:flex;flex-direction:column;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:var(--radius);animation:fade .4s var(--ease)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100;background:var(--invert);color:var(--on-invert);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:var(--shadow);max-width:calc(100% - 32px);animation:toast .35s var(--ease)}
-.cookie{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:90;max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;animation:slide-up .5s var(--ease) .3s both}
-.cookie .row .btn{flex:1}
-.cookie.out{animation:slide-down .3s var(--ease) both}
 .prose{display:flex;flex-direction:column;gap:14px;max-width:68ch}
 .prose h2{margin-top:20px;font-size:19px}
 .prose ul,.prose ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
@@ -745,7 +746,7 @@ body[data-page="utforsk"] .feed-compose{max-width:640px}
 .ctr-sign{margin:4px 0 8px}
 .ctr-doc .ctr-sec h3{font-size:17px}
 @media print{
-  #site-header,#site-footer,.tabbar,.no-print,.cookie,.toast{display:none!important}
+  #site-header,#site-footer,.tabbar,.no-print,.toast{display:none!important}
   body{padding:0!important;background:#fff!important;color:#000!important}
   .ctr-doc{max-width:none}
 }
@@ -859,3 +860,21 @@ html,body{overflow-x:clip}
 .pf-ghost{transition:none}
 .or-line{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
 .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Slik fungerer det: overskriften til venstre, teksten til høyre */
+.how{padding-block:40px 24px}
+.how header{max-width:62ch}
+.how p{margin:0;max-width:62ch;color:var(--muted);line-height:1.6}
+.how header p{margin-top:12px;font-size:17px}
+.how section{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px 48px;margin-top:40px;padding-top:40px;border-top:1px solid var(--line)}
+.how h2{font-size:22px}
+.how h3{margin-bottom:4px}
+.how-in{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.how .sum{width:100%;max-width:420px;padding:0;border-radius:0;background:none;font-size:15px}
+.how .sum .tot{border-top-color:var(--line)}
+@media (max-width:760px){
+  .how{padding-block:24px 8px}
+  .how header p{font-size:16px}
+  .how section{grid-template-columns:minmax(0,1fr);margin-top:32px;padding-top:32px}
+  .how h2{font-size:20px}
+}

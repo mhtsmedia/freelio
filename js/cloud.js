@@ -19,6 +19,11 @@
 
   // Lenken fra «Glemt passord»-e-posten. Leses før Supabase rydder adressen.
   const hashQ = new URLSearchParams(location.hash.replace(/^#/, ''));
+  // Supabase sender folk til forsiden når adressen ikke står på listen over godkjente adresser.
+  // Skjemaet for nytt passord ligger på logg-inn, så send dem videre dit med lenken i behold.
+  if (document.body.dataset.page !== 'logg-inn' && (hashQ.get('type') === 'recovery' || hashQ.get('error_code') === 'otp_expired')) {
+    location.replace('logg-inn?nytt-passord=1' + location.hash); return;
+  }
   C.recovery = hashQ.get('type') === 'recovery' || new URLSearchParams(location.search).has('nytt-passord');
   C.linkError = hashQ.get('error_code') || hashQ.get('error') || '';
   const sb = (C.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey));
@@ -45,11 +50,13 @@
   // Innlogget bruker fra lagret økt, så menyen er riktig før dataene er hentet
   // Hvordan brukeren logget inn, og navnet vi kan vise før profilen er hentet
   const methodOf = (u) => ({ google: 'Google', phone: 'Telefon' })[(u.app_metadata || {}).provider] || 'E-post';
+  // Har kontoen e-post og passord? De som bare bruker Google eller telefon, har ikke noe passord å bytte.
+  const hasPass = (u) => { const m = u.app_metadata || {}; return (m.providers || [m.provider]).includes('email'); };
   const metaName = (u) => { const m = u.user_metadata || {}; return m.name || m.full_name || (u.email || '').split('@')[0] || 'Ny bruker'; };
   const sess = storedSession();
   if (sess && sess.user) {
     const u = sess.user;
-    S.user = { id: u.id, name: metaName(u), email: u.email, phone: u.phone, method: methodOf(u), since: dateTxt(u.created_at || Date.now()), adult: !!(u.user_metadata || {}).adult };
+    S.user = { id: u.id, name: metaName(u), email: u.email, phone: u.phone, method: methodOf(u), hasPass: hasPass(u), since: dateTxt(u.created_at || Date.now()), adult: !!(u.user_metadata || {}).adult };
   } else S.user = null;
 
   /* ---------- mapping mellom databasen og sidene ---------- */
@@ -122,7 +129,7 @@
       // Admin får også skjulte profiler fra databasen. De vises ikke i lister, men kan åpnes og vises igjen.
       D.HIDDEN = C.admin ? all.filter((f) => !f.published && f.id !== C.uid) : [];
       const p = must(prof);
-      S.user = Object.assign({}, S.user || {}, { id: C.uid, photo: (p && p.avatar_url) || null, name: (p && p.name) || (S.user && S.user.name) || 'Ny bruker', email: session.user.email, phone: session.user.phone, method: methodOf(session.user), since: dateTxt((p && p.created_at) || session.user.created_at) });
+      S.user = Object.assign({}, S.user || {}, { id: C.uid, photo: (p && p.avatar_url) || null, name: (p && p.name) || (S.user && S.user.name) || 'Ny bruker', email: session.user.email, phone: session.user.phone, method: methodOf(session.user), hasPass: hasPass(session.user), since: dateTxt((p && p.created_at) || session.user.created_at) });
       const meta = session.user.user_metadata || {};
       S.user.photoSrc = (S.user.photo && meta.avatar_src) || null; S.user.photoCrop = meta.avatar_crop || null;
       // Bekreftet at brukeren er over 18 år og godtar vilkårene (lagres på kontoen, se C.acceptTerms)
@@ -445,6 +452,13 @@
     if (r.error) throw r.error;
   };
   C.setPassword = async (password) => { const r = await sb.auth.updateUser({ password }); if (r.error) throw r.error; C.recovery = false; };
+  // Bytt passord når du er logget inn. Det nåværende passordet sjekkes først. Det gir også en fersk innlogging,
+  // som Supabase krever («Secure password change»). Andre enheter logges ut av Supabase når passordet endres.
+  C.changePassword = async (current, password) => {
+    const r = await sb.auth.signInWithPassword({ email: S.user.email, password: current });
+    if (r.error) throw /Invalid login credentials/i.test(r.error.message) ? new Error('Det nåværende passordet er ikke riktig.') : r.error;
+    await C.setPassword(password);
+  };
   // Google: sender brukeren til Google og tilbake til logg-inn
   C.signInGoogle = async (next) => {
     const back = location.href.replace(/[^/]*$/, '') + 'logg-inn?fra=google' + (next ? '&neste=' + encodeURIComponent(next) : '');
@@ -489,6 +503,7 @@
     if (/Email not confirmed/i.test(m)) return 'Du må bekrefte e-posten din først. Sjekk innboksen.';
     if (/sending (confirmation|magic link|recovery)? ?e-?mail|error sending/i.test(m)) return 'Vi fikk ikke sendt bekreftelses-e-posten. Prøv igjen om litt, eller meld fra til oss.';
     if (/different from the old|same as the old|same_password/i.test(m)) return 'Det nye passordet må være forskjellig fra det gamle.';
+    if (/requires? (recent login|reauthentication)|reauthentication/i.test(m)) return 'Logg ut og inn igjen, og prøv på nytt.';
     if (/at least \d+|Password should/i.test(m)) return 'Passordet må ha minst 8 tegn.';
     if (/session missing|not authenticated|Auth session/i.test(m)) return 'Lenken er ugyldig eller utløpt. Be om en ny lenke.';
     if (/valid email|invalid format/i.test(m)) return 'Skriv inn en gyldig e-postadresse.';
