@@ -1,3 +1,10 @@
+/* Sikker tilkobling: sender http://freelio.no videre til https://freelio.no.
+   GitHub Pages gjør det samme når «Enforce HTTPS» er slått på. Dette er en ekstra sperre. */
+(function () {
+  if (location.protocol === 'http:' && /(^|\.)freelio\.no$/.test(location.hostname)) {
+    location.replace('https://freelio.no' + location.pathname + location.search + location.hash);
+  }
+})();
 /* Fine adresser: freelio.no/om i stedet for freelio.no/om.html, og freelio.no/ i stedet for freelio.no/index.html.
    GitHub Pages viser om.html når noen går til /om, så lenkene på siden har ikke .html.
    Gamle lenker og bokmerker med .html virker fortsatt. Her ryddes bare adressefeltet. */
