@@ -92,6 +92,8 @@ python3 tools/server.py
 
 Siden er lagt inn i Google Search Console som domenet freelio.no. Der sender du inn `https://freelio.no/sitemap.xml`.
 
+Filen `googlecdf507a2e116d35d.html` viser Google at kontoen bak Google-innloggingen eier siden. Ikke slett den: Google trenger den for å vise navnet Freelio når noen logger inn med Google.
+
 ## Publiser med GitHub Pages
 
 Kjør `python3 tools/versjon.py` før hver push. Den gir CSS- og JS-filene et nytt versjonsnummer, så nettleseren ikke bruker en gammel kopi.
