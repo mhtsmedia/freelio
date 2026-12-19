@@ -2,7 +2,7 @@
 
 Markedsplass der folk finner, sammenligner og leier lokale fotografer og videografer. Flere fagfelt kommer senere. Pengene skal holdes av en betalingspartner til jobben er levert og godkjent. Freelio tar 5 % av hvert oppdrag.
 
-Live: https://mhtsmedia.github.io/freelio/
+Live: https://freelio.no/
 
 Nettsiden bruker Supabase til kontoer, frilanserprofiler, oppdrag, tilbud, bestillinger, meldinger, omtaler og leveransefiler. Betaling er fortsatt simulert. Er databasen ikke satt opp, kjører siden i demo-modus med data i nettleseren.
 
@@ -84,7 +84,13 @@ python3 tools/server.py
 
 ## Søkemotorer (SEO)
 
-- `sitemap.xml` lister de offentlige sidene. Legg til nye offentlige sider der.
+- `sitemap.xml` lister de offentlige sidene. Legg til nye offentlige sider der, og endre `lastmod` når innholdet på en side er endret.
+- Fagfeltene har egne sider (`bilfotograf.html`, `bryllupsfotograf.html` og så videre) med egen tekst, frilansere og priser. `page:` i `js/data.js` sier hvilken side et fagfelt har. «Produkt» og «Sosiale medier» har ingen egen side ennå. Lag den når det finnes frilansere og nok å skrive. Ikke lag én side per by med samme tekst, det regner Google som spam.
+- Frilanserprofiler får egen tittel, beskrivelse og strukturert data fra `seo()` i `frilanser.html`.
+- Enkeltoppdrag (`annonse.html`) har `noindex`, fordi de er kortlivede og skrevet av privatpersoner.
+- `img/deling.png` (1200 x 630) vises når noen deler en lenke til siden.
+- Kjør `python3 tools/seo-sjekk.py` før hver push. Den sier fra om manglende titler, døde lenker, feil i strukturert data og sider som mangler i `sitemap.xml`.
+- Kjør `python3 tools/indexnow.py` etter at endringene er ute. Den sier fra til Bing og andre søkemotorer som bruker IndexNow. Google bruker ikke IndexNow. Filen `8231bc67c4cba0d0c84f6df84a3138c7.txt` er nøkkelen. Den er offentlig og skal ligge der.
 - `robots.txt` slipper inn alle søkemotorer og peker til sitemap.
 - `llms.txt` beskriver Freelio i ren tekst for AI-tjenester. Hold faktaene der like som på siden.
 - Sider som krever innlogging, har `<meta name="robots" content="noindex">`, så de ikke dukker opp i Google.
@@ -126,6 +132,7 @@ Settings → Pages → Deploy from a branch → `main` / root. GitHub Pages på 
 | Slik fungerer det, trygg betaling og priser | `slik-fungerer-det.html` | Nei |
 | Hjelpesenter med FAQ og kontaktskjema | `hjelp.html` | Nei |
 | Meld feil (midlertidig, mens Freelio testes). Admin ser innsendte feil nederst | `meld-feil.html?fra=` | Nei |
+| Fagfelt: hva du bør avklare, pris og frilansere | `bilfotograf.html`, `bryllupsfotograf.html`, `portrettfotograf.html`, `eventfotograf.html`, `boligfotograf.html`, `dronefotograf.html`, `videograf.html` | Nei |
 | Om, vilkår, frilansvilkår, personvern, cookies, 404 | `om.html`, `vilkar.html`, `frilansvilkar.html`, `personvern.html`, `cookies.html`, `404.html` | Nei |
 | Saker hos Freelio (bare admin) | `saker.html` | Ja |
 

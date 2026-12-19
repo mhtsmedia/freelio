@@ -108,6 +108,8 @@
     if ('free' in f) f.free = f.free === true;
     return f;
   };
+  // Lenken til et fagfelt: egen side hvis det finnes en (se js/data.js), ellers søket
+  H.catUrl = (id) => H.cat(id).page || 'sok?kat=' + encodeURIComponent(id);
   H.first = (name) => String(name).split(' ')[0];
   H.FEE = 0.05;
   // Betaling er ikke koblet på ennå (testfase). Sett til true når betalingspartneren tar imot ekte betalinger,
@@ -176,6 +178,8 @@
     if (String(key).startsWith('c:')) { const p = (S.partners || {})[key] || { name: 'Kunde' }; return { id: key, name: p.name, photo: p.photo || null, ini: String(p.name).split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(), col: '#5B5F97', resp: '', customer: true, gone: !!p.gone }; }
     return H.byId(key);
   };
+  // Tekst til bilder fra porteføljen, så Google Bilder vet hva de viser og hvem som har tatt dem
+  H.imgAlt = (f, x) => `${H.cat((x && x.cat) || f.cat).name}, foto: ${H.esc(f.name)}`;
   H.ratingTxt = (f) => (f.reviews > 0 ? H.num((+f.rating).toFixed(1)) : 'Ingen omtaler');
   // Stjerne og snitt til kort og lister. Uten omtaler vises ingenting.
   H.rate = (f) => (f.reviews > 0 ? `${H.star(12)} ${H.ratingTxt(f)}` : '');
@@ -190,7 +194,7 @@
     const own = (isCard && (f.cardImg || f.coverImg)) || (isCover && f.coverImg) || null;
     const img = own || (f.portfolio || [])[i];
     const vid = img && img.type === 'video';
-    if (img) return `<${tag} class="ph has-img ${cls}" ${attrs}><img class="cover" src="${H.esc(vid ? img.thumb : big ? img.url : img.thumb || img.url)}" alt="" loading="lazy">${vid && !own ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}${inner}</${tag}>`;
+    if (img) return `<${tag} class="ph has-img ${cls}" ${attrs}><img class="cover" src="${H.esc(vid ? img.thumb : big ? img.url : img.thumb || img.url)}" alt="${tag === 'a' ? H.imgAlt(f, img) : ''}" loading="lazy">${vid && !own ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}${inner}</${tag}>`;
     return `<${tag} class="ph ${cls}" style="${H.phStyle((f.pal || 0) + i)}" ${attrs}>${inner}</${tag}>`;
   };
 
@@ -457,7 +461,7 @@
     const imgs = (inCat.length ? inCat : [].concat(lead ? [lead] : [], pfl)).slice(0, 8);
     if (!imgs.length || (imgs.length < 2 && !inCat.length)) return '';
     return `<div class="fc-car">
-      <a class="fc-track" href="frilanser?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="" loading="lazy" draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
+      <a class="fc-track" href="frilanser?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="${H.imgAlt(f, x)}" loading="lazy" draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
       ${imgs.length > 1 ? `<button class="fc-nav prev" data-a="car" data-v="-1" aria-label="Forrige bilde" hidden>${H.icon('back', 16, 2.2)}</button>
       <button class="fc-nav next" data-a="car" data-v="1" aria-label="Neste bilde">${H.icon('back', 16, 2.2)}</button>
       <span class="fc-dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span>` : ''}</div>`;
@@ -473,6 +477,36 @@
       <span class="meta">${H.esc(f.role)} · ${H.esc(f.area)}</span>
       <span class="price">${H.priceTxt(f)}</span>
     </article>`;
+  };
+
+  /* ---------- søkemotorer ---------- */
+  // For sider som henter innholdet fra adressen (?id=): tittel, beskrivelse, canonical og strukturert data for akkurat denne.
+  // index: false holder siden ute av søk, for eksempel når profilen ikke finnes lenger.
+  H.seo = ({ title, desc, path, index = true, ld }) => {
+    const set = (sel, tag, attrs) => {
+      let n = document.head.querySelector(sel);
+      if (!attrs) { if (n) n.remove(); return; }
+      if (!n) { n = document.createElement(tag); document.head.appendChild(n); }
+      Object.entries(attrs).forEach(([k, v]) => (k === 'text' ? (n.textContent = v) : n.setAttribute(k, v)));
+    };
+    if (title) document.title = title;
+    if (desc) set('meta[name="description"]', 'meta', { name: 'description', content: desc });
+    set('link[rel="canonical"]', 'link', index && path ? { rel: 'canonical', href: 'https://freelio.no/' + path } : null);
+    set('meta[name="robots"]', 'meta', index ? null : { name: 'robots', content: 'noindex' });
+    set('#ld-side', 'script', index && ld ? { id: 'ld-side', type: 'application/ld+json', text: JSON.stringify(ld) } : null);
+  };
+  // Sidene for fagfelt (bilfotograf.html, bryllupsfotograf.html og de andre): kortene og startprisene.
+  // Teksten på sidene ligger i HTML-en. kats er ett eller flere fagfelt fra js/data.js.
+  H.fagfelt = (kats) => {
+    const treff = (f) => kats.find((k) => H.inCat(f, k));
+    const list = H.all().filter(treff);
+    document.getElementById('ffCards').innerHTML = list.map((f) => H.fCard(f, { cat: treff(f) })).join('')
+      || `<div class="empty" style="grid-column:1/-1"><b style="color:var(--fg)">Ingen frilansere her akkurat nå</b><span>Legg ut oppdraget, så kan frilansere sende deg tilbud.</span><a class="btn primary sm" href="ny-annonse?kat=${kats[0]}">Legg ut oppdrag</a></div>`;
+    const pris = list.map((f) => +f.from).filter((n) => n > 0);
+    const min = Math.min(...pris), max = Math.max(...pris);
+    document.getElementById('ffPris').textContent = !pris.length ? ''
+      : min === max ? `Startprisen på Freelio er ${H.kr(min)} akkurat nå.`
+        : `Startprisene på Freelio går fra ${H.kr(min)} til ${H.kr(max)} akkurat nå.`;
   };
 
   /* ---------- lagret i mapper ---------- */
@@ -961,7 +995,7 @@
     const cur = (pages) => (pages.includes(page) ? 'aria-current="page"' : '');
     const me = S.user ? { ini: initials(S.user.name), col: '#0A0A0B', photo: S.user.photo } : null;
     const badge = (n) => (n ? `<span class="count">${n}</span>` : '');
-    const nav = [['sok', 'Finn frilanser', ['sok', 'frilanser', 'kart', 'sammenlign', 'book']], ['utforsk', 'Utforsk', ['utforsk']], ['oppdrag', 'Ledige oppdrag', ['oppdrag', 'annonse']], ['slik-fungerer-det', 'Slik fungerer det', ['slik-fungerer-det'], 'hide-lg']];
+    const nav = [['sok', 'Finn frilanser', ['sok', 'fagfelt', 'frilanser', 'kart', 'sammenlign', 'book']], ['utforsk', 'Utforsk', ['utforsk']], ['oppdrag', 'Ledige oppdrag', ['oppdrag', 'annonse']], ['slik-fungerer-det', 'Slik fungerer det', ['slik-fungerer-det'], 'hide-lg']];
     const profMenu = S.user ? `<div class="prof hide-sm">
           <button class="prof-btn" data-a="profMenu" aria-expanded="false" aria-haspopup="true" aria-label="Min side${act ? ', ' + act + ' venter på deg' : ''}">${H.avatar(me, 28)}<span class="lbl-t">Min side</span>${act || H.bugsNew() ? '<span class="dot"></span>' : ''}<span class="chev-d">${H.icon('back', 16, 2)}</span></button>
           <div class="prof-menu" role="menu" hidden>
@@ -1048,7 +1082,7 @@
     // «Legg ut oppdrag» ligger som pluss-knapp i toppmenyen.
     const items = [
       ['./', 'home', 'Hjem', ['index']],
-      ['sok', 'search', 'Søk', ['sok', 'frilanser', 'kart', 'sammenlign', 'book']],
+      ['sok', 'search', 'Søk', ['sok', 'fagfelt', 'frilanser', 'kart', 'sammenlign', 'book']],
       ['utforsk', 'compass', 'Utforsk', ['utforsk']],
       ['meldinger', 'chat', 'Meldinger', ['meldinger'], unread, 'uleste'],
       ['min-side', 'user', S.user ? 'Min side' : 'Logg inn', ['min-side', 'mine-oppdrag', 'lagret', 'bestilling', 'avtale', 'bli-frilanser', 'logg-inn'], act, 'venter på deg']
@@ -1060,8 +1094,9 @@
     const links = [['sok', 'Finn frilanser'], ['oppdrag', 'Oppdrag'], ['kart', 'Kart'], ['bli-frilanser', 'Bli frilanser'], ['slik-fungerer-det', 'Slik fungerer det'], ['slik-fungerer-det#priser', 'Priser'], ['hjelp', 'Hjelp']].concat(H.BUGS ? [[H.bugLink(), 'Meld feil']] : [], [['om', 'Om oss'], ['vilkar', 'Vilkår'], ['frilansvilkar', 'Frilansvilkår'], ['personvern', 'Personvern'], ['cookies', 'Cookies']]);
     el.innerHTML = `<footer class="foot"><div class="wrap">
       <div class="foot-in">
-        <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Finn, sammenlign og lei lokale frilansere. Pengene utbetales først når jobben er levert.</p></div>
-        <nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
+        <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Freelio er en norsk markedsplass der du finner, sammenligner og booker lokale fotografer og videografer.</p></div>
+        <div class="foot-nav"><nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
+        <nav aria-label="Fagfelt">${D.CATS.filter((c) => c.page).map((c) => `<a href="${c.page}">${c.page.charAt(0).toUpperCase() + c.page.slice(1)}</a>`).join('')}</nav></div>
       </div>
       <div class="foot-bottom"><span>© 2026 Freelio</span><span>Betaling er ikke koblet på ennå. Ingen penger trekkes.</span></div>
     </div></footer>`;

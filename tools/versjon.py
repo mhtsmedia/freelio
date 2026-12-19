@@ -4,7 +4,8 @@ i stedet for å bruke en gammel kopi. Kjør før hver push: python3 tools/versjo
 import glob, hashlib, re, os
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 def ver(path):
-    return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
+    # Linjeskift regnes likt på Windows og Mac, så nummeret bare endres når innholdet gjør det
+    return hashlib.sha1(open(path, 'rb').read().replace(b'\r\n', b'\n')).hexdigest()[:8]
 pat = re.compile(r'((?:src|href)=")((?:js|css)/[\w.-]+\.(?:js|css))(?:\?v=\w+)?(")')
 for page in glob.glob('*.html'):
     s = open(page, encoding='utf-8').read()
