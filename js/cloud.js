@@ -19,6 +19,11 @@
 
   // Lenken fra «Glemt passord»-e-posten. Leses før Supabase rydder adressen.
   const hashQ = new URLSearchParams(location.hash.replace(/^#/, ''));
+  // Supabase sender folk til forsiden når adressen ikke står på listen over godkjente adresser.
+  // Skjemaet for nytt passord ligger på logg-inn, så send dem videre dit med lenken i behold.
+  if (document.body.dataset.page !== 'logg-inn' && (hashQ.get('type') === 'recovery' || hashQ.get('error_code') === 'otp_expired')) {
+    location.replace('logg-inn?nytt-passord=1' + location.hash); return;
+  }
   C.recovery = hashQ.get('type') === 'recovery' || new URLSearchParams(location.search).has('nytt-passord');
   C.linkError = hashQ.get('error_code') || hashQ.get('error') || '';
   const sb = (C.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey));

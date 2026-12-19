@@ -860,3 +860,21 @@ html,body{overflow-x:clip}
 .pf-ghost{transition:none}
 .or-line{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
 .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Slik fungerer det: overskriften til venstre, teksten til høyre */
+.how{padding-block:40px 24px}
+.how header{max-width:62ch}
+.how p{margin:0;max-width:62ch;color:var(--muted);line-height:1.6}
+.how header p{margin-top:12px;font-size:17px}
+.how section{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px 48px;margin-top:40px;padding-top:40px;border-top:1px solid var(--line)}
+.how h2{font-size:22px}
+.how h3{margin-bottom:4px}
+.how-in{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.how .sum{width:100%;max-width:420px;padding:0;border-radius:0;background:none;font-size:15px}
+.how .sum .tot{border-top-color:var(--line)}
+@media (max-width:760px){
+  .how{padding-block:24px 8px}
+  .how header p{font-size:16px}
+  .how section{grid-template-columns:minmax(0,1fr);margin-top:32px;padding-top:32px}
+  .how h2{font-size:20px}
+}
