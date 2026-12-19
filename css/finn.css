@@ -75,13 +75,13 @@ html[data-design="finn"] .two{gap:32px}
    ===================================================================== */
 html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
 .fs a:not(.btn){text-decoration:none}
-/* Før skriptene er lastet: hold av plass til toppmenyen (med «Meld feil»-stripen) og kategoriene, så siden ikke hopper */
+/* Før skriptene er lastet: hold av plass til toppmenyen (med «Meld feil»-stripen), så siden ikke hopper */
 html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px}
-.fs-cats:empty{min-height:104px}
 
 /* overskrift og søk */
 .fs-find{padding-top:48px}
-.fs-title{margin:0 0 18px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+.fs-title{margin:0 0 8px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+.fs-lead{margin:0 0 18px;font-size:16px;line-height:1.5;color:var(--muted)}
 .fs-search-row{display:flex;align-items:center;gap:16px}
 .fs-search{flex:1;min-width:0;display:flex;align-items:center;height:48px;border:1px solid var(--fs-field);border-radius:6px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
 .fs-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -149,7 +149,6 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
   .fs-end{gap:40px}
   .fs-find{padding-top:36px}
   .fs-cats{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}
-  .fs-cats:empty{min-height:220px}
   .fs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
@@ -157,13 +156,13 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
 @media (max-width:640px){
   html[data-design="finn"] body[data-page="index"] .foot{margin-top:56px}
   .fs-find{padding-top:24px}
-  .fs-title{font-size:22px;margin-bottom:14px}
+  .fs-title{font-size:22px}
+  .fs-lead{margin-bottom:14px;font-size:15px}
   .fs-search-row{gap:12px}
   .fs-search button{padding:0 14px}
   .fs-kart span:last-child{display:none}
   .fs-kart svg{width:24px;height:24px}
   .fs-cats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:2px;margin-top:20px}
-  .fs-cats:empty{min-height:253px}
   .fs-cats a{padding:8px 4px;font-size:13px;gap:6px}
   .fs-ci{width:44px;height:44px}
   .fs-ci svg{width:22px;height:22px}

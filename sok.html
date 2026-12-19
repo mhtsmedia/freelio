@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Finn frilanser | Freelio</title>
-<meta name="description" content="Søk blant lokale frilansere. Filtrer på fagfelt, avstand, pris og vurdering.">
+<title>Leie fotograf eller videograf? Sammenlign her | Freelio</title>
+<meta name="description" content="Finn og sammenlign fotografer, videografer og dronepiloter. Filtrer på fagfelt, avstand, pris og vurdering, se arbeidet og book direkte.">
+<link rel="canonical" href="https://freelio.no/sok">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Freelio">
 <meta property="og:locale" content="nb_NO">
-<meta property="og:title" content="Finn frilanser | Freelio">
-<meta property="og:description" content="Søk blant lokale frilansere. Filtrer på fagfelt, avstand, pris og vurdering.">
-<meta property="og:image" content="https://freelio.no/img/ikon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="Leie fotograf eller videograf? Sammenlign her | Freelio">
+<meta property="og:description" content="Finn og sammenlign fotografer, videografer og dronepiloter. Filtrer på fagfelt, avstand, pris og vurdering, se arbeidet og book direkte.">
+<meta property="og:url" content="https://freelio.no/sok">
+<meta property="og:image" content="https://freelio.no/img/deling.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Freelio, finn fotograf og videograf">
+<meta name="twitter:card" content="summary_large_image">
 <script>try{var t=localStorage.getItem("freelio:theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,9 +25,9 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=de4e5aa5">
+<link rel="stylesheet" href="css/style.css?v=9527c7ec">
 <link rel="stylesheet" href="css/ny.css?v=ec62e4fb" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=85131d6e" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=61f1e60f" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="sok">
@@ -52,7 +57,7 @@
       </aside>
       <section aria-labelledby="rh">
         <div class="results-head">
-          <h1 id="rh" style="font-size:24px"></h1>
+          <h1 id="rh" style="font-size:24px">Finn fotograf eller videograf</h1>
           <div class="row">
             <button class="btn soft sm filters-toggle" type="button" id="ftoggle" aria-expanded="false">Filtre</button>
             <label class="row small" style="gap:6px">Sorter <select class="inp" id="sort" style="height:38px;width:auto;font-size:14px"><option value="rating">Best vurdert</option><option value="near">Nærmest</option><option value="price">Lavest pris</option><option value="fast">Raskest svar</option><option value="jobs">Flest oppdrag</option></select></label>
@@ -67,10 +72,10 @@
 </main>
 <div id="site-footer"></div>
 <script src="js/logo.js?v=e81a0a03"></script>
-<script src="js/data.js?v=13ca9b41"></script>
+<script src="js/data.js?v=1c7f6e83"></script>
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=8b6744b0"></script>
+<script src="js/app.js?v=71932795"></script>
 <script src="js/cloud.js?v=fdd55e46"></script>
 <script type="text/freelio">
 const F = { q: H.qs('q') || '', sted: H.qs('sted') || '', kat: H.qs('kat') || 'alle' };
@@ -94,7 +99,7 @@ function render() {
   const s = $('sort').value;
   const sorters = { rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews, near: (a, b) => a.km - b.km, price: (a, b) => a.from - b.from, fast: (a, b) => a.respH - b.respH, jobs: (a, b) => b.jobs - a.jobs };
   list.sort(sorters[s]);
-  const catName = kat === 'alle' ? 'frilansere' : H.cat(kat).name.toLowerCase();
+  const catName = kat === 'alle' ? 'fotografer og videografer' : H.cat(kat).name.toLowerCase();
   $('rh').textContent = `${list.length} ${list.length === 1 ? 'treff' : 'treff'} på ${q ? '«' + $('q').value.trim() + '»' : catName}`;
   $('maplink').href = 'kart' + (kat !== 'alle' ? '?kat=' + kat : '');
   $('results').innerHTML = list.length ? list.map((f) => H.fCard(f, { cmp: true, cat: kat })).join('')
