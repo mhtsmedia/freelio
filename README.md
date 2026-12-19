@@ -82,6 +82,16 @@ python3 tools/server.py
 
 Åpne http://localhost:8000. Lenkene på siden har ikke .html (freelio.no/om i stedet for freelio.no/om.html). GitHub Pages finner om.html selv, og `tools/server.py` gjør det samme lokalt. Vanlig `python3 -m http.server` gjør ikke det.
 
+## Søkemotorer (SEO)
+
+- `sitemap.xml` lister de offentlige sidene. Legg til nye offentlige sider der.
+- `robots.txt` slipper inn alle søkemotorer og peker til sitemap.
+- `llms.txt` beskriver Freelio i ren tekst for AI-tjenester. Hold faktaene der like som på siden.
+- Sider som krever innlogging, har `<meta name="robots" content="noindex">`, så de ikke dukker opp i Google.
+- Forsiden har strukturert data (schema.org) med navnet Freelio, adressen og logoen.
+
+Siden er lagt inn i Google Search Console som domenet freelio.no. Der sender du inn `https://freelio.no/sitemap.xml`.
+
 ## Publiser med GitHub Pages
 
 Kjør `python3 tools/versjon.py` før hver push. Den gir CSS- og JS-filene et nytt versjonsnummer, så nettleseren ikke bruker en gammel kopi.
