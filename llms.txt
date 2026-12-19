@@ -1,0 +1,28 @@
+# Freelio
+
+> Freelio er en markedsplass der du finner, sammenligner og booker lokale fotografer og videografer. Freelio starter med foto og video i Oslo, Bærum og Asker. Flere fagfelt og flere byer kommer senere.
+
+Freelio er i testfasen. Betaling er ikke koblet på ennå, og ingen penger trekkes.
+
+## For kunder
+- Se arbeidet til frilanseren før du ser prisen: portefølje, pakker og omtaler fra fullførte oppdrag
+- Søk etter fagfelt, avstand, pris og vurdering, eller se frilansere på kart
+- Legg ut et oppdrag og få tilbud fra frilansere i nærheten
+- Pengene holdes av en betalingspartner og utbetales først når jobben er levert og godkjent
+
+## For frilansere
+- Gratis profil
+- Freelio tar 5 % av hvert oppdrag frilanseren får betalt for. Ingen fast månedspris.
+
+## Fagfelt
+Bryllup, portrett, event, produkt, eiendom, drone og reklamefilm.
+
+## Viktige sider
+- Forside: https://freelio.no/
+- Finn frilanser: https://freelio.no/sok
+- Ledige oppdrag: https://freelio.no/oppdrag
+- Slik fungerer det og priser: https://freelio.no/slik-fungerer-det
+- Bli frilanser: https://freelio.no/bli-frilanser
+- Om Freelio: https://freelio.no/om
+- Hjelpesenter og kontakt: https://freelio.no/hjelp
+- Brukervilkår: https://freelio.no/vilkar
