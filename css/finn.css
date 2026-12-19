@@ -122,31 +122,25 @@ html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
 .fs-loc{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:14px;color:var(--muted)}
 .fs-rate{display:flex;align-items:center;gap:3px;color:var(--fg)}
 .fs-rate svg{color:var(--star)}
-.fs-new{padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:600}
 
-/* små bokser: tomt for oppdrag, og «er du fotograf eller videograf?» under frilanserkortene */
-.fs-ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink)}
-.fs-box{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:12px;background:var(--surface)}
-.fs-box .fs-ic{background:var(--bg)}
-.fs-box > div{flex:1;min-width:0}
-.fs-box b{display:block;font-size:16px;font-weight:600;color:var(--fg)}
-.fs-box p{margin:0;font-size:14.5px;color:var(--muted)}
-.fs-box .btn{flex:none}
-.fs-box .btn.soft{background:var(--bg)}
-.fs-box .btn.soft:hover{background:var(--surface2)}
+/* ledige oppdrag (skjules når det ikke finnes noen) */
 .fs .list .jrow:first-child{border-top:1px solid var(--line)}
 .fs [hidden]{display:none!important}
 
-/* slik fungerer det */
-.fs-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
-.fs-steps li{padding:20px 22px;border-radius:12px;background:var(--surface)}
-.fs-n{width:28px;height:28px;display:grid;place-items:center;margin-bottom:12px;border-radius:50%;background:var(--bg);color:var(--accent-ink);font-size:14px;font-weight:700}
-.fs-steps b{display:block;font-size:16px;font-weight:600;color:var(--fg)}
-.fs-steps p{margin:2px 0 0;font-size:14.5px;color:var(--muted)}
-.fs-join{margin-top:28px}
+/* avslutning: kunder til venstre, frilansere til høyre */
+.fs-end{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;margin-top:64px;padding-top:48px;border-top:1px solid var(--line)}
+/* oppdragslisten slutter med en strek, så da trengs ikke en til */
+#fsJobsSec:not([hidden]) + .fs-end{padding-top:0;border-top:0}
+.fs-end > div{display:flex;flex-direction:column;align-items:flex-start}
+.fs-end h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--fg)}
+.fs-end p{max-width:46ch;margin:8px 0 20px;font-size:16px;line-height:1.5;color:var(--muted)}
+.fs-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:auto}
+.fs-more{font-size:15px;font-weight:600;color:var(--accent-ink)}
+.fs-more:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* nettbrett */
 @media (max-width:860px){
+  .fs-end{gap:40px}
   .fs-find{padding-top:36px}
   .fs-cats{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}
   .fs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -177,11 +171,7 @@ html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
   .fs-role,.fs-loc{font-size:12.5px}
   .fs-price{margin-top:4px;font-size:14.5px}
   .fs-loc{margin-top:2px}
-  .fs-join{margin-top:22px}
-  .fs-box{flex-wrap:wrap;padding:16px}
-  .fs-box > div{flex-basis:calc(100% - 60px)}
-  .fs-box .btn{margin-left:60px}
-  .fs-steps{grid-template-columns:1fr;gap:10px}
-  .fs-steps li{display:grid;grid-template-columns:28px 1fr;column-gap:14px;padding:16px}
-  .fs-n{grid-row:span 2;margin:0}
+  .fs-end{grid-template-columns:minmax(0,1fr);gap:36px;margin-top:44px;padding-top:36px}
+  .fs-end h2{font-size:20px}
+  .fs-end p{margin-bottom:16px;font-size:15px}
 }

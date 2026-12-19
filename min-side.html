@@ -14,9 +14,9 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=ae79baf3">
-<link rel="stylesheet" href="css/ny.css?v=2c394288" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=ffe5c814" id="finn-css">
+<link rel="stylesheet" href="css/style.css?v=9ef803a1">
+<link rel="stylesheet" href="css/ny.css?v=8fb1841b" id="ny-css">
+<link rel="stylesheet" href="css/finn.css?v=e9586634" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="min-side">
@@ -27,11 +27,11 @@
 <script src="js/data.js?v=13ca9b41"></script>
 <script src="js/config.js?v=8c092c05"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=44601061"></script>
-<script src="js/cloud.js?v=d42741f8"></script>
+<script src="js/app.js?v=13e6e70e"></script>
+<script src="js/cloud.js?v=7dec1246"></script>
 <script type="text/freelio">
 if (H.requireLogin()) {
-  let confirmDel = false;
+  let confirmDel = false, pwOpen = false;
   const S = H.S;
   S.notify = S.notify || { email: true, push: true, jobs: true };
   // Min side er en oversikt med fliser. Hver innstilling har sin egen visning (?vis=...), så siden ikke blir rotete.
@@ -90,18 +90,49 @@ if (H.requireLogin()) {
       <h2 class="mside-h">Profil og innstillinger</h2>
       <nav class="mside-list" aria-label="Profil og innstillinger">
         ${tile('min-side?vis=frilanser', 'user', 'Frilanserprofil', S.profile ? (S.profile.published ? 'Publisert og synlig i søk' : 'Skjult fra søk') : 'Ta oppdrag selv', 'frilanser')}
-        ${tile('min-side?vis=konto', 'camera', 'Profilbilde og konto', S.user.photo ? 'Bytt eller juster bildet' : 'Legg til et profilbilde', 'konto')}
+        ${tile('min-side?vis=konto', 'camera', 'Profilbilde og konto', S.user.hasPass ? 'Bytt bilde eller passord' : S.user.photo ? 'Bytt eller juster bildet' : 'Legg til et profilbilde', 'konto')}
         ${tile('min-side?vis=varsler', 'clock', 'Varsler', 'Push og e-post', 'varsler')}
-        ${tile('min-side?vis=personvern', 'lock', 'Personvern og data', 'Cookies, nedlasting og sletting', 'personvern')}
+        ${tile('min-side?vis=personvern', 'lock', 'Personvern og data', 'Last ned eller slett dataene dine', 'personvern')}
         <button type="button" data-a="theme">${H.icon(H.isDark() ? 'sun' : 'moon', 22)}<span><b>${H.isDark() ? 'Lys modus' : 'Mørk modus'}</b><span class="meta">Bytt utseende</span></span><i class="chev" aria-hidden="true">${H.icon('next', 18)}</i></button>
         ${tile('hjelp', 'shield', 'Hjelp og kontakt', 'Spørsmål om booking, betaling og avtalen')}
       </nav>`;
+  }
+  // Bytte av passord. Vises bare for kontoer med e-post og passord (ikke bare Google eller telefon).
+  function passHTML() {
+    if (!S.user.hasPass || !(window.Cloud && Cloud.on)) return '';
+    if (!pwOpen) return '<div class="toggle"><span><b style="font-size:15px">Passord</b></span><button class="btn soft sm" data-a="pwOpen">Endre passord</button></div>';
+    return `<form class="stack" id="pwform" style="padding-block:14px;border-bottom:1px solid var(--line)" novalidate>
+        <b style="font-size:15px">Endre passord</b>
+        <input type="email" autocomplete="username" value="${H.esc(S.user.email || '')}" hidden>
+        <label class="field"><span class="label">Nåværende passord</span><input class="inp" id="pw0" type="password" maxlength="72" autocomplete="current-password" required></label>
+        <button type="button" class="btn link small" style="align-self:flex-start;margin-top:-6px" data-a="pwForgot">Glemt passordet?</button>
+        <label class="field"><span class="label">Nytt passord</span><input class="inp" id="pw1" type="password" maxlength="72" minlength="8" autocomplete="new-password" required><span class="hint">Minst 8 tegn.</span></label>
+        <label class="field"><span class="label">Gjenta det nye passordet</span><input class="inp" id="pw2" type="password" maxlength="72" autocomplete="new-password" required></label>
+        <span class="err-text" id="pwerr" role="alert"></span>
+        <div class="row"><button class="btn primary sm" type="submit">Lagre nytt passord</button><button class="btn ghost sm" type="button" data-a="pwClose">Avbryt</button></div>
+      </form>`;
+  }
+  // Feltene beholdes når noe er feil, så siden tegnes ikke på nytt før passordet er byttet
+  async function savePass(e) {
+    e.preventDefault();
+    const val = (id) => document.getElementById(id).value, btn = e.target.querySelector('[type=submit]');
+    const err = (t) => { document.getElementById('pwerr').textContent = t; };
+    const busy = (on) => { btn.disabled = on; btn.textContent = on ? 'Lagrer …' : 'Lagre nytt passord'; };
+    if (btn.disabled) return;
+    if (!val('pw0')) return err('Skriv inn det nåværende passordet.');
+    if (val('pw1').length < 8) return err('Det nye passordet må ha minst 8 tegn.');
+    if (val('pw1') !== val('pw2')) return err('De nye passordene er ikke like.');
+    if (val('pw1') === val('pw0')) return err('Det nye passordet må være forskjellig fra det gamle.');
+    err(''); busy(true);
+    try { await Cloud.changePassword(val('pw0'), val('pw1')); pwOpen = false; H.toast('Passordet er endret.'); render(); }
+    catch (ex) { busy(false); err(Cloud.authError(ex)); }
   }
   function view() {
     if (vis === 'konto') return `<section class="card">${H.photoPicker(me())}</section>
       <section class="card stack" style="gap:0">
         <div class="toggle"><span><b style="font-size:15px">Navn</b><br><span class="muted small">${H.esc(S.user.name)}</span></span></div>
         <div class="toggle"><span><b style="font-size:15px">Innlogging</b><br><span class="muted small">Logget inn med ${H.esc(S.user.method)}</span></span></div>
+        ${passHTML()}
         <div class="toggle" style="border-bottom:0"><span><b style="font-size:15px">Medlem siden</b><br><span class="muted small">${H.esc(S.user.since || H.today())}</span></span><button class="btn soft sm" data-a="logout">${H.icon('logout', 18)} Logg ut</button></div>
       </section>`;
     if (vis === 'frilanser') return `<section class="card stack">
@@ -113,15 +144,11 @@ if (H.requireLogin()) {
         <div class="toggle" data-push="full"><span><b style="font-size:15px">Push-varsler</b><br><span class="muted small">Sjekker denne enheten …</span></span></div>
         ${sw(S.notify.email, 'notify', 'email', 'E-post', 'Kvitteringer og viktige endringer.')}
         ${sw(S.notify.jobs, 'notify', 'jobs', 'Nye oppdrag i ditt fagfelt', 'Bare for frilansere.')}</section>`;
-    return `<section class="card stack" style="gap:0" id="cookies"><h2 style="font-size:20px;margin-bottom:6px">Cookies</h2>
-        ${sw(true, '', '', 'Nødvendige', 'Innlogging, sikkerhet og betaling. Kan ikke slås av.', true)}
-        ${sw(S.cookies.analyse, 'ck', 'analyse', 'Statistikk', 'Hjelper oss å forstå hvordan siden brukes.')}
-        ${sw(S.cookies.ads, 'ck', 'ads', 'Markedsføring', 'Måler effekten av annonser på andre nettsider.')}
-        <p class="hint" style="margin-top:10px">Les mer i <a href="cookies">cookieerklæringen</a> og <a href="personvern">personvernerklæringen</a>.</p></section>
-      <section class="card stack" id="data"><h2 style="font-size:20px">Dine data</h2>
+    return `<section class="card stack" id="data"><h2 style="font-size:20px">Dine data</h2>
         <p class="muted">Du kan laste ned alt vi har lagret om deg, eller slette kontoen. Kontoen slettes når aktive oppdrag er avsluttet. Kvitteringer lagres i 5 år fordi bokføringsloven krever det.</p>
         <div class="row"><button class="btn soft sm" data-a="export">Last ned mine data</button>
-        ${confirmDel ? `<span class="small">Er du sikker? Alt i denne nettleseren slettes.</span><button class="btn soft sm" data-a="noDel">Avbryt</button><button class="btn dark sm" data-a="del">Ja, slett</button>` : '<button class="btn ghost sm" data-a="askDel">Slett konto</button>'}</div></section>`;
+        ${confirmDel ? `<span class="small">Er du sikker? Alt i denne nettleseren slettes.</span><button class="btn soft sm" data-a="noDel">Avbryt</button><button class="btn dark sm" data-a="del">Ja, slett</button>` : '<button class="btn ghost sm" data-a="askDel">Slett konto</button>'}</div></section>
+      <p class="hint" id="cookies">Freelio bruker ikke statistikk, sporing eller reklame. Les mer i <a href="cookies">cookieerklæringen</a> og <a href="personvern">personvernerklæringen</a>.</p>`;
   }
   function render() {
     document.title = (vis ? VIEWS[vis] + ' | ' : '') + 'Min side | Freelio';
@@ -129,25 +156,32 @@ if (H.requireLogin()) {
       ? `<div class="mside-sub stack"><div class="crumbs" style="padding-top:0"><a href="min-side" data-vis="">Min side</a><span>/</span>${VIEWS[vis]}</div><h1 style="font-size:28px">${VIEWS[vis]}</h1>${view()}</div>`
       : hub()}</div>`;
     H.bindPhotoPicker(render);
+    const pf = document.getElementById('pwform'); if (pf) pf.addEventListener('submit', savePass);
     H.pushFill();
   }
   // Bytter visning uten å laste siden på nytt. Tilbake-knappen i nettleseren fungerer som vanlig.
   document.getElementById('main').addEventListener('click', (e) => {
     const a = e.target.closest('a[data-vis]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-    e.preventDefault(); vis = a.dataset.vis; confirmDel = false;
+    e.preventDefault(); vis = a.dataset.vis; confirmDel = false; pwOpen = false;
     history.pushState(null, '', a.getAttribute('href')); render(); window.scrollTo(0, 0);
   });
-  addEventListener('popstate', () => { vis = pickVis(); confirmDel = false; render(); });
+  addEventListener('popstate', () => { vis = pickVis(); confirmDel = false; pwOpen = false; render(); });
   Object.assign(H.actions, {
     logout: () => { S.user = null; H.save(); H.flash('Du er logget ut.'); H.go('./'); },
     togglePub: () => { S.profile.published = !S.profile.published; H.save(); H.toast(S.profile.published ? 'Profilen er synlig igjen.' : 'Profilen er skjult fra søk.'); render(); },
     notify: async (v) => { S.notify[v] = !S.notify[v]; if (v === 'push' && S.notify.push) await askPerm(); H.save(); render(); },
     askNotif: async () => { await askPerm(); render(); },
-    ck: (v) => { S.cookies[v] = !S.cookies[v]; S.cookie = 'custom'; H.save(); H.toast('Cookie-valget er lagret.'); render(); },
     export: () => {
       const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'freelio-mine-data.json'; document.body.appendChild(a); a.click(); a.remove();
       H.toast('Filen er lastet ned.');
+    },
+    pwOpen: () => { pwOpen = true; render(); document.getElementById('pw0').focus(); },
+    pwClose: () => { pwOpen = false; render(); },
+    pwForgot: async (v, el) => {
+      el.disabled = true;
+      try { await Cloud.resetPassword(S.user.email); pwOpen = false; render(); H.toast(`Vi har sendt en lenke til ${S.user.email}.`); }
+      catch (ex) { el.disabled = false; document.getElementById('pwerr').textContent = Cloud.authError(ex); }
     },
     askDel: () => { confirmDel = true; render(); },
     noDel: () => { confirmDel = false; render(); },
