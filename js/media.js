@@ -23,7 +23,7 @@ window.Media = (function () {
 
   const canvasBlob = (cv, q) => new Promise((res) => cv.toBlob((b) => (b && b.type === 'image/webp' ? res(b) : cv.toBlob(res, 'image/jpeg', q)), 'image/webp', q));
   const fit = (w, h, max) => { const k = Math.min(1, max / Math.max(w, h)); return [Math.round(w * k), Math.round(h * k)]; };
-  const draw = (src, w, h, max) => { const [cw, ch] = fit(w, h, max); const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; cv.getContext('2d').drawImage(src, 0, 0, cw, ch); return cv; };
+  const draw = (src, w, h, max) => { const [cw, ch] = fit(w, h, max); const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(H.shrink(src, w, h, cw / w), 0, 0, cw, ch); return cv; };
   // Vannmerke på forhåndsvisningene kunden ser før godkjenning. Det brennes inn i bildet (og i hvert bilde
   // i videoen), så det ikke kan fjernes ved å laste ned forhåndsvisningen. Originalen er urørt og låses opp
   // ved godkjenning. Et lite Freelio-merke gjentas på skrå over hele flaten, pluss en liten etikett nede til høyre.
