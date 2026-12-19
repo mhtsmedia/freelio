@@ -14,20 +14,20 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=ae79baf3">
-<link rel="stylesheet" href="css/ny.css?v=0211b867" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=fc051655" id="finn-css">
-<script src="js/design.js?v=e59e37a6"></script>
+<link rel="stylesheet" href="css/ny.css?v=2c394288" id="ny-css">
+<link rel="stylesheet" href="css/finn.css?v=ffe5c814" id="finn-css">
+<script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="bestilling">
 <div id="site-header"></div>
 <main id="main" data-skel="page"></main>
 <div id="site-footer"></div>
-<script src="js/logo.js?v=f0d4288f"></script>
-<script src="js/data.js?v=d89e1e6a"></script>
-<script src="js/config.js?v=ba80519f"></script>
+<script src="js/logo.js?v=e81a0a03"></script>
+<script src="js/data.js?v=13ca9b41"></script>
+<script src="js/config.js?v=8c092c05"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=e8ed8dcc"></script>
-<script src="js/cloud.js?v=316114b2"></script>
+<script src="js/app.js?v=f92e3fd1"></script>
+<script src="js/cloud.js?v=d42741f8"></script>
 <script src="js/media.js?v=c6ce9954"></script>
 <script type="text/freelio">
 if (H.requireLogin()) {
@@ -51,7 +51,7 @@ if (H.requireLogin()) {
   }
   function render() {
     const main = document.getElementById('main');
-    if (!o) { main.innerHTML = `<div class="wrap section"><div class="empty">Fant ikke bestillingen. <a class="btn primary sm" href="mine-oppdrag.html">Til mine oppdrag</a></div></div>`; return; }
+    if (!o) { main.innerHTML = `<div class="wrap section"><div class="empty">Fant ikke bestillingen. <a class="btn primary sm" href="mine-oppdrag">Til mine oppdrag</a></div></div>`; return; }
     const f = H.byId(o.fid); const fn = H.esc(H.first(f.name));
     // Rollen avgjør hva du ser: kunden godkjenner, frilanseren leverer. For demo-frilansere leverer kunden selv.
     const asFreelancer = o.role === 'freelancer';
@@ -95,7 +95,7 @@ if (H.requireLogin()) {
       cancelled: ['warn', `${o.cancelledBy === 'freelio' ? 'Freelio har avgjort saken' : o.cancelledBy === 'frilanser' ? `${fn} har avlyst oppdraget` : 'Avbestilt'}. ${refundTxt}${o.cancelledBy === 'freelio' && o.caseNote ? ' Begrunnelse: ' + H.esc(o.caseNote) : ''}`]
     }[st];
     main.innerHTML = `<div class="wrap" style="max-width:1300px">
-      <div class="crumbs"><a href="mine-oppdrag.html">Mine oppdrag</a><span>/</span><span>${H.esc(o.title)}</span></div>
+      <div class="crumbs"><a href="mine-oppdrag">Mine oppdrag</a><span>/</span><span>${H.esc(o.title)}</span></div>
       <div class="two">
         <div class="stack" style="gap:20px">
           <div class="row">${H.avatar(asFreelancer ? H.partner(chatKey) : f, 56)}<div class="stack grow" style="gap:2px"><h1 style="font-size:28px">${H.esc(o.title)}</h1><span class="muted">${asFreelancer ? 'Kunde: ' + H.esc(o.customerName || 'Kunde') : H.esc(f.name)} · ${H.esc(o.date)}${o.place ? ' · ' + H.esc(o.place) : ''}</span></div></div>
@@ -144,12 +144,12 @@ if (H.requireLogin()) {
             ${st === 'paid' && !confirmCancel && !asFreelancer && cterms ? `<button class="btn ghost block" data-a="askCancel">Avbestill</button>` : ''}
             ${st === 'paid' && confirmCancel && cterms ? `<div class="stack small"><span>${H.esc(cterms.why)} ${cterms.pct === 100 ? '' : `Du får ${H.kr(Math.round(o.price * cterms.pct / 100))} tilbake. `}Vil du avbestille?</span><div class="row"><button class="btn soft sm grow" data-a="noCancel">Nei</button><button class="btn dark sm grow" data-a="cancel">Ja, avbestill</button></div></div>` : ''}
             ${st === 'dispute' && !asFreelancer && f.demo !== false ? `<button class="btn soft block" style="border:1.5px dashed var(--muted)" data-a="resolve">Demo: ${fn} retter opp</button>` : ''}
-            ${ctr ? `<div class="ctr-status"><b>${H.icon('clipboard', 16)} Oppdragsavtale</b><span>${H.icon('check', 14, 3)} ${asFreelancer ? cn : 'Du'} godtok ${H.esc(H.when(ctr.customerAt))}</span><span>${ctr.freelancerAt ? `${H.icon('check', 14, 3)} ${asFreelancer ? 'Du' : fn} godtok ${H.esc(H.when(ctr.freelancerAt))}` : `${H.icon('clock', 14, 2)} Venter på at ${asFreelancer ? 'du' : fn} godtar`}</span><a href="avtale.html?id=${encodeURIComponent(o.id)}">Se hele avtalen</a></div>` : ''}
-            <a class="btn soft block" href="meldinger.html?med=${encodeURIComponent(chatKey)}">${H.icon('chat', 18)} Send melding til ${asFreelancer ? cn : fn}</a>
-            ${asFreelancer ? '' : `<a class="btn link" href="frilanser.html?id=${f.id}">Se profilen til ${fn}</a>`}
+            ${ctr ? `<div class="ctr-status"><b>${H.icon('clipboard', 16)} Oppdragsavtale</b><span>${H.icon('check', 14, 3)} ${asFreelancer ? cn : 'Du'} godtok ${H.esc(H.when(ctr.customerAt))}</span><span>${ctr.freelancerAt ? `${H.icon('check', 14, 3)} ${asFreelancer ? 'Du' : fn} godtok ${H.esc(H.when(ctr.freelancerAt))}` : `${H.icon('clock', 14, 2)} Venter på at ${asFreelancer ? 'du' : fn} godtar`}</span><a href="avtale?id=${encodeURIComponent(o.id)}">Se hele avtalen</a></div>` : ''}
+            <a class="btn soft block" href="meldinger?med=${encodeURIComponent(chatKey)}">${H.icon('chat', 18)} Send melding til ${asFreelancer ? cn : fn}</a>
+            ${asFreelancer ? '' : `<a class="btn link" href="frilanser?id=${f.id}">Se profilen til ${fn}</a>`}
             ${st === 'paid' && !asFreelancer && !canDeliver ? `<p class="hint">${fn} laster opp leveransen her. Du får beskjed når den er klar.</p>` : ''}
           </div>
-          ${st === 'paid' && !asFreelancer ? `<p class="hint">${cterms ? `Avbestilling: ${ctr && +ctr.v === 2 ? H.cancelRule : 'Gratis frem til 7 dager før avtalt dato. Etter det får du 50 % tilbake.'}` : 'Avtalt dato er passert, så oppdraget kan ikke avbestilles.'} <a href="vilkar.html#angrerett">Om angrerett og avbestilling</a></p>` : ''}
+          ${st === 'paid' && !asFreelancer ? `<p class="hint">${cterms ? `Avbestilling: ${ctr && +ctr.v === 2 ? H.cancelRule : 'Gratis frem til 7 dager før avtalt dato. Etter det får du 50 % tilbake.'}` : 'Avtalt dato er passert, så oppdraget kan ikke avbestilles.'} <a href="vilkar#angrerett">Om angrerett og avbestilling</a></p>` : ''}
         </aside>
       </div></div>`;
     const rt = document.getElementById('rtext'); if (rt) rt.addEventListener('input', (e) => (text = e.target.value));

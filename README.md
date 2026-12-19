@@ -77,10 +77,10 @@ Når noen gir tilbud på et oppdrag, eller sender en melding, får mottakeren va
 ## Kjør lokalt
 
 ```bash
-python3 -m http.server 8000
+python3 tools/server.py
 ```
 
-Åpne http://localhost:8000.
+Åpne http://localhost:8000. Lenkene på siden har ikke .html (freelio.no/om i stedet for freelio.no/om.html). GitHub Pages finner om.html selv, og `tools/server.py` gjør det samme lokalt. Vanlig `python3 -m http.server` gjør ikke det.
 
 ## Publiser med GitHub Pages
 

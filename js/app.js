@@ -435,7 +435,7 @@
     const imgs = (inCat.length ? inCat : [].concat(lead ? [lead] : [], pfl)).slice(0, 8);
     if (!imgs.length || (imgs.length < 2 && !inCat.length)) return '';
     return `<div class="fc-car">
-      <a class="fc-track" href="frilanser.html?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="" loading="lazy" draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
+      <a class="fc-track" href="frilanser?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="" loading="lazy" draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
       ${imgs.length > 1 ? `<button class="fc-nav prev" data-a="car" data-v="-1" aria-label="Forrige bilde" hidden>${H.icon('back', 16, 2.2)}</button>
       <button class="fc-nav next" data-a="car" data-v="1" aria-label="Neste bilde">${H.icon('back', 16, 2.2)}</button>
       <span class="fc-dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span>` : ''}</div>`;
@@ -444,10 +444,10 @@
     const saved = S.saved.includes(f.id);
     const inCmp = S.cmp.includes(f.id);
     return `<article class="fcard">
-      ${H.carousel(f, opts.cat) || H.ph(f, 'card', '', 'a', `href="frilanser.html?id=${f.id}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}"`)}
+      ${H.carousel(f, opts.cat) || H.ph(f, 'card', '', 'a', `href="frilanser?id=${f.id}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}"`)}
       <button class="ibtn heart" data-a="save" data-v="${f.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern fra lagrede' : 'Lagre'} ${H.esc(f.name)}" style="color:${saved ? 'var(--like)' : 'var(--fg)'}">${H.icon('heart', 18, 1.8, saved ? 'currentColor' : 'none')}</button>
       ${opts.cmp ? `<button class="cmp" data-a="cmp" data-v="${f.id}" aria-pressed="${inCmp}">${H.icon(inCmp ? 'check' : 'plus', 13, 2.4)} Sammenlign</button>` : ''}
-      <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser.html?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a><span class="rate">${H.star(12)} ${H.ratingTxt(f)}</span></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a><span class="rate">${H.star(12)} ${H.ratingTxt(f)}</span></div>
       <span class="meta">${H.esc(f.role)} · ${H.esc(f.area)}</span>
       <span class="price">${H.priceTxt(f)}</span>
     </article>`;
@@ -484,7 +484,7 @@
         <p class="hint">Velg hvilke mapper ${what} skal ligge i.</p>
         <div class="stack" style="gap:6px">${list.length ? list.map((m) => { const on = m.items.some((x) => x.t === t && x.id === id); return `<button type="button" class="folder-opt" data-f="toggle" data-id="${m.id}" aria-pressed="${on}"><span class="folder-check">${on ? H.icon('check', 14, 3) : ''}</span><span class="grow">${H.esc(m.name)}</span><span class="meta">${m.items.length}</span></button>`; }).join('') : '<p class="muted small">Du har ingen mapper ennå. Lag den første under.</p>'}</div>
         <form class="row" data-f="new" style="flex-wrap:nowrap"><label class="sr" for="newFolder">Navn på ny mappe</label><input class="inp" id="newFolder" maxlength="60" placeholder="Ny mappe, f.eks. Bryllup" autocomplete="off"><button class="btn soft" type="submit">Lag mappe</button></form>
-        <div class="row" style="justify-content:space-between"><a class="small" href="lagret.html">Se alt du har lagret</a><button type="button" class="btn primary" data-f="close">Ferdig</button></div>
+        <div class="row" style="justify-content:space-between"><a class="small" href="lagret">Se alt du har lagret</a><button type="button" class="btn primary" data-f="close">Ferdig</button></div>
       </div>`;
     };
     const close = () => { document.removeEventListener('keydown', key); wrap.remove(); document.body.style.overflow = ''; if (last && last.focus) last.focus(); H.rerender(); };
@@ -533,7 +533,7 @@
     // Nye tilbud du ikke har sett ennå, på dine egne annonser
     const fresh = j.mine && (j.status || 'open') === 'open' ? H.jobOffers(j).filter((o) => !o.seen).length : 0;
     const tags = (fresh ? `<span class="pill new">${fresh} ${fresh === 1 ? 'nytt tilbud' : 'nye tilbud'}</span>` : '') + (j.mine ? '<span class="pill acc">Din annonse</span>' : '') + (S.sentOffers[j.id] ? '<span class="pill ok">Tilbud sendt</span>' : '') + (j.status === 'booked' ? '<span class="pill ok">Booket</span>' : '');
-    return `<a class="jrow" href="annonse.html?id=${j.id}"><span class="ico">${H.icon(c.icon, 22, 1.6)}</span>
+    return `<a class="jrow" href="annonse?id=${j.id}"><span class="ico">${H.icon(c.icon, 22, 1.6)}</span>
       <div class="grow stack" style="gap:2px"><b style="font-size:15px;font-weight:700">${H.esc(j.title)}</b><span class="meta">${c.name} · ${H.esc(j.area)} · ${H.esc(j.date)} · ${n} tilbud${j.mine ? '' : ' · ' + H.esc(j.by || 'Kunde på Freelio')}</span>${tags ? `<span class="row" style="gap:6px;margin-top:4px">${tags}</span>` : ''}</div>
       <span class="budget">${H.kr(j.budget)}</span></a>`;
   };
@@ -641,12 +641,12 @@
 
   /* ---------- assistent ---------- */
   H.ANSWERS = {
-    'Hva bør jeg se etter i en fotograf?': { text: 'Se etter dette:\n\n1. Hele serier, ikke bare de beste bildene. Be om et fullt galleri fra en lignende jobb.\n2. Bilder i samme lys som ditt oppdrag. Vinterstid betyr lite dagslys.\n3. Lik stil i redigeringen gjennom hele serien.\n4. Hvor mye du får levert, og når.\n5. Hvem som eier rettighetene til bildene.\n\nI Sammenlign ser du leveringstid, svartid og pris side om side.', act: ['sammenlign.html', 'Åpne sammenligning'] },
+    'Hva bør jeg se etter i en fotograf?': { text: 'Se etter dette:\n\n1. Hele serier, ikke bare de beste bildene. Be om et fullt galleri fra en lignende jobb.\n2. Bilder i samme lys som ditt oppdrag. Vinterstid betyr lite dagslys.\n3. Lik stil i redigeringen gjennom hele serien.\n4. Hvor mye du får levert, og når.\n5. Hvem som eier rettighetene til bildene.\n\nI Sammenlign ser du leveringstid, svartid og pris side om side.', act: ['sammenlign', 'Åpne sammenligning'] },
     // Prisene regnes ut fra pakkene til frilanserne som ligger på Freelio nå
     get 'Hva er en vanlig pris?'() { return { text: H.priceAnswer() }; },
     'Hva bør jeg spørre om før jeg booker?': { text: 'Gode spørsmål:\n\n· Har du reserveutstyr?\n· Hva skjer hvis du blir syk?\n· Kan jeg se en hel jobb du har gjort?\n· Er reise inkludert?\n· Hvor mange runder med endringer får jeg?' },
-    'Hvordan fungerer trygg betaling?': { text: 'Du betaler når du booker. Pengene holdes av betalingspartneren vår, og frilanseren får dem først når du har godkjent leveransen.\n\nDu har 5 dager på å se over. Er noe feil, melder du fra, og pengene holdes til saken er løst. Svarer du ikke, betales pengene ut. Du kan fortsatt reklamere til frilanseren etter vanlige regler.\n\nFreelio tar 5 % av beløpet fra frilanseren.', act: ['slik-fungerer-det.html#betaling', 'Les mer om betaling'] },
-    'Skriv annonsen for meg': { text: 'Her er et forslag for et bryllup i Bærum. Du kan endre alt før du publiserer.', act: ['ny-annonse.html?eksempel=1', 'Åpne utfylt annonse'] }
+    'Hvordan fungerer trygg betaling?': { text: 'Du betaler når du booker. Pengene holdes av betalingspartneren vår, og frilanseren får dem først når du har godkjent leveransen.\n\nDu har 5 dager på å se over. Er noe feil, melder du fra, og pengene holdes til saken er løst. Svarer du ikke, betales pengene ut. Du kan fortsatt reklamere til frilanseren etter vanlige regler.\n\nFreelio tar 5 % av beløpet fra frilanseren.', act: ['slik-fungerer-det#betaling', 'Les mer om betaling'] },
+    'Skriv annonsen for meg': { text: 'Her er et forslag for et bryllup i Bærum. Du kan endre alt før du publiserer.', act: ['ny-annonse?eksempel=1', 'Åpne utfylt annonse'] }
   };
   H.priceAnswer = () => {
     const rows = HDATA.CATS.map((c) => {
@@ -663,16 +663,16 @@
     if (/betal|penger|depositum|trygg|refus/.test(t)) return H.ANSWERS['Hvordan fungerer trygg betaling?'];
     if (/annonse|skriv/.test(t)) return H.ANSWERS['Skriv annonsen for meg'];
     if (/fotograf|foto|bilde/.test(t)) return H.ANSWERS['Hva bør jeg se etter i en fotograf?'];
-    if (/drone|luft/.test(t)) return { text: 'For dronefoto: spør om piloten har sertifikat (A1/A3 eller A2), om de har forsikring, og om området tillater flyging. Sjekk også at været er tatt med i avtalen.', act: ['sok.html?kat=drone', 'Se dronepiloter'] };
-    if (/bolig|eiendom|leilighet|hytte/.test(t)) return { text: 'For boligbilder: spør om leveringstid (48 timer er vanlig), antall bilder, og om dronebilder og kveldsbilder er med.', act: ['sok.html?kat=eiendom', 'Se eiendomsfotografer'] };
-    if (/film|video|reklame|reels|tiktok/.test(t)) return { text: 'For video: spør om lengde, format (16:9 eller 9:16), hvem som velger musikk, hvor mange runder med endringer du får, og om du får råfilene.', act: ['sok.html?kat=reklamefilm', 'Se videografer'] };
+    if (/drone|luft/.test(t)) return { text: 'For dronefoto: spør om piloten har sertifikat (A1/A3 eller A2), om de har forsikring, og om området tillater flyging. Sjekk også at været er tatt med i avtalen.', act: ['sok?kat=drone', 'Se dronepiloter'] };
+    if (/bolig|eiendom|leilighet|hytte/.test(t)) return { text: 'For boligbilder: spør om leveringstid (48 timer er vanlig), antall bilder, og om dronebilder og kveldsbilder er med.', act: ['sok?kat=eiendom', 'Se eiendomsfotografer'] };
+    if (/film|video|reklame|reels|tiktok/.test(t)) return { text: 'For video: spør om lengde, format (16:9 eller 9:16), hvem som velger musikk, hvor mange runder med endringer du får, og om du får råfilene.', act: ['sok?kat=reklamefilm', 'Se videografer'] };
     return { text: 'Fortell meg hva slags jobb det gjelder, når og hvor, så hjelper jeg deg å finne riktig person og skrive en tydelig annonse.' };
   };
 
   /* ---------- auth ---------- */
   H.requireLogin = () => {
     if (S.user) return true;
-    location.replace('logg-inn.html?neste=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
+    location.replace('logg-inn?neste=' + encodeURIComponent((location.pathname.split('/').pop() || './') + location.search));
     return false;
   };
 
@@ -746,11 +746,11 @@
   H.adminCases = async () => []; H.adminCaseMessages = async () => []; H.adminResolveCase = async () => { throw new Error('Krever innlogging.'); };
   H.adminDo = async () => { throw new Error('Krever innlogging.'); }; // admin-funksjoner i databasen (database/moderering.sql)
 
-  /* ---------- meld feil (midlertidig, meld-feil.html) ----------
+  /* ---------- meld feil (midlertidig, meld-feil) ----------
      Stripen øverst og lenkene i menyen og bunnteksten vises så lenge H.BUGS er true. Sett den til false når testfasen er over. */
   H.BUGS = true;
   // Lenken tar med siden du er på, så vi vet hvor feilen skjedde
-  H.bugLink = () => 'meld-feil.html' + (page && page !== 'meld-feil' ? '?fra=' + encodeURIComponent((location.pathname.split('/').pop() || 'index.html') + location.search) : '');
+  H.bugLink = () => 'meld-feil' + (page && page !== 'meld-feil' ? '?fra=' + encodeURIComponent((location.pathname.split('/').pop() || './') + location.search) : '');
   // De siste feilene i nettleseren (JavaScript) huskes til fanen lukkes, og sendes med feilmeldingen
   const JSERR = 'freelio:jsfeil';
   const jsErr = (msg, where) => { try { const l = JSON.parse(sessionStorage.getItem(JSERR) || '[]'); l.push({ msg: String(msg || '').slice(0, 160), where: String(where || '').slice(0, 80), page, at: new Date().toISOString().slice(11, 19) }); sessionStorage.setItem(JSERR, JSON.stringify(l.slice(-3))); } catch (e) {} };
@@ -760,7 +760,7 @@
   H.jsErrors = () => { try { return JSON.parse(sessionStorage.getItem(JSERR) || '[]'); } catch (e) { return []; } };
   // Uten database lagres feilmeldingen bare i denne nettleseren. cloud.js sender den til Supabase (database/feil.sql).
   // Lenke til «Meld bilde»: et bilde av deg uten samtykke, eller et bilde som er tatt fra noen andre
-  H.reportImageLink = (from) => 'meld-feil.html?bilde=1&fra=' + encodeURIComponent(from || ((location.pathname.split('/').pop() || 'index.html') + location.search));
+  H.reportImageLink = (from) => 'meld-feil?bilde=1&fra=' + encodeURIComponent(from || ((location.pathname.split('/').pop() || './') + location.search));
   H.reportBug = async (r) => { try { const k = 'freelio:feil', l = JSON.parse(localStorage.getItem(k) || '[]'); l.push(Object.assign({ at: Date.now() }, r)); localStorage.setItem(k, JSON.stringify(l.slice(-20))); } catch (e) {} };
   H.bugReports = async () => [];
   H.setBugStatus = async () => {};
@@ -792,7 +792,7 @@
     const notes = groups.filter((g) => g.j.id !== here).map(({ j, list }) => {
       const f = H.byId(list[0].fid), name = (f && f.name) || 'En frilanser';
       return {
-        href: 'annonse.html?id=' + encodeURIComponent(j.id), img: f ? H.avatar(f, 40) : '',
+        href: 'annonse?id=' + encodeURIComponent(j.id), img: f ? H.avatar(f, 40) : '',
         title: list.length === 1 ? `Nytt tilbud på «${j.title}»` : `${list.length} nye tilbud på «${j.title}»`,
         text: list.length === 1 ? `${name} tilbyr ${H.kr(list[0].price)}` : `Fra ${name} og ${list.length - 1} til`
       };
@@ -939,46 +939,46 @@
     const cur = (pages) => (pages.includes(page) ? 'aria-current="page"' : '');
     const me = S.user ? { ini: initials(S.user.name), col: '#0A0A0B', photo: S.user.photo } : null;
     const badge = (n) => (n ? `<span class="count">${n}</span>` : '');
-    const nav = [['sok.html', 'Finn frilanser', ['sok', 'frilanser', 'kart', 'sammenlign', 'book']], ['utforsk.html', 'Utforsk', ['utforsk']], ['oppdrag.html', 'Ledige oppdrag', ['oppdrag', 'annonse']], ['slik-fungerer-det.html', 'Slik fungerer det', ['slik-fungerer-det'], 'hide-lg']];
+    const nav = [['sok', 'Finn frilanser', ['sok', 'frilanser', 'kart', 'sammenlign', 'book']], ['utforsk', 'Utforsk', ['utforsk']], ['oppdrag', 'Ledige oppdrag', ['oppdrag', 'annonse']], ['slik-fungerer-det', 'Slik fungerer det', ['slik-fungerer-det'], 'hide-lg']];
     const profMenu = S.user ? `<div class="prof hide-sm">
           <button class="prof-btn" data-a="profMenu" aria-expanded="false" aria-haspopup="true" aria-label="Min side${act ? ', ' + act + ' venter på deg' : ''}">${H.avatar(me, 28)}<span class="lbl-t">Min side</span>${act || H.bugsNew() ? '<span class="dot"></span>' : ''}<span class="chev-d">${H.icon('back', 16, 2)}</span></button>
           <div class="prof-menu" role="menu" hidden>
-            <a class="pm-head" href="min-side.html">${H.avatar(me, 40)}<span><b>${H.esc(S.user.name)}</b><span class="meta">Gå til Min side</span></span></a>
-            <a role="menuitem" href="mine-oppdrag.html">${H.icon('clipboard', 18)}Mine oppdrag${badge(act)}</a>
-            ${H.isAdmin() ? `<a role="menuitem" href="admin.html">${H.icon('shield', 18)}Admin${badge(H.bugsNew())}</a>` : ''}
-            <a role="menuitem" href="meldinger.html">${H.icon('chat', 18)}Meldinger${badge(unread)}</a>
-            <a role="menuitem" href="lagret.html">${H.icon('heart', 18)}Lagret</a>
-            <a role="menuitem" href="${S.profile ? 'min-side.html?vis=frilanser' : 'bli-frilanser.html'}">${H.icon('user', 18)}${S.profile ? 'Frilanserprofil' : 'Bli frilanser'}</a>
-            <a role="menuitem" href="min-side.html?vis=konto">${H.icon('camera', 18)}Profilbilde og konto</a>
+            <a class="pm-head" href="min-side">${H.avatar(me, 40)}<span><b>${H.esc(S.user.name)}</b><span class="meta">Gå til Min side</span></span></a>
+            <a role="menuitem" href="mine-oppdrag">${H.icon('clipboard', 18)}Mine oppdrag${badge(act)}</a>
+            ${H.isAdmin() ? `<a role="menuitem" href="admin">${H.icon('shield', 18)}Admin${badge(H.bugsNew())}</a>` : ''}
+            <a role="menuitem" href="meldinger">${H.icon('chat', 18)}Meldinger${badge(unread)}</a>
+            <a role="menuitem" href="lagret">${H.icon('heart', 18)}Lagret</a>
+            <a role="menuitem" href="${S.profile ? 'min-side?vis=frilanser' : 'bli-frilanser'}">${H.icon('user', 18)}${S.profile ? 'Frilanserprofil' : 'Bli frilanser'}</a>
+            <a role="menuitem" href="min-side?vis=konto">${H.icon('camera', 18)}Profilbilde og konto</a>
             <hr>
             <button role="menuitem" data-a="theme">${H.icon(dark ? 'sun' : 'moon', 18)}${dark ? 'Lys modus' : 'Mørk modus'}</button>
-            <a role="menuitem" href="hjelp.html">${H.icon('shield', 18)}Hjelp og kontakt</a>
-            ${H.isAdmin() ? `<a role="menuitem" href="saker.html">${H.icon('shield', 18)}Saker (admin)</a>` : ''}
+            <a role="menuitem" href="hjelp">${H.icon('shield', 18)}Hjelp og kontakt</a>
+            ${H.isAdmin() ? `<a role="menuitem" href="saker">${H.icon('shield', 18)}Saker (admin)</a>` : ''}
             ${H.BUGS ? `<a role="menuitem" href="${H.bugLink()}">${H.icon('bug', 18)}Meld feil</a>` : ''}
             <button role="menuitem" data-a="logout">${H.icon('logout', 18)}Logg ut</button>
           </div></div>`
-      : `<a class="ibtn lbl hide-sm" href="logg-inn.html" aria-label="Logg inn" title="Logg inn">${H.icon('user', 19)}<span class="lbl-t">Logg inn</span></a>`;
+      : `<a class="ibtn lbl hide-sm" href="logg-inn" aria-label="Logg inn" title="Logg inn">${H.icon('user', 19)}<span class="lbl-t">Logg inn</span></a>`;
     const link = (h, ic, t, n) => `<a href="${h}">${H.icon(ic, 20)}<span>${t}</span>${badge(n)}</a>`;
     el.innerHTML = `${bugbar()}<header class="top${wasOpen ? ' open' : ''}"><div class="wrap">
       <div class="top-in">
         ${page && page !== 'index' ? `<button class="ibtn back-btn" data-a="goBack" aria-label="Tilbake" title="Tilbake">${H.icon('back', 22, 2)}</button>` : ''}
-        <a class="logo" href="index.html" aria-label="Freelio, til forsiden">${H.logo()}</a>
+        <a class="logo" href="./" aria-label="Freelio, til forsiden">${H.logo()}</a>
         <nav class="mainnav" aria-label="Hovedmeny">${nav.map(([h, t, pages, cls]) => `<a href="${h}" ${cur(pages)}${cls ? ` class="${cls}"` : ''}>${t}</a>`).join('')}</nav>
         <div class="usernav">
-          <a class="ibtn lbl hide-sm" href="lagret.html" aria-label="Lagret" title="Lagret" ${cur(['lagret'])}>${H.icon('heart', 19)}<span class="lbl-t">Lagret</span></a>
-          <a class="ibtn lbl hide-sm" href="meldinger.html" aria-label="Meldinger${unread ? ', ' + unread + ' uleste' : ''}" title="Meldinger" ${cur(['meldinger'])}>${H.icon('chat', 19)}<span class="lbl-t">Meldinger</span>${unread ? '<span class="dot"></span>' : ''}</a>
+          <a class="ibtn lbl hide-sm" href="lagret" aria-label="Lagret" title="Lagret" ${cur(['lagret'])}>${H.icon('heart', 19)}<span class="lbl-t">Lagret</span></a>
+          <a class="ibtn lbl hide-sm" href="meldinger" aria-label="Meldinger${unread ? ', ' + unread + ' uleste' : ''}" title="Meldinger" ${cur(['meldinger'])}>${H.icon('chat', 19)}<span class="lbl-t">Meldinger</span>${unread ? '<span class="dot"></span>' : ''}</a>
           ${profMenu}
-          <a class="ibtn add-sm" href="ny-annonse.html" aria-label="Legg ut oppdrag" title="Legg ut oppdrag">${H.icon('plus', 20, 2)}</a>
-          <a class="btn primary sm hide-sm" href="ny-annonse.html">Legg ut oppdrag</a>
+          <a class="ibtn add-sm" href="ny-annonse" aria-label="Legg ut oppdrag" title="Legg ut oppdrag">${H.icon('plus', 20, 2)}</a>
+          <a class="btn primary sm hide-sm" href="ny-annonse">Legg ut oppdrag</a>
         </div>
         <button class="ibtn menu-btn" data-a="menu" aria-expanded="${!!wasOpen}" aria-label="Meny">${H.icon(wasOpen ? 'close' : 'menu', 20)}</button>
       </div>
       <nav class="drawer" aria-label="Meny"><div class="drawer-in">
-        ${S.user ? `<a class="drawer-me" href="min-side.html">${H.avatar(me, 40)}<span><b>${H.esc(S.user.name)}</b><span class="meta">Gå til Min side</span></span></a>` : '<a class="btn primary block drawer-login" href="logg-inn.html">Logg inn eller lag konto</a>'}
-        <div class="dgroup"><span class="dlabel">Finn og utforsk</span>${link('sok.html', 'search', 'Finn frilanser')}${link('utforsk.html', 'compass', 'Utforsk')}${link('kart.html', 'map', 'Kart')}</div>
-        <div class="dgroup"><span class="dlabel">Mitt Freelio</span>${link('ny-annonse.html', 'plus', 'Legg ut oppdrag')}${link('mine-oppdrag.html', 'clipboard', 'Mine oppdrag', act)}${link('meldinger.html', 'chat', 'Meldinger', unread)}${link('lagret.html', 'heart', 'Lagret')}</div>
-        <div class="dgroup"><span class="dlabel">For frilansere</span>${link('oppdrag.html', 'bag', 'Ledige oppdrag')}${link(S.profile ? 'min-side.html?vis=frilanser' : 'bli-frilanser.html', 'user', S.profile ? 'Frilanserprofil' : 'Bli frilanser')}</div>
-        <div class="dgroup"><span class="dlabel">Hjelp</span>${link('slik-fungerer-det.html', 'shield', 'Slik fungerer det')}${link('avtale.html', 'clipboard', 'Oppdragsavtalen')}${link('hjelp.html', 'chat', 'Hjelp og kontakt')}${H.BUGS ? link(H.bugLink(), 'bug', 'Meld feil') : ''}${link('assistent.html', 'spark', 'Assistent')}</div>
+        ${S.user ? `<a class="drawer-me" href="min-side">${H.avatar(me, 40)}<span><b>${H.esc(S.user.name)}</b><span class="meta">Gå til Min side</span></span></a>` : '<a class="btn primary block drawer-login" href="logg-inn">Logg inn eller lag konto</a>'}
+        <div class="dgroup"><span class="dlabel">Finn og utforsk</span>${link('sok', 'search', 'Finn frilanser')}${link('utforsk', 'compass', 'Utforsk')}${link('kart', 'map', 'Kart')}</div>
+        <div class="dgroup"><span class="dlabel">Mitt Freelio</span>${link('ny-annonse', 'plus', 'Legg ut oppdrag')}${link('mine-oppdrag', 'clipboard', 'Mine oppdrag', act)}${link('meldinger', 'chat', 'Meldinger', unread)}${link('lagret', 'heart', 'Lagret')}</div>
+        <div class="dgroup"><span class="dlabel">For frilansere</span>${link('oppdrag', 'bag', 'Ledige oppdrag')}${link(S.profile ? 'min-side?vis=frilanser' : 'bli-frilanser', 'user', S.profile ? 'Frilanserprofil' : 'Bli frilanser')}</div>
+        <div class="dgroup"><span class="dlabel">Hjelp</span>${link('slik-fungerer-det', 'shield', 'Slik fungerer det')}${link('avtale', 'clipboard', 'Oppdragsavtalen')}${link('hjelp', 'chat', 'Hjelp og kontakt')}${H.BUGS ? link(H.bugLink(), 'bug', 'Meld feil') : ''}${link('assistent', 'spark', 'Assistent')}</div>
         <div class="dgroup"><button data-a="theme">${H.icon(dark ? 'sun' : 'moon', 20)}<span>${dark ? 'Lys modus' : 'Mørk modus'}</span></button>${S.user ? `<button data-a="logout">${H.icon('logout', 20)}<span>Logg ut</span></button>` : ''}</div>
       </div></nav>
     </div></header>`;
@@ -987,31 +987,31 @@
   H.mountHeader = () => {
     const el = document.getElementById('site-header'); if (!el) return;
     if (document.documentElement.dataset.design !== 'gammel') { mountHeaderNy(el); return; }
-    const nav = [['index.html', 'Hjem'], ['utforsk.html', 'Utforsk'], ['sok.html', 'Finn frilanser'], ['oppdrag.html', 'Oppdrag']];
-    const cur = (href) => (href.replace('.html', '') === page ? 'aria-current="page"' : '');
+    const nav = [['./', 'Hjem'], ['utforsk', 'Utforsk'], ['sok', 'Finn frilanser'], ['oppdrag', 'Oppdrag']];
+    const cur = (href) => ((href === './' ? 'index' : href) === page ? 'aria-current="page"' : '');
     const unread = H.unread(); const act = H.actionCount();
     const wasOpen = el.querySelector('.top.open');
     const dark = H.isDark();
     el.innerHTML = `${bugbar()}<header class="top${wasOpen ? ' open' : ''}"><div class="wrap">
       <div class="top-in">
         ${page && page !== 'index' ? `<button class="ibtn back-btn" data-a="goBack" aria-label="Tilbake" title="Tilbake">${H.icon('back', 22, 2)}</button>` : ''}
-        <a class="logo" href="index.html" aria-label="Freelio, til forsiden">${H.logo()}</a>
+        <a class="logo" href="./" aria-label="Freelio, til forsiden">${H.logo()}</a>
         <nav class="mainnav" aria-label="Hovedmeny">${nav.map(([h, t]) => `<a href="${h}" ${cur(h)}>${t}</a>`).join('')}</nav>
         <div class="usernav">
           <button class="ibtn lbl theme-btn" data-a="theme" aria-label="${dark ? 'Bytt til lys modus' : 'Bytt til mørk modus'}" title="${dark ? 'Lys modus' : 'Mørk modus'}">${H.icon(dark ? 'sun' : 'moon', 19)}<span class="lbl-t">${dark ? 'Lys' : 'Mørk'}</span></button>
-          <a class="ibtn lbl hide-md" href="assistent.html" aria-label="Assistent" title="Assistent">${H.icon('spark', 19)}<span class="lbl-t">Assistent</span></a>
-          <a class="ibtn lbl hide-sm" href="meldinger.html" aria-label="Meldinger${unread ? ', ' + unread + ' uleste' : ''}" title="Meldinger">${H.icon('chat', 19)}<span class="lbl-t">Meldinger</span>${unread ? '<span class="dot"></span>' : ''}</a>
-          <a class="ibtn lbl hide-sm" href="mine-oppdrag.html" aria-label="Mine oppdrag${act ? ', ' + act + ' venter på deg' : ''}" title="Mine oppdrag">${H.icon('clipboard', 19)}<span class="lbl-t">Mine oppdrag</span>${act ? '<span class="dot"></span>' : ''}</a>
-          <a class="ibtn lbl" href="${S.user ? 'min-side.html' : 'logg-inn.html'}" aria-label="${S.user ? 'Min side' : 'Logg inn'}" title="${S.user ? 'Min side' : 'Logg inn'}">${H.icon('user', 19)}<span class="lbl-t">${S.user ? 'Min side' : 'Logg inn'}</span></a>
-          <a class="ibtn add-sm" href="ny-annonse.html" aria-label="Legg ut oppdrag" title="Legg ut oppdrag">${H.icon('plus', 20, 2)}</a>
-          <a class="btn primary sm hide-sm" href="ny-annonse.html" style="margin-left:8px">Legg ut oppdrag</a>
+          <a class="ibtn lbl hide-md" href="assistent" aria-label="Assistent" title="Assistent">${H.icon('spark', 19)}<span class="lbl-t">Assistent</span></a>
+          <a class="ibtn lbl hide-sm" href="meldinger" aria-label="Meldinger${unread ? ', ' + unread + ' uleste' : ''}" title="Meldinger">${H.icon('chat', 19)}<span class="lbl-t">Meldinger</span>${unread ? '<span class="dot"></span>' : ''}</a>
+          <a class="ibtn lbl hide-sm" href="mine-oppdrag" aria-label="Mine oppdrag${act ? ', ' + act + ' venter på deg' : ''}" title="Mine oppdrag">${H.icon('clipboard', 19)}<span class="lbl-t">Mine oppdrag</span>${act ? '<span class="dot"></span>' : ''}</a>
+          <a class="ibtn lbl" href="${S.user ? 'min-side' : 'logg-inn'}" aria-label="${S.user ? 'Min side' : 'Logg inn'}" title="${S.user ? 'Min side' : 'Logg inn'}">${H.icon('user', 19)}<span class="lbl-t">${S.user ? 'Min side' : 'Logg inn'}</span></a>
+          <a class="ibtn add-sm" href="ny-annonse" aria-label="Legg ut oppdrag" title="Legg ut oppdrag">${H.icon('plus', 20, 2)}</a>
+          <a class="btn primary sm hide-sm" href="ny-annonse" style="margin-left:8px">Legg ut oppdrag</a>
         </div>
         <button class="ibtn menu-btn" data-a="menu" aria-expanded="${!!wasOpen}" aria-label="Meny">${H.icon(wasOpen ? 'close' : 'menu', 20)}</button>
       </div>
       <nav class="drawer" aria-label="Meny for mobil"><div>
-        <a href="ny-annonse.html">Legg ut oppdrag</a>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="kart.html">Kart</a>
-        <a href="assistent.html">Assistent</a><a href="meldinger.html">Meldinger${unread ? ` (${unread})` : ''}</a><a href="mine-oppdrag.html">Mine oppdrag${act ? ` (${act})` : ''}</a><a href="lagret.html">Lagret</a>
-        <a href="${S.user ? 'min-side.html' : 'logg-inn.html'}">${S.user ? 'Min side' : 'Logg inn'}</a>${H.BUGS ? `<a href="${H.bugLink()}">Meld feil</a>` : ''}
+        <a href="ny-annonse">Legg ut oppdrag</a>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="kart">Kart</a>
+        <a href="assistent">Assistent</a><a href="meldinger">Meldinger${unread ? ` (${unread})` : ''}</a><a href="mine-oppdrag">Mine oppdrag${act ? ` (${act})` : ''}</a><a href="lagret">Lagret</a>
+        <a href="${S.user ? 'min-side' : 'logg-inn'}">${S.user ? 'Min side' : 'Logg inn'}</a>${H.BUGS ? `<a href="${H.bugLink()}">Meld feil</a>` : ''}
       </div></nav>
     </div></header>`;
     H.mountTabbar(unread, act);
@@ -1025,21 +1025,21 @@
     // Som i FINN-appen: Utforsk i midten, og alt som er ditt (oppdrag, lagret, profil) under Min side.
     // «Legg ut oppdrag» ligger som pluss-knapp i toppmenyen.
     const items = [
-      ['index.html', 'home', 'Hjem', ['index']],
-      ['sok.html', 'search', 'Søk', ['sok', 'frilanser', 'kart', 'sammenlign', 'book']],
-      ['utforsk.html', 'compass', 'Utforsk', ['utforsk']],
-      ['meldinger.html', 'chat', 'Meldinger', ['meldinger'], unread, 'uleste'],
-      ['min-side.html', 'user', S.user ? 'Min side' : 'Logg inn', ['min-side', 'mine-oppdrag', 'lagret', 'bestilling', 'avtale', 'bli-frilanser', 'logg-inn'], act, 'venter på deg']
+      ['./', 'home', 'Hjem', ['index']],
+      ['sok', 'search', 'Søk', ['sok', 'frilanser', 'kart', 'sammenlign', 'book']],
+      ['utforsk', 'compass', 'Utforsk', ['utforsk']],
+      ['meldinger', 'chat', 'Meldinger', ['meldinger'], unread, 'uleste'],
+      ['min-side', 'user', S.user ? 'Min side' : 'Logg inn', ['min-side', 'mine-oppdrag', 'lagret', 'bestilling', 'avtale', 'bli-frilanser', 'logg-inn'], act, 'venter på deg']
     ];
     el.innerHTML = items.map(([h, ic, t, pages, n, why]) => `<a href="${h}" ${pages.includes(page) ? 'aria-current="page"' : ''}${n ? ` aria-label="${t}, ${n} ${why}"` : ''}>${H.icon(ic, 22)}${n ? '<span class="dot"></span>' : ''}<span>${t}</span></a>`).join('');
   };
   H.mountFooter = () => {
     const el = document.getElementById('site-footer'); if (!el) return;
-    const links = [['sok.html', 'Finn frilanser'], ['oppdrag.html', 'Oppdrag'], ['kart.html', 'Kart'], ['bli-frilanser.html', 'Bli frilanser'], ['slik-fungerer-det.html', 'Slik fungerer det'], ['slik-fungerer-det.html#priser', 'Priser'], ['hjelp.html', 'Hjelp']].concat(H.BUGS ? [[H.bugLink(), 'Meld feil']] : [], [['om.html', 'Om oss'], ['vilkar.html', 'Vilkår'], ['frilansvilkar.html', 'Frilansvilkår'], ['personvern.html', 'Personvern'], ['cookies.html', 'Cookies']]);
+    const links = [['sok', 'Finn frilanser'], ['oppdrag', 'Oppdrag'], ['kart', 'Kart'], ['bli-frilanser', 'Bli frilanser'], ['slik-fungerer-det', 'Slik fungerer det'], ['slik-fungerer-det#priser', 'Priser'], ['hjelp', 'Hjelp']].concat(H.BUGS ? [[H.bugLink(), 'Meld feil']] : [], [['om', 'Om oss'], ['vilkar', 'Vilkår'], ['frilansvilkar', 'Frilansvilkår'], ['personvern', 'Personvern'], ['cookies', 'Cookies']]);
     el.innerHTML = `<footer class="foot"><div class="wrap">
       <div class="foot-in">
-        <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="index.html" aria-label="Freelio">${H.logo()}</a><p class="small muted">Finn, sammenlign og lei lokale frilansere. Pengene utbetales først når jobben er levert.</p></div>
-        <nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="cookies.html">Cookies</a></nav>
+        <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Finn, sammenlign og lei lokale frilansere. Pengene utbetales først når jobben er levert.</p></div>
+        <nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="cookies">Cookies</a></nav>
       </div>
       <div class="foot-bottom"><span>© 2026 Freelio</span><span>Betaling er ikke koblet på ennå. Ingen penger trekkes.</span></div>
     </div></footer>`;
@@ -1050,7 +1050,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'cookie'; el.className = 'cookie'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cookies'); document.body.appendChild(el); }
     // Freelio bruker bare lagring som trengs for at siden skal virke (innlogging og innstillinger). Det krever ikke samtykke,
     // så det er ingenting å godta. Kommer det statistikk eller reklame senere, må det spørres om samtykke her først.
-    el.innerHTML = `<b style="font-size:15px">Cookies</b><p class="small muted">Vi lagrer bare det som trengs for at siden skal virke, som innloggingen og innstillingene dine. Ingen statistikk, sporing eller reklame. <a href="cookies.html">Les mer</a></p>
+    el.innerHTML = `<b style="font-size:15px">Cookies</b><p class="small muted">Vi lagrer bare det som trengs for at siden skal virke, som innloggingen og innstillingene dine. Ingen statistikk, sporing eller reklame. <a href="cookies">Les mer</a></p>
       <div class="row"><button class="btn primary sm" data-a="cookie" data-v="ok">Greit</button></div>`;
   };
 
@@ -1062,7 +1062,7 @@
   H.actions = {
     menu: (v, el) => { const top = el.closest('.top'); const o = top.classList.toggle('open'); el.setAttribute('aria-expanded', o); el.innerHTML = H.icon(o ? 'close' : 'menu', 20); },
     profMenu: (v, el) => { const m = el.nextElementSibling; const open = m.hidden; m.hidden = !open; el.setAttribute('aria-expanded', open); if (open) { const f = m.querySelector('a,button'); if (f) f.focus(); } },
-    logout: async () => { await H.push.forget(); S.user = null; H.save(); H.flash('Du er logget ut.'); H.go('index.html'); },
+    logout: async () => { await H.push.forget(); S.user = null; H.save(); H.flash('Du er logget ut.'); H.go('./'); },
     pushOn: async () => { try { await H.push.enable(); H.toast('Varsler er på. Du får beskjed om nye tilbud og meldinger.'); } catch (e) { H.toast(e.message); } H.pushFill(); },
     pushOff: async () => { await H.push.disable(); H.toast('Varsler er slått av for denne enheten.'); H.pushFill(); },
     pushTest: async () => {
@@ -1075,7 +1075,7 @@
       let fromHere = false;
       try { fromHere = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* ugyldig adresse */ }
       if ((fromHere || location.search) && history.length > 1) history.back();
-      else H.go('index.html');
+      else H.go('./');
     },
     photoEdit: async () => {
       const src = S.user && S.user.photoSrc; if (!src) return;

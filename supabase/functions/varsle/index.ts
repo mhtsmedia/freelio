@@ -14,7 +14,7 @@
 // Krypteringen følger standarden for Web Push (RFC 8291, aes128gcm) og VAPID (RFC 8292), og bruker bare
 // den innebygde WebCrypto, så funksjonen trenger ingen biblioteker.
 
-const SITE = "https://mhtsmedia.github.io/freelio/";
+const SITE = "https://freelio.no/";
 const FRESH_MS = 10 * 60 * 1000;
 const env = (k) => ((globalThis.Deno && Deno.env.get(k)) || "");
 // En nøkkel fra Secrets. Tåler at den er limt inn som «NAVN=verdi», også flere linjer på en gang
@@ -152,7 +152,7 @@ async function build(type, id) {
     const admins = ((await db("admins?select=user_id")) || []).map((a) => a.user_id);
     if (!admins.length) return null;
     const label = { liten: "Småting", "virker-ikke": "Virker ikke", stopper: "Stopper" }[r.kind] || "Feil";
-    return { to: admins, note: { title: `Ny feilmelding: ${label}`, body: cut(r.what, 140), url: `${SITE}meld-feil.html#admin`, tag: "feil-" + r.id } };
+    return { to: admins, note: { title: `Ny feilmelding: ${label}`, body: cut(r.what, 140), url: `${SITE}meld-feil#admin`, tag: "feil-" + r.id } };
   }
   if (type === "offer") {
     const o = await one(`offers?id=eq.${id}&select=id,job_id,freelancer_id,price,created_at`);
@@ -162,7 +162,7 @@ async function build(type, id) {
     const f = await one(`freelancers?id=eq.${encodeURIComponent(o.freelancer_id)}&select=data`);
     return {
       to: j.owner_id,
-      note: { title: `Nytt tilbud på «${cut(j.data?.title || "oppdraget ditt", 60)}»`, body: `${cut(f?.data?.name || "En frilanser", 40)} tilbyr ${kr(o.price)}`, url: `${SITE}annonse.html?id=${j.id}`, tag: "tilbud-" + j.id },
+      note: { title: `Nytt tilbud på «${cut(j.data?.title || "oppdraget ditt", 60)}»`, body: `${cut(f?.data?.name || "En frilanser", 40)} tilbyr ${kr(o.price)}`, url: `${SITE}annonse?id=${j.id}`, tag: "tilbud-" + j.id },
     };
   }
   if (type === "message") {
@@ -172,9 +172,9 @@ async function build(type, id) {
     if (m.sender === "customer") {
       if (!f || !f.user_id) return null;
       const p = await one(`profiles?id=eq.${m.customer_id}&select=name`);
-      return { to: f.user_id, note: { title: cut(p?.name || "Ny melding", 40), body: cut(m.text, 140), url: `${SITE}meldinger.html?med=${encodeURIComponent("c:" + m.customer_id)}`, tag: "melding-" + m.customer_id + "-" + m.freelancer_id } };
+      return { to: f.user_id, note: { title: cut(p?.name || "Ny melding", 40), body: cut(m.text, 140), url: `${SITE}meldinger?med=${encodeURIComponent("c:" + m.customer_id)}`, tag: "melding-" + m.customer_id + "-" + m.freelancer_id } };
     }
-    return { to: m.customer_id, note: { title: cut(f?.data?.name || "Ny melding", 40), body: cut(m.text, 140), url: `${SITE}meldinger.html?med=${encodeURIComponent(m.freelancer_id)}`, tag: "melding-" + m.customer_id + "-" + m.freelancer_id } };
+    return { to: m.customer_id, note: { title: cut(f?.data?.name || "Ny melding", 40), body: cut(m.text, 140), url: `${SITE}meldinger?med=${encodeURIComponent(m.freelancer_id)}`, tag: "melding-" + m.customer_id + "-" + m.freelancer_id } };
   }
   return null;
 }
@@ -185,7 +185,7 @@ async function buildTest(req) {
   if (!r.ok) return null;
   const u = await r.json();
   if (!u || !u.id) return null;
-  return { to: u.id, note: { title: "Varsler er på", body: "Slik ser det ut når du får et nytt tilbud eller en ny melding på Freelio.", url: SITE + "min-side.html?vis=varsler", tag: "test" } };
+  return { to: u.id, note: { title: "Varsler er på", body: "Slik ser det ut når du får et nytt tilbud eller en ny melding på Freelio.", url: SITE + "min-side?vis=varsler", tag: "test" } };
 }
 
 // Selve funksjonen. Eksportert, så den kan testes uten Supabase.

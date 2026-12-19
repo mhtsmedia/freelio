@@ -45,7 +45,7 @@ h2{font-size:20px}
 .ibtn.lbl{flex-direction:row;height:40px;min-width:0;padding:0 10px;gap:7px;border-radius:8px}
 .ibtn.lbl .lbl-t{font-size:14px;font-weight:600}
 .ibtn.lbl .dot{top:6px;right:auto;left:24px}
-.usernav .theme-btn .lbl-t,.usernav a[href="assistent.html"] .lbl-t{display:none}
+.usernav .theme-btn .lbl-t,.usernav a[href="assistent"] .lbl-t{display:none}
 .usernav .btn.primary{margin-left:6px!important}
 @media (max-width:1180px){.usernav .ibtn.lbl .lbl-t{display:none}}
 @media (max-width:560px){.logo .wm{display:block}}
@@ -210,7 +210,7 @@ body[data-page="meldinger"] .convo-h{padding:12px clamp(16px,3vw,48px)}
   /* Den aktive fanen får en boble rett rundt ikonet */
   .tabbar a > svg{box-sizing:content-box;padding:4px 16px;border-radius:999px}
   .tabbar a[aria-current="page"] > svg{background:var(--accent-soft)}
-  .usernav .hide-sm,.usernav a[href="assistent.html"]{display:none}
+  .usernav .hide-sm,.usernav a[href="assistent"]{display:none}
   .usernav .add-sm{display:inline-flex;width:36px;height:36px;border-radius:50%;margin-inline:2px;background:var(--accent);color:var(--on-accent)}
   .usernav .add-sm:hover{background:var(--accent-hover);color:var(--on-accent)}
   .toast{bottom:calc(80px + var(--tab-inset))}
