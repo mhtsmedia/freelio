@@ -1,3 +1,11 @@
+/* Fine adresser: freelio.no/om i stedet for freelio.no/om.html, og freelio.no/ i stedet for freelio.no/index.html.
+   GitHub Pages viser om.html når noen går til /om, så lenkene på siden har ikke .html.
+   Gamle lenker og bokmerker med .html virker fortsatt. Her ryddes bare adressefeltet. */
+(function () {
+  var p = location.pathname;
+  var n = p.replace(/(^|\/)index(\.html)?$/, '$1').replace(/\.html$/, '');
+  if (n !== p) try { history.replaceState(history.state, '', n + location.search + location.hash); } catch (e) {}
+})();
 /* Velger design for hele nettsiden.
    STANDARD = 'ny' gir det nye designet (css/ny.css og bunnmeny på mobil).
    STANDARD = 'finn' gir et FINN-inspirert design oppå det nye (css/ny.css + css/finn.css, og en egen forside).

@@ -14,20 +14,20 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=ae79baf3">
-<link rel="stylesheet" href="css/ny.css?v=0211b867" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=fc051655" id="finn-css">
-<script src="js/design.js?v=e59e37a6"></script>
+<link rel="stylesheet" href="css/ny.css?v=2c394288" id="ny-css">
+<link rel="stylesheet" href="css/finn.css?v=ffe5c814" id="finn-css">
+<script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="meldinger">
 <div id="site-header"></div>
 <main id="main"><div class="wrap"><div class="inbox" id="inbox"></div></div></main>
 <div id="site-footer"></div>
-<script src="js/logo.js?v=f0d4288f"></script>
-<script src="js/data.js?v=d89e1e6a"></script>
-<script src="js/config.js?v=ba80519f"></script>
+<script src="js/logo.js?v=e81a0a03"></script>
+<script src="js/data.js?v=13ca9b41"></script>
+<script src="js/config.js?v=8c092c05"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=e8ed8dcc"></script>
-<script src="js/cloud.js?v=316114b2"></script>
+<script src="js/app.js?v=f92e3fd1"></script>
+<script src="js/cloud.js?v=d42741f8"></script>
 <script src="js/vedlegg.js?v=05f102eb"></script>
 <script type="text/freelio">
 if (H.requireLogin()) {
@@ -69,7 +69,7 @@ if (H.requireLogin()) {
     let convo = `<div class="empty" style="border:0;margin:auto">Velg en samtale.</div>`;
     if (cur) {
       const f = H.partner(cur); const t = S.threads[cur] || [];
-      convo = `<div class="convo-h"><button class="ibtn plain" data-a="close" aria-label="Tilbake til samtaler">${H.icon('back', 20, 2)}</button>${H.avatar(f, 38)}<div class="grow stack" style="gap:0">${f.customer ? `<b style="font-weight:800">${H.esc(f.name)}</b><span class="meta">Kunde</span>` : `<a href="frilanser.html?id=${f.id}" style="color:var(--fg);font-weight:800">${H.esc(f.name)}</a><span class="meta">Svarer vanligvis innen ${H.esc(f.resp)}</span>`}</div>${f.customer ? '' : `<a class="btn dark sm" href="book.html?id=${f.id}">Book</a>`}</div>
+      convo = `<div class="convo-h"><button class="ibtn plain" data-a="close" aria-label="Tilbake til samtaler">${H.icon('back', 20, 2)}</button>${H.avatar(f, 38)}<div class="grow stack" style="gap:0">${f.customer ? `<b style="font-weight:800">${H.esc(f.name)}</b><span class="meta">Kunde</span>` : `<a href="frilanser?id=${f.id}" style="color:var(--fg);font-weight:800">${H.esc(f.name)}</a><span class="meta">Svarer vanligvis innen ${H.esc(f.resp)}</span>`}</div>${f.customer ? '' : `<a class="btn dark sm" href="book?id=${f.id}">Book</a>`}</div>
         <div class="msgs" id="msgs"><div class="bubble sys" style="background:var(--surface);color:var(--muted)">Hold samtalen her. Da er avtalen og betalingen beskyttet.</div>
         ${t.length ? '' : `<div class="empty" style="border:0">${f.customer ? 'Ingen meldinger ennå.' : `Skriv hva du trenger, når og hvor. ${H.esc(H.first(f.name))} svarer med pris og ledighet.`}</div>`}
         ${t.map((m, i) => stamp(t, i, 'før') + bubble(m, i) + stamp(t, i, 'etter')).join('')}${typing ? `<div class="typing">${H.esc(H.first(f.name))} skriver …</div>` : ''}</div>
@@ -123,7 +123,7 @@ if (H.requireLogin()) {
   }
   Object.assign(H.actions, {
     open: (v) => { cur = v; history.replaceState(null, '', '?med=' + v); render(); H.mountHeader(); },
-    close: () => { cur = null; history.replaceState(null, '', 'meldinger.html'); render(); },
+    close: () => { cur = null; history.replaceState(null, '', 'meldinger'); render(); },
     quick: (v) => send(v),
     pickFiles: () => { const i = document.getElementById('attIn'); if (i) i.click(); },
     rmAtt: (v) => { pending.splice(+v, 1); render(); },

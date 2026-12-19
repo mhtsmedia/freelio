@@ -14,9 +14,9 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=ae79baf3">
-<link rel="stylesheet" href="css/ny.css?v=0211b867" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=fc051655" id="finn-css">
-<script src="js/design.js?v=e59e37a6"></script>
+<link rel="stylesheet" href="css/ny.css?v=2c394288" id="ny-css">
+<link rel="stylesheet" href="css/finn.css?v=ffe5c814" id="finn-css">
+<script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="meld-feil" data-needs="">
 <div id="site-header"></div>
@@ -27,23 +27,23 @@
   </div>
 </main>
 <div id="site-footer"></div>
-<script src="js/logo.js?v=f0d4288f"></script>
-<script src="js/data.js?v=d89e1e6a"></script>
-<script src="js/config.js?v=ba80519f"></script>
+<script src="js/logo.js?v=e81a0a03"></script>
+<script src="js/data.js?v=13ca9b41"></script>
+<script src="js/config.js?v=8c092c05"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=e8ed8dcc"></script>
-<script src="js/cloud.js?v=316114b2"></script>
+<script src="js/app.js?v=f92e3fd1"></script>
+<script src="js/cloud.js?v=d42741f8"></script>
 <script type="text/freelio">
 const S = H.S, $ = (id) => document.getElementById(id);
-const OWN = /^[a-z0-9-]+\.html(\?[^#]*)?$/i;
+const OWN = /^(?:\.\/|[a-z0-9-]+(?:\.html)?)(\?[^#]*)?$/i;
 // Siden du kom fra: fra lenken (?fra=), ellers forrige side hvis den var på Freelio
 const from = (() => {
   let f = H.qs('fra') || '';
-  if (!f) try { const r = new URL(document.referrer); if (r.origin === location.origin) f = r.pathname.split('/').pop() + r.search; } catch (e) { /* ingen forrige side */ }
+  if (!f) try { const r = new URL(document.referrer); if (r.origin === location.origin) f = (r.pathname.split('/').pop() || './') + r.search; } catch (e) { /* ingen forrige side */ }
   return OWN.test(f) && !f.startsWith('meld-feil') ? f : '';
 })();
 const PAGES = [['index', 'Forsiden'], ['sok', 'Finn frilanser (søk)'], ['utforsk', 'Utforsk'], ['kart', 'Kart'], ['frilanser', 'En frilanserprofil'], ['sammenlign', 'Sammenlign'], ['oppdrag', 'Ledige oppdrag'], ['annonse', 'Et oppdrag (annonse)'], ['ny-annonse', 'Legg ut oppdrag'], ['book', 'Booking og betaling'], ['mine-oppdrag', 'Mine oppdrag'], ['bestilling', 'En bestilling'], ['avtale', 'Oppdragsavtalen'], ['meldinger', 'Meldinger'], ['lagret', 'Lagret'], ['min-side', 'Min side'], ['bli-frilanser', 'Bli frilanser eller rediger profil'], ['logg-inn', 'Logg inn eller ny konto'], ['hjelp', 'Hjelp'], ['assistent', 'Assistent']];
-const fromPage = from.split(/[.?]/)[0];
+const fromPage = from.split(/[.?]/)[0] || (from ? 'index' : '');
 // ?bilde=1: noen vil melde et bilde (av seg selv uten samtykke, eller tatt fra andre). Krever database/juridisk.sql.
 const IMG = !!H.qs('bilde');
 const KINDS = [['bilde', 'Meld et bilde', 'Et bilde av meg uten samtykke, eller et bilde som er tatt fra noen andre'], ['liten', 'Småting', 'Ser rart ut eller er litt feil'], ['virker-ikke', 'Noe virker ikke', 'En knapp eller funksjon gjør ikke det den skal'], ['stopper', 'Jeg kommer ikke videre', 'Jeg får ikke gjort det jeg prøvde på']];
@@ -79,7 +79,7 @@ function form() {
       <span class="err-text" id="berr" role="alert"></span>
       <div class="row"><button class="btn primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Sender …' : 'Send feilmeldingen'}</button>${from ? `<a class="btn soft" href="${H.esc(from)}">Tilbake</a>` : ''}</div>
     </form>
-    <p class="hint">Gjelder det en bestilling eller betaling? Skriv til oss via <a href="hjelp.html">hjelpesenteret</a>, så svarer vi deg direkte.</p>`;
+    <p class="hint">Gjelder det en bestilling eller betaling? Skriv til oss via <a href="hjelp">hjelpesenteret</a>, så svarer vi deg direkte.</p>`;
   const w = $('what');
   w.addEventListener('input', () => { const n = w.value.trim().length; $('whatCount').textContent = n < 10 ? 'Skriv med egne ord hva du gjorde og hva som skjedde.' : `${n} tegn. Takk!`; });
   $('bform').addEventListener('submit', submit);
@@ -92,7 +92,7 @@ async function submit(e) {
   const what = $('what').value.trim(), email = $('email').value.trim(), where = $('where').value;
   if (what.length < 10) { err('Skriv litt mer om hva som skjedde, minst 10 tegn.'); $('what').focus(); return; }
   if (email && !/^\S+@\S+\.\S+$/.test(email)) { err('E-posten ser ikke riktig ut. Rett den, eller la feltet stå tomt.'); $('email').focus(); return; }
-  const report = { kind: (document.querySelector('input[name=kind]:checked') || {}).value || 'virker-ikke', what, expected: $('exp').value.trim(), email, page: where === fromPage ? from : where && where !== 'annet' ? where + '.html' : where, info: info() };
+  const report = { kind: (document.querySelector('input[name=kind]:checked') || {}).value || 'virker-ikke', what, expected: $('exp').value.trim(), email, page: where === fromPage ? from : where && where !== 'annet' ? (where === 'index' ? './' : where) : where, info: info() };
   // Feltet «Nettside» er skjult for folk. Er det fylt ut, er det en robot.
   if ($('site').value) { sent = report; thanks(); return; }
   busy = true; err('');
@@ -110,7 +110,7 @@ function thanks() {
   $('box').innerHTML = `<div class="card stack" style="gap:14px;align-items:flex-start"><span class="pill ok">${H.icon('check', 14, 3)} Sendt</span><h1>Takk!</h1>
     <p style="font-size:16px;margin:0">Vi har fått feilmeldingen og ser på den så snart vi kan.${sent && sent.email ? ' Lurer vi på noe, skriver vi til deg på e-post.' : ''}</p>
     ${demo ? '<p class="hint" style="margin:0">Demo: feilmeldingen er bare lagret i denne nettleseren.</p>' : ''}
-    <div class="row"><a class="btn primary" href="${H.esc(from || 'index.html')}">${from ? 'Tilbake til siden du var på' : 'Til forsiden'}</a><button class="btn soft" data-a="again">Meld en feil til</button></div></div>`;
+    <div class="row"><a class="btn primary" href="${H.esc(from || './')}">${from ? 'Tilbake til siden du var på' : 'Til forsiden'}</a><button class="btn soft" data-a="again">Meld en feil til</button></div></div>`;
   window.scrollTo(0, 0);
 }
 

@@ -432,22 +432,22 @@
 
   /* ---------- innlogging ---------- */
   C.signUp = async (name, email, password) => {
-    const back = location.href.replace(/[^/]*$/, '') + 'logg-inn.html';
+    const back = location.href.replace(/[^/]*$/, '') + 'logg-inn';
     const r = await sb.auth.signUp({ email, password, options: { data: { name, adult: true, vilkar: C.TERMS }, emailRedirectTo: back } });
     if (r.error) throw r.error;
     return !!r.data.session;
   };
   C.signIn = async (email, password) => { const r = await sb.auth.signInWithPassword({ email, password }); if (r.error) throw r.error; };
-  // Sender e-post med lenke for å lage nytt passord. Lenken går tilbake til logg-inn.html.
+  // Sender e-post med lenke for å lage nytt passord. Lenken går tilbake til logg-inn.
   C.resetPassword = async (email) => {
-    const back = location.href.replace(/[^/]*$/, '') + 'logg-inn.html?nytt-passord=1';
+    const back = location.href.replace(/[^/]*$/, '') + 'logg-inn?nytt-passord=1';
     const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: back });
     if (r.error) throw r.error;
   };
   C.setPassword = async (password) => { const r = await sb.auth.updateUser({ password }); if (r.error) throw r.error; C.recovery = false; };
-  // Google: sender brukeren til Google og tilbake til logg-inn.html
+  // Google: sender brukeren til Google og tilbake til logg-inn
   C.signInGoogle = async (next) => {
-    const back = location.href.replace(/[^/]*$/, '') + 'logg-inn.html?fra=google' + (next ? '&neste=' + encodeURIComponent(next) : '');
+    const back = location.href.replace(/[^/]*$/, '') + 'logg-inn?fra=google' + (next ? '&neste=' + encodeURIComponent(next) : '');
     // Sjekk først at Google er slått på i Supabase. Ellers sender Supabase brukeren til en side med en rå feilmelding.
     const st = await fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseKey } }).then((x) => x.json()).catch(() => null);
     if (st && st.external && !st.external.google) throw new Error('Unsupported provider: provider is not enabled');
@@ -505,8 +505,8 @@
     .then(() => {
       C.ready = true; if (C.dirty) { C.dirty = false; H.save(); }
       if (C.needsTerms() && !OPEN_PAGES.includes(document.body.dataset.page)) {
-        const here = (location.pathname.split('/').pop() || 'index.html') + location.search;
-        location.replace('logg-inn.html?neste=' + encodeURIComponent(here));
+        const here = (location.pathname.split('/').pop() || './') + location.search;
+        location.replace('logg-inn?neste=' + encodeURIComponent(here));
       }
     })
     .catch((e) => {
