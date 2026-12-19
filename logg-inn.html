@@ -61,7 +61,7 @@ H.actions.login = (v) => { busy = v; render(); setTimeout(() => { name = 'Kari N
 let mode = H.qs('ny') ? 'up' : H.qs('glemt') ? 'forgot' : 'in', cbusy = false, cmsg = '', cerr = '', phone = '', smsSent = false;
 function renderCloud(box) {
   // Kom fra lenken i e-posten: lag nytt passord
-  if (Cloud.linkError && mode !== 'forgot' && !cmsg) { box.innerHTML = `<h1>Lenken virker ikke</h1><p class="muted">Lenken er utløpt eller allerede brukt. Lenker for nytt passord virker i én time og bare én gang.</p><button class="btn primary" data-a="mode" data-v="forgot">Send ny lenke</button><button class="btn soft" data-a="mode" data-v="in">Til innlogging</button>`; return; }
+  if (Cloud.linkError && mode !== 'forgot' && !cmsg) { box.innerHTML = `<h1>Lenken virker ikke</h1><p class="muted">Lenken er utløpt eller allerede brukt. Skulle du bekrefte kontoen, kan du prøve å logge inn. Skulle du lage nytt passord, kan du få en ny lenke.</p><button class="btn primary" data-a="mode" data-v="forgot">Send ny lenke</button><button class="btn soft" data-a="mode" data-v="in">Til innlogging</button>`; return; }
   if (Cloud.recovery && H.S.user && !cmsg) return renderNewPass(box);
   if (Cloud.recovery && !H.S.user && !cmsg && mode !== 'forgot') { box.innerHTML = `<h1>Lenken virker ikke</h1><p class="muted">Vi fant ingen gyldig innlogging i lenken. Den kan være utløpt. Be om en ny.</p><button class="btn primary" data-a="mode" data-v="forgot">Send ny lenke</button>`; return; }
   if (mode === 'forgot' && !cmsg) return renderForgot(box);
