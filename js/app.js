@@ -193,6 +193,23 @@
   };
 
   /* ---------- bilder (profil og portefølje) ---------- */
+  // Krymper et bilde før det tegnes i endelig størrelse. Tegnes et stort bilde rett ned i et lite, hopper nettleseren
+  // over de fleste pikslene, og da ser bildet mye mer kornete ut enn originalen. Her halveres det i stedet til det er
+  // under dobbelt så stort som målet, så hver piksel blir et snitt av de den erstatter. Virker likt i alle nettlesere.
+  // w og h er størrelsen på src, k er hvor mye det skal krympes. Tegn resultatet med bredde og høyde, og med g.imageSmoothingQuality = 'high'.
+  H.shrink = (src, w, h, k) => {
+    let last = null;
+    while (k <= 0.5) {
+      // Safari på iPhone klarer ikke lerret på over 16 millioner piksler, så veldig store bilder tar et lengre første steg
+      let n = 2; while ((w / n) * (h / n) > 16e6) n *= 2;
+      if (k * n > 1) break;
+      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w / n)); cv.height = Math.max(1, Math.round(h / n));
+      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, cv.width, cv.height);
+      if (last) last.width = last.height = 0; // frigjør minnet med en gang
+      src = last = cv; w = cv.width; h = cv.height; k *= n;
+    }
+    return src;
+  };
   H.resizeImage = async (file, max, square = false, q = 0.82) => {
     if (!file || !/^image\//.test(file.type)) throw new Error('Velg en bildefil (JPG, PNG eller WebP).');
     let bmp;
@@ -203,7 +220,8 @@
     if (square) { const m = Math.min(w, h); sx = (w - m) / 2; sy = (h - m) / 2; sw = sh = m; }
     const k = Math.min(1, max / Math.max(sw, sh)), cw = Math.round(sw * k), ch = Math.round(sh * k);
     const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-    cv.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, cw, ch);
+    const g = cv.getContext('2d'), kx = cw / sw, ky = ch / sh; g.imageSmoothingQuality = 'high';
+    g.drawImage(H.shrink(bmp, w, h, k), -sx * kx, -sy * ky, w * kx, h * ky);
     const blob = await new Promise((r) => cv.toBlob((b) => (b && b.type === 'image/webp' ? r(b) : cv.toBlob(r, 'image/jpeg', q)), 'image/webp', q));
     return { blob, w: cw, h: ch };
   };
@@ -221,7 +239,8 @@
       v.onseeked = () => {
         const k = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
         c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
-        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+        g.drawImage(H.shrink(v, v.videoWidth, v.videoHeight, k), 0, 0, c.width, c.height);
         c.toBlob((b) => { clearTimeout(stop); URL.revokeObjectURL(u); b ? res({ blob: b, w: v.videoWidth, h: v.videoHeight, dur: Math.round(v.duration) }) : rej(new Error('Kunne ikke lage forhåndsvisning.')); }, 'image/jpeg', 0.82);
       };
     });
@@ -255,7 +274,7 @@
       if (o.overlay) {
         // Tegner hvert bilde på et lerret og legger laget oppå. Laget lages bare én gang.
         const lay = o.overlay(width, height), cv = document.createElement('canvas'); cv.width = width; cv.height = height;
-        const g = cv.getContext('2d');
+        const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
         Object.assign(video, { forceTranscode: true, processedWidth: width, processedHeight: height, process: (s) => { s.drawWithFit(g, { fit: 'fill' }); g.drawImage(lay, 0, 0); return cv; } });
       }
       const conv = await MB.Conversion.init({ input: src, output, video, audio: { bitrate: audioBr }, showWarnings: false });
@@ -366,7 +385,8 @@
         const cv = document.createElement('canvas'); cv.width = OUTW; cv.height = OUTH;
         const g = cv.getContext('2d'), k = OUTW / V, s = base * zoom * k;
         g.fillStyle = '#fff'; g.fillRect(0, 0, OUTW, OUTH);
-        g.translate(OUTW / 2 + x * k, OUTH / 2 + y * k); g.scale(s, s); g.drawImage(src, -iw / 2, -ih / 2);
+        g.translate(OUTW / 2 + x * k, OUTH / 2 + y * k); g.scale(s, s);
+        g.imageSmoothingQuality = 'high'; g.drawImage(H.shrink(src, iw, ih, s), -iw / 2, -ih / 2, iw, ih);
         const state = { zoom, rx: x / V, ry: y / VH, rot };
         const done = (b) => { if (b) b.cropState = state; finish(b); };
         cv.toBlob((b) => (b && b.type === 'image/webp' ? done(b) : cv.toBlob(done, 'image/jpeg', 0.88)), 'image/webp', 0.88);
