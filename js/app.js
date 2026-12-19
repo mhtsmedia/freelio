@@ -176,7 +176,9 @@
     if (String(key).startsWith('c:')) { const p = (S.partners || {})[key] || { name: 'Kunde' }; return { id: key, name: p.name, photo: p.photo || null, ini: String(p.name).split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(), col: '#5B5F97', resp: '', customer: true, gone: !!p.gone }; }
     return H.byId(key);
   };
-  H.ratingTxt = (f) => (f.reviews > 0 ? H.num((+f.rating).toFixed(1)) : 'Ny');
+  H.ratingTxt = (f) => (f.reviews > 0 ? H.num((+f.rating).toFixed(1)) : 'Ingen omtaler');
+  // Stjerne og snitt til kort og lister. Uten omtaler vises ingenting.
+  H.rate = (f) => (f.reviews > 0 ? `${H.star(12)} ${H.ratingTxt(f)}` : '');
   H.priceTxt = (f) => 'fra ' + H.kr(f.from) + H.esc(f.unit || '');
   // Standardfargen fra Bli frilanser (#0B6E5F) følger fargen i designet som er i bruk
   H.avatar = (f, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;background:${f.col === '#0B6E5F' ? 'var(--av-default,#0B6E5F)' : /^#[0-9a-f]{3,8}$/i.test(f.col) ? f.col : '#5B5F97'};font-size:${Math.round(s * 0.36)}px">${f.photo ? `<img src="${H.esc(f.photo)}" alt="" loading="lazy">` : H.esc(f.ini || '?')}</span>`;
@@ -467,7 +469,7 @@
       ${H.carousel(f, opts.cat) || H.ph(f, 'card', '', 'a', `href="frilanser?id=${f.id}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}"`)}
       <button class="ibtn heart" data-a="save" data-v="${f.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern fra lagrede' : 'Lagre'} ${H.esc(f.name)}" style="color:${saved ? 'var(--like)' : 'var(--fg)'}">${H.icon('heart', 18, 1.8, saved ? 'currentColor' : 'none')}</button>
       ${opts.cmp ? `<button class="cmp" data-a="cmp" data-v="${f.id}" aria-pressed="${inCmp}">${H.icon(inCmp ? 'check' : 'plus', 13, 2.4)} Sammenlign</button>` : ''}
-      <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a><span class="rate">${H.star(12)} ${H.ratingTxt(f)}</span></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a>${f.reviews > 0 ? `<span class="rate">${H.rate(f)}</span>` : ''}</div>
       <span class="meta">${H.esc(f.role)} · ${H.esc(f.area)}</span>
       <span class="price">${H.priceTxt(f)}</span>
     </article>`;
@@ -941,11 +943,11 @@
 
   /* ---------- toppmeny og bunntekst ---------- */
   const page = document.body.dataset.page || '';
-  // Stripe øverst på sidene så lenge Meld feil er på (H.BUGS). Kan skjules til fanen lukkes.
-  // Ikke på sider som fyller hele skjermen (meldinger og kart), der ligger lenken i menyen.
+  // Stripe øverst på forsiden så lenge Meld feil er på (H.BUGS). Skjuler du den, blir den borte.
+  // På de andre sidene ligger «Meld feil» i menyen og bunnteksten.
   const bugbar = () => {
-    if (!H.BUGS || ['meld-feil', 'meldinger', 'kart'].includes(page)) return '';
-    try { if (sessionStorage.getItem('freelio:feilstripe')) return ''; } catch (e) { /* privat modus */ }
+    if (!H.BUGS || page !== 'index') return '';
+    try { if (localStorage.getItem('freelio:feilstripe')) return ''; } catch (e) { /* privat modus */ }
     return `<div class="bugbar"><div class="wrap bugbar-in">${H.icon('bug', 18)}<span class="grow"><b>Freelio er i testfasen.</b><span class="bugbar-more"> Ser du noe som ikke virker, vil vi gjerne vite det.</span></span><a class="bugbar-btn" href="${H.bugLink()}">Meld feil</a><button class="ibtn bugbar-x" type="button" data-a="hideBugbar" aria-label="Skjul stripen" title="Skjul">${H.icon('close', 16, 2)}</button></div></div>`;
   };
   /* ---------- toppmeny i det nye designet ----------
@@ -1059,20 +1061,13 @@
     el.innerHTML = `<footer class="foot"><div class="wrap">
       <div class="foot-in">
         <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Finn, sammenlign og lei lokale frilansere. Pengene utbetales først når jobben er levert.</p></div>
-        <nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="cookies">Cookies</a></nav>
+        <nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
       </div>
       <div class="foot-bottom"><span>© 2026 Freelio</span><span>Betaling er ikke koblet på ennå. Ingen penger trekkes.</span></div>
     </div></footer>`;
   };
-  H.mountCookie = (force) => {
-    if (S.cookie && !force) return;
-    let el = document.getElementById('cookie');
-    if (!el) { el = document.createElement('div'); el.id = 'cookie'; el.className = 'cookie'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cookies'); document.body.appendChild(el); }
-    // Freelio bruker bare lagring som trengs for at siden skal virke (innlogging og innstillinger). Det krever ikke samtykke,
-    // så det er ingenting å godta. Kommer det statistikk eller reklame senere, må det spørres om samtykke her først.
-    el.innerHTML = `<b style="font-size:15px">Cookies</b><p class="small muted">Vi lagrer bare det som trengs for at siden skal virke, som innloggingen og innstillingene dine. Ingen statistikk, sporing eller reklame. <a href="cookies">Les mer</a></p>
-      <div class="row"><button class="btn primary sm" data-a="cookie" data-v="ok">Greit</button></div>`;
-  };
+  // Freelio bruker bare lagring som trengs for at siden skal virke, så det er ingenting å samtykke til og ingen boks å trykke bort.
+  // Kommer det statistikk eller reklame senere, må det spørres om samtykke her først. Se cookies.html.
 
   /* ---------- felles handlinger ---------- */
   const popIn = (sel) => requestAnimationFrame(() => { const n = document.querySelector(sel); if (n) n.classList.add('pop'); });
@@ -1108,12 +1103,7 @@
       } catch (e) { H.toast(e.message || 'Kunne ikke åpne bildet'); }
     },
     photoRemove: () => { const old = S.user && S.user.photo; H.dropImage(S.user && S.user.photoSrc); if (S.user) { S.user.photoSrc = null; S.user.photoCrop = null; } if (H.savePhotoMeta) H.savePhotoMeta(null, null); if (S.user) S.user.photo = null; if (S.profile) S.profile.photo = null; H.save(); H.dropImage(old); H.mountHeader(); H.toast('Profilbildet er fjernet'); H.rerender(); },
-    cookie: (v) => {
-      S.cookie = v; S.cookies = { analyse: false, ads: false }; H.save();
-      const c = document.getElementById('cookie'); if (c) { c.classList.add('out'); setTimeout(() => c.remove(), 300); }
-    },
-    cookieSettings: () => H.mountCookie(true),
-    hideBugbar: () => { try { sessionStorage.setItem('freelio:feilstripe', '1'); } catch (e) { /* privat modus */ } const b = document.querySelector('.bugbar'); if (b) b.remove(); },
+    hideBugbar: () => { try { localStorage.setItem('freelio:feilstripe', '1'); } catch (e) { /* privat modus */ } const b = document.querySelector('.bugbar'); if (b) b.remove(); },
     save: (v) => {
       const i = S.saved.indexOf(v);
       if (i > -1) {
@@ -1164,7 +1154,7 @@
   H.LOAD_MS = 450;
   H.boot = (render) => {
     H.render = render || null;
-    H.mountHeader(); H.mountFooter(); H.mountCookie();
+    H.mountHeader(); H.mountFooter();
     const sk = render ? [...document.querySelectorAll('[data-skel]')] : [];
     const go = () => {
       document.body.classList.add('reveal');
