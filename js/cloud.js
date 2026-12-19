@@ -19,6 +19,18 @@
 
   // Lenken fra «Glemt passord»-e-posten. Leses før Supabase rydder adressen.
   const hashQ = new URLSearchParams(location.hash.replace(/^#/, ''));
+  // Svaret fra Google (se C.signInGoogle). Tas ut av adressen med en gang, så beviset ikke blir liggende i historikken.
+  // Det godtas bare når det hører til en innlogging som ble startet i denne nettleseren.
+  const G_KEY = 'freelio:google';
+  let googleBack = null;
+  if (document.body.dataset.page === 'logg-inn' && (hashQ.get('state') || '').startsWith('freelio.')) {
+    let sent = null;
+    try { sent = JSON.parse(localStorage.getItem(G_KEY)); localStorage.removeItem(G_KEY); } catch (e) {}
+    const ok = !!sent && sent.state === hashQ.get('state') && Date.now() - sent.at < 15 * 6e4;
+    googleBack = { token: ok ? hashQ.get('id_token') : null, nonce: ok ? sent.nonce : '', cancelled: hashQ.get('error') === 'access_denied' };
+    history.replaceState(null, '', 'logg-inn?fra=google' + (ok && sent.next ? '&neste=' + encodeURIComponent(sent.next) : ''));
+    [...hashQ.keys()].forEach((k) => hashQ.delete(k));
+  }
   // Supabase sender folk til forsiden når adressen ikke står på listen over godkjente adresser.
   // Skjemaet for nytt passord ligger på logg-inn, så send dem videre dit med lenken i behold.
   if (document.body.dataset.page !== 'logg-inn' && (hashQ.get('type') === 'recovery' || hashQ.get('error_code') === 'otp_expired')) {
@@ -465,9 +477,27 @@
     // Sjekk først at Google er slått på i Supabase. Ellers sender Supabase brukeren til en side med en rå feilmelding.
     const st = await fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseKey } }).then((x) => x.json()).catch(() => null);
     if (st && st.external && !st.external.google) throw new Error('Unsupported provider: provider is not enabled');
+    if (cfg.googleClientId && location.origin === cfg.googleHome) {
+      const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+      const rnd = () => hex(crypto.getRandomValues(new Uint8Array(24)));
+      const nonce = rnd(), state = 'freelio.' + rnd();
+      // Google får bare avtrykket av nonce. Supabase får selve verdien og sjekker at de hører sammen.
+      const seal = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)));
+      localStorage.setItem(G_KEY, JSON.stringify({ state, nonce, next: next || '', at: Date.now() }));
+      location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: cfg.googleClientId, redirect_uri: cfg.googleHome + '/logg-inn', response_type: 'id_token', scope: 'openid email profile', nonce: seal, state }));
+      return;
+    }
     const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, skipBrowserRedirect: true } });
     if (r.error) throw r.error;
     location.assign(r.data.url);
+  };
+  // Kom tilbake fra Google: bytt beviset i en vanlig innlogging før dataene hentes
+  const finishGoogle = async () => {
+    if (!googleBack || googleBack.cancelled) return;
+    try {
+      const r = googleBack.token ? await sb.auth.signInWithIdToken({ provider: 'google', token: googleBack.token, nonce: googleBack.nonce }) : { error: new Error('Google: mangler gyldig svar') };
+      if (r.error) throw r.error;
+    } catch (e) { console.warn(e); C.googleError = 'Innloggingen med Google ble ikke fullført. Prøv igjen.'; }
   };
   // Samme sjekk for telefon, så vi kan si fra før brukeren skriver nummeret
   C.providers = async () => { const st = await fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseKey } }).then((x) => x.json()).catch(() => null); return (st && st.external) || null; };
@@ -516,7 +546,7 @@
   H.mountHeader(); H.mountFooter();
   document.querySelectorAll('[data-skel]').forEach((n) => { n.setAttribute('aria-busy', 'true'); n.innerHTML = H.skel(n.dataset.skel); });
   const OPEN_PAGES = ['logg-inn', 'vilkar', 'frilansvilkar', 'personvern', 'cookies', 'om', 'hjelp', 'meld-feil', 'slik-fungerer-det', '404'];
-  C.pull()
+  finishGoogle().then(() => C.pull())
     .then(() => {
       C.ready = true; if (C.dirty) { C.dirty = false; H.save(); }
       if (C.needsTerms() && !OPEN_PAGES.includes(document.body.dataset.page)) {
