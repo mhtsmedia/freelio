@@ -1,15 +1,17 @@
 /* Kategorier og farger. Frilansere og oppdrag hentes fra databasen (se js/cloud.js).
-   Freelio starter med foto og video. Hver frilanser har en hovednisje (cat) og flere nisjer (niches). */
+   Freelio starter med foto og video. Hver frilanser har en hovednisje (cat) og flere nisjer (niches).
+   page er siden for fagfeltet, som folk finner i Google. Fagfelt uten page går til søket. Lag først en side når
+   fagfeltet har frilansere, og legg den også i sitemap.xml og i kategorilisten i index.html. */
 window.HDATA = (function () {
   const CATS = [
-    { id: 'automotiv', name: 'Automotiv', icon: 'c-automotiv', desc: 'Biler, motorsykler og bilforhandlere' },
-    { id: 'bryllup', name: 'Bryllup', icon: 'c-bryllup', desc: 'Foto og film fra hele dagen' },
-    { id: 'portrett', name: 'Portrett', icon: 'c-portrett', desc: 'Familie, par og profilbilder' },
-    { id: 'event', name: 'Event', icon: 'c-event', desc: 'Fest, konferanse og konsert' },
+    { id: 'automotiv', name: 'Automotiv', icon: 'c-automotiv', page: 'bilfotograf', desc: 'Biler, motorsykler og bilforhandlere' },
+    { id: 'bryllup', name: 'Bryllup', icon: 'c-bryllup', page: 'bryllupsfotograf', desc: 'Foto og film fra hele dagen' },
+    { id: 'portrett', name: 'Portrett', icon: 'c-portrett', page: 'portrettfotograf', desc: 'Familie, par og profilbilder' },
+    { id: 'event', name: 'Event', icon: 'c-event', page: 'eventfotograf', desc: 'Fest, konferanse og konsert' },
     { id: 'produkt', name: 'Produkt', icon: 'c-produkt', desc: 'Nettbutikk, mat og reklame' },
-    { id: 'eiendom', name: 'Eiendom', icon: 'c-eiendom', desc: 'Bolig, hytte og næringsbygg' },
-    { id: 'drone', name: 'Drone', icon: 'c-drone', desc: 'Luftfoto og dronefilm' },
-    { id: 'reklamefilm', name: 'Reklamefilm', icon: 'c-reklamefilm', desc: 'Film for bedrifter' },
+    { id: 'eiendom', name: 'Eiendom', icon: 'c-eiendom', page: 'boligfotograf', desc: 'Bolig, hytte og næringsbygg' },
+    { id: 'drone', name: 'Drone', icon: 'c-drone', page: 'dronefotograf', desc: 'Luftfoto og dronefilm' },
+    { id: 'reklamefilm', name: 'Reklamefilm', icon: 'c-reklamefilm', page: 'videograf', desc: 'Film for bedrifter' },
     { id: 'some', name: 'Sosiale medier', icon: 'c-some', desc: 'Korte filmer og innhold' }
   ];
 
