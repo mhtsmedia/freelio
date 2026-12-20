@@ -1,9 +1,9 @@
 """Sjekker at sidene er klare for Google og andre søkemotorer. Endrer ingenting.
 Kjør før hver push: python3 tools/seo-sjekk.py
 
-Sjekker tittel, beskrivelse, canonical, strukturert data og lenker på de offentlige sidene,
+Sjekker tittel, beskrivelse, canonical, ikon, strukturert data og lenker på de offentlige sidene,
 og at sitemap.xml stemmer med filene. Avslutter med feilkode 1 hvis noe er galt."""
-import glob, json, os, re, sys
+import glob, json, os, re, struct, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 sys.stdout.reconfigure(encoding='utf-8')
 SITE = 'https://freelio.no/'
@@ -14,6 +14,17 @@ feil = []
 def finn(pat, s):
     m = re.search(pat, s, re.S | re.I)
     return m.group(1).strip() if m else None
+
+def ikonfeil(html):
+    """Google viser ikonet ved siden av søketreffet, men støtter ikke SVG. Ett kvadratisk PNG på minst 48 px."""
+    ikoner = re.findall(r'<link rel="(?:shortcut )?icon" href="([^"]*)"', html)
+    if len(ikoner) != 1:
+        return f'har {len(ikoner)} ikoner (rel="icon"), skal ha 1'
+    if not ikoner[0].endswith('.png') or not os.path.isfile(ikoner[0]):
+        return f'ikonet «{ikoner[0]}» må være en PNG som finnes, Google viser ikke SVG'
+    bredde, hoyde = struct.unpack('>II', open(ikoner[0], 'rb').read(24)[16:24])
+    if bredde != hoyde or bredde < 48:
+        return f'ikonet er {bredde}x{hoyde}, skal være kvadratisk og minst 48 px'
 
 sider = {}
 for fil in sorted(glob.glob('*.html')):
@@ -36,6 +47,8 @@ titler, beskrivelser = {}, {}
 for navn, p in sider.items():
     if not p['tittel']:
         feil.append(f'{navn}: mangler tittel')
+    if ikonfeil(p['html']):
+        feil.append(f'{navn}: {ikonfeil(p["html"])}')
     for blokk in re.findall(r'<script type="application/ld\+json">(.*?)</script>', p['html'], re.S):
         try:
             json.loads(blokk)
