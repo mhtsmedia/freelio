@@ -153,7 +153,7 @@
       const n = baseN + extra.length;
       const done = real ? Math.max(f.jobs || 0, extra.length, (S.orders || []).filter((o) => o.fid === f.id && o.status === 'approved').length) : f.jobs;
       // Eldre profiler kan mangle nyere felt. Reservene settes bare i kopien, så de aldri lagres i databasen.
-      const old = { km: 0, jobs: 0, respH: 99, from: Math.min(...f.pk.map((p) => +p[1]).filter((n) => n > 0)) };
+      const old = { jobs: 0, respH: 99, from: Math.min(...f.pk.map((p) => +p[1]).filter((n) => n > 0)) };
       if (!Number.isFinite(old.from)) old.from = 0;
       return Object.assign(old, f, { jobs: done || 0, rv: extra.concat(real ? [] : f.rv || []), reviews: n, realReviews: extra.length, rating: n ? (baseSum + extra.reduce((t, r) => t + r[1], 0)) / n : 0 });
     };
@@ -174,7 +174,7 @@
     const f = H.byId(o.fid) || (S.profile && S.profile.id === o.fid ? H.clean(H.fixCats(S.profile)) : null);
     if (f) return f;
     const name = (o.contract && o.contract.freelancerName) || 'Frilanseren';
-    return { id: o.fid, name, ini: H.initials(name), col: '#5B5F97', photo: null, pal: 0, km: 0, resp: '', reviews: 0, rating: 0, demo: false, gone: true };
+    return { id: o.fid, name, ini: H.initials(name), col: '#5B5F97', photo: null, pal: 0, resp: '', reviews: 0, rating: 0, demo: false, gone: true };
   };
   // Rydd bort data som peker til frilansere som ikke finnes lenger (for eksempel fra en eldre versjon)
   H.prune = function prune() {
@@ -189,7 +189,11 @@
   // Samtalepartner: en frilanser, eller en kunde når du selv er frilanseren (nøkkel c:<kunde-id>)
   H.partner = (key) => {
     if (String(key).startsWith('c:')) { const p = (S.partners || {})[key] || { name: 'Kunde' }; return { id: key, name: p.name, photo: p.photo || null, ini: H.initials(p.name), col: '#5B5F97', resp: '', customer: true, gone: !!p.gone }; }
-    return H.byId(key);
+    const f = H.byId(key); if (f) return f;
+    // Skjult profil: samtalen kan leses. Har dere en bestilling sammen, kan du også svare.
+    const o = S.orders.find((x) => x.fid === key && x.role !== 'freelancer');
+    if (!o && !(S.threads[key] || []).length) return undefined;
+    return Object.assign(H.freelancerOf(o || { fid: key, contract: { freelancerName: 'Skjult frilanser' } }), { canReply: !!o });
   };
   // Tekst til bilder fra porteføljen, så Google Bilder vet hva de viser og hvem som har tatt dem
   H.imgAlt = (f, x) => `${H.cat((x && x.cat) || f.cat).name}, foto: ${H.esc(f.name)}`;
@@ -261,7 +265,8 @@
       <button class="ibtn heart" data-a="save" data-v="${f.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern fra lagrede' : 'Lagre'} ${H.esc(f.name)}" style="color:${saved ? 'var(--like)' : 'var(--fg)'}">${H.icon('heart', 18, 1.8, saved ? 'currentColor' : 'none')}</button>
       ${opts.cmp ? `<button class="cmp" data-a="cmp" data-v="${f.id}" aria-pressed="${inCmp}">${H.icon(inCmp ? 'check' : 'plus', 13, 2.4)} Sammenlign</button>` : ''}
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a>${f.reviews > 0 ? `<span class="rate">${H.rate(f)}</span>` : ''}</div>
-      <span class="meta">${H.esc(f.role)} · ${H.esc(f.area)}</span>
+      <span class="meta">${H.esc(f.role)} · ${H.esc(f.area)}</span>${opts.away ? `
+      <span class="meta">${opts.away.charAt(0).toUpperCase() + opts.away.slice(1)}</span>` : ''}
       <span class="price">${H.priceTxt(f)}</span>
     </article>`;
   };
@@ -414,13 +419,57 @@
   // Posisjonen til et oppdrag eller en profil. null når den mangler, som på oppdrag fra før desember 2026.
   H.posOf = (x) => (x && Number.isFinite(x.lat) && Number.isFinite(x.lng) ? [x.lat, x.lng] : null);
 
+  // Avstanden fra et sted til et oppdrag eller en profil. null når en av dem mangler posisjon.
+  H.kmTo = (from, x) => { const p = H.posOf(x); return from && p ? H.distKm(from, p) : null; };
+  // Rundes opp, så noe som viser 10 km alltid er med i «Innen 10 km»
+  H.awayTxt = (km) => (km === null ? 'ukjent avstand' : km < 1 ? 'under 1 km unna' : `ca. ${Math.ceil(km)} km unna`);
+  H.byKm = (a, b) => (a.km === null) - (b.km === null) || a.km - b.km; // ukjent avstand sist
+  // Stedet avstanden regnes fra, på søket, kartet, sammenligningen og oppdragslisten. at er { navn, pos, status, profil }.
+  // status er '' (ferdig), 'leter', 'ukjent' (stedet finnes ikke) eller 'feil' (oppslaget virket ikke).
+  // own gir et kjent sted, for eksempel området i din egen profil. draw kalles når stedet er funnet.
+  H.placePicker = (draw, own) => {
+    const none = { navn: '', pos: null, status: '' }, mine = () => (own && own()) || none;
+    let nr = 0;
+    const P = {
+      at: mine(),
+      set: async (v) => {
+        const skrevet = H.clip(v, 60), navn = skrevet.charAt(0).toUpperCase() + skrevet.slice(1), kjent = mine(), same = navn.toLowerCase() === P.at.navn.toLowerCase();
+        if (same && P.at.status !== 'feil') return;
+        const n = ++nr;
+        if (!navn) P.at = none;
+        else if (navn.toLowerCase() === kjent.navn.toLowerCase()) P.at = kjent;
+        else {
+          P.at = { navn, pos: null, status: 'leter' }; draw();
+          let pos = null, status = '';
+          try { pos = await H.geocode(navn); if (!pos) status = 'ukjent'; } catch (e) { status = 'feil'; }
+          // Har brukeren skrevet et nytt sted imens, gjelder det nye
+          if (n !== nr) return;
+          P.at = { navn, pos, status };
+        }
+        draw();
+      },
+      // Linjen over listen, så det alltid er synlig hvor avstanden regnes fra. hva: «oppdrag» eller «frilansere».
+      // vilHa: brukeren har bedt om noe som krever et sted. buttons: false på sider uten eget stedsfelt.
+      text: (hva, vilHa, buttons = true) => {
+        const navn = H.esc(P.at.navn), knapp = (t, act) => (buttons ? ` <button class="btn link sm" type="button" data-a="${act}">${t}</button>` : '');
+        const alle = vilHa ? ` Listen viser ${hva} i hele landet så lenge.` : '';
+        if (P.at.status === 'leter') return `Finner ${navn} …`;
+        if (P.at.status === 'ukjent') return `Fant ikke «${navn}». Skriv en by, et tettsted eller en kommune i Norge.${alle}${knapp('Bytt sted', 'velgSted')}`;
+        if (P.at.status === 'feil') return `Fikk ikke slått opp «${navn}».${alle}${knapp('Prøv igjen', 'finnSted')}`;
+        if (!P.at.pos) return `${vilHa ? 'Skriv hvilket sted avstanden skal regnes fra.' + alle : `Velg et sted for å se hvor langt unna ${hva === 'oppdrag' ? 'oppdragene' : 'frilanserne'} er.`}${knapp('Velg sted', 'velgSted')}`;
+        return `Avstanden er regnet i luftlinje fra <b style="color:var(--fg)">${navn}</b>${P.at.profil ? ' (området i profilen din)' : ''}.${knapp('Bytt sted', 'velgSted')}`;
+      }
+    };
+    return P;
+  };
+
   /* ---------- oppdrag (annonser) ---------- */
   H.allJobs = () => S.myJobs.map((j) => Object.assign({ mine: true, by: 'Deg', posted: j.postedTxt || 'nå' }, j)).reverse().concat(D.JOBS);
   H.jobById = (id) => H.allJobs().find((j) => j.id === id);
   // Ledige oppdrag: bare de som fortsatt tar imot tilbud. Bookede oppdrag ligger under Mine oppdrag.
   H.openJobs = () => H.allJobs().filter((j) => (j.status || 'open') === 'open');
   H.jobOffers = (j) => (j.offersList || []).filter((o) => o.at <= Date.now());
-  // away: tekst om avstanden, for eksempel «ca. 12 km unna». Brukes bare på oppdrag.html.
+  // away: tekst om avstanden (H.awayTxt). Uten den vises bare stedet.
   H.jobRow = (j, away) => {
     const c = H.cat(j.cat);
     const n = j.mine ? H.jobOffers(j).length : j.offers + (S.sentOffers[j.id] ? 1 : 0);
@@ -567,6 +616,8 @@
   H.refreshOffers = async () => false;
   // Admin (database/admin.sql). cloud.js spør databasen. Uten database er ingen admin.
   H.isAdmin = () => false;
+  // Demo: ingen database er koblet til, så alt ligger i nettleseren. Er databasen bare nede, er det ikke demo.
+  H.isDemo = () => !(window.Cloud && (Cloud.on || Cloud.down));
   H.bugsNew = () => 0; // antall nye feilmeldinger (bare for admin)
   H.adminDeleteJob = async () => { throw new Error('Krever innlogging.'); };
   H.adminCases = async () => []; H.adminCaseMessages = async () => []; H.adminResolveCase = async () => { throw new Error('Krever innlogging.'); };

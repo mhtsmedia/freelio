@@ -5,7 +5,7 @@
    Finnes ikke tabellene ennå, faller siden tilbake til demo-modus med data i nettleseren. */
 (function () {
   const H = window.H, D = window.HDATA, cfg = window.FREELIO_CONFIG || {};
-  const C = (window.Cloud = { on: false, ready: false, uid: null });
+  const C = (window.Cloud = { on: false, down: false, ready: false, uid: null });
   const S = H.S;
 
   const runPageScripts = () => {
@@ -368,11 +368,14 @@
   H.refresh = async () => { await H.flush(); await C.pull(); };
 
   /* ---------- bilder ---------- */
+  // Hvor lenge nettleseren husker et bilde, i sekunder: sju dager. Hvert bilde får sitt eget filnavn, så et nytt bilde vises med en gang.
+  // Lengre tid gir raskere besøk, men et slettet bilde kan bli liggende like lenge hos dem som har sett det.
+  const IMG_CACHE = String(7 * 24 * 3600);
   H.storeImage = async (kind, blob) => {
     if (!C.uid) throw new Error('Du må være logget inn for å laste opp bilder.');
     const ext = { 'image/webp': 'webp', 'image/png': 'png', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' }[blob.type] || 'jpg';
     const path = `${C.uid}/${kind}-${Date.now()}-${H.uid().slice(0, 13)}.${ext}`;
-    const r = await sb.storage.from('profiles').upload(path, blob, { contentType: blob.type, upsert: false });
+    const r = await sb.storage.from('profiles').upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: IMG_CACHE });
     if (r.error) throw new Error(/bucket not found/i.test(r.error.message) ? 'Bildelagringen er ikke satt opp. Kjør database/bilder.sql i Supabase.'
       : /mime|size|exceeded|too large/i.test(r.error.message) && /^video/.test(blob.type) ? 'Videolagring er ikke slått på ennå. Kjør database/video.sql i Supabase.' : errText(r.error));
     return sb.storage.from('profiles').getPublicUrl(path).data.publicUrl;
@@ -541,7 +544,9 @@
   /* ---------- oppstart ---------- */
   H.mountHeader(); H.mountFooter();
   document.querySelectorAll('[data-skel]').forEach((n) => { n.setAttribute('aria-busy', 'true'); n.innerHTML = H.skel(n.dataset.skel); });
-  const OPEN_PAGES = ['logg-inn', 'vilkar', 'frilansvilkar', 'personvern', 'cookies', 'om', 'hjelp', 'meld-feil', 'avmeld', 'slik-fungerer-det', '404'];
+  // Sider med bare tekst, og skjemaer som selv sier fra når noe ikke ble sendt. De virker også når databasen er nede.
+  const TEXT_PAGES = ['vilkar', 'frilansvilkar', 'personvern', 'cookies', 'om', 'hjelp', 'meld-feil', 'avmeld', 'slik-fungerer-det', '404'];
+  const OPEN_PAGES = ['logg-inn', ...TEXT_PAGES];
   finishGoogle().then(() => C.pull())
     .then(() => {
       C.ready = true; if (C.dirty) { C.dirty = false; H.save(); }
@@ -557,7 +562,15 @@
       H.save = H.saveLocal; H.go = (url) => { location.href = url; }; H.flush = () => Promise.resolve(); H.social = localSocial;
       Object.assign(S, H.load(true));
       H.prune();
-      H.flashNow = missing ? 'Databasen er ikke satt opp ennå. Siden kjører i demo-modus.' : 'Fikk ikke kontakt med Freelio. Det du gjør nå, blir ikke lagret. Last inn siden på nytt.';
+      if (missing) { H.flashNow = 'Databasen er ikke satt opp ennå. Siden kjører i demo-modus.'; return; }
+      // Nede: sider der du kan booke, skrive eller lagre, åpnes ikke, så ingen tror at noe ble lagret
+      C.down = true; H.mountHeader();
+      const page = document.body.dataset.page;
+      if (['index', 'fagfelt'].includes(page) || TEXT_PAGES.includes(page)) { H.flashNow = 'Fikk ikke kontakt med Freelio. Prøv igjen om litt.'; return; }
+      const main = document.querySelector('main');
+      main.innerHTML = `<div class="wrap section"><div class="empty" role="alert"><h1 style="font-size:22px">Vi får ikke kontakt med Freelio</h1><span>Det kan være nettet ditt, eller en feil hos oss. Det du har lagret før, er trygt. Prøv igjen om litt.</span><button class="btn primary sm" type="button" data-a="reload">Prøv igjen</button></div></div>`;
+      H.actions.reload = () => location.reload();
+      return true;
     })
-    .finally(runPageScripts);
+    .then((stopped) => { if (stopped !== true) runPageScripts(); });
 })();

@@ -116,7 +116,7 @@ function render() {
         ${posterHTML(j)}
         <span class="meta">Lagt ut ${H.esc(j.posted)} · ${j.mine ? offers.length : j.offers + (sent ? 1 : 0)} tilbud</span>
         ${j.mine ? `<section class="stack" aria-live="polite"><h2>Tilbud (${offers.length})</h2>
-          ${offers.length ? offers.map((o, i) => { const f = H.freelancerOf(o); return `<div class="card stack"><div class="row">${H.avatar(f, 48)}<div class="grow stack" style="gap:0">${f.gone ? `<b>${H.esc(f.name)}</b><span class="meta">Profilen er skjult eller slettet, så tilbudet kan ikke godtas nå.</span>` : `<a href="frilanser?id=${f.id}" style="font-weight:800;color:var(--fg)">${H.esc(f.name)}</a><span class="meta">${f.reviews > 0 ? `${H.rate(f)} · ${f.reviews} ${f.reviews === 1 ? 'omtale' : 'omtaler'} · ` : ''}${f.km} km · svarer innen ${H.esc(f.resp)}</span>`}</div><b style="font-size:18px">${H.kr(o.price)}</b></div>
+          ${offers.length ? offers.map((o, i) => { const f = H.freelancerOf(o), km = H.kmTo(H.posOf(j), f); return `<div class="card stack"><div class="row">${H.avatar(f, 48)}<div class="grow stack" style="gap:0">${f.gone ? `<b>${H.esc(f.name)}</b><span class="meta">Profilen er skjult eller slettet, så tilbudet kan ikke godtas nå.</span>` : `<a href="frilanser?id=${f.id}" style="font-weight:800;color:var(--fg)">${H.esc(f.name)}</a><span class="meta">${f.reviews > 0 ? `${H.rate(f)} · ${f.reviews} ${f.reviews === 1 ? 'omtale' : 'omtaler'} · ` : ''}${km === null ? '' : H.awayTxt(km) + ' · '}svarer innen ${H.esc(f.resp)}</span>`}</div><b style="font-size:18px">${H.kr(o.price)}</b></div>
             <p>${H.esc(o.msg)}</p>
             ${j.status === 'open' ? f.gone ? '' : acceptAt === i ? confirmCard(j, o, f) : `<div class="row"><a class="btn ghost sm" href="meldinger?med=${f.id}">Still spørsmål</a><a class="btn soft sm" href="frilanser?id=${f.id}">Se profil</a><button class="btn primary sm" data-a="accept" data-v="${i}" style="margin-left:auto">Godta og betal ${H.kr(o.price)}</button></div>` : (j.acceptedFid === o.fid ? `<a class="pill ok" style="align-self:flex-start;text-decoration:none" href="bestilling?id=${encodeURIComponent(j.orderId || '')}">Godtatt. Se bestillingen</a>` : '')}</div>`; }).join('')
           : `<div class="empty">Frilansere som følger fagfeltet og området ditt, får varsel. Tilbudene dukker opp her.</div>`}
@@ -162,7 +162,7 @@ Object.assign(H.actions, {
     H.flash('Tilbudet er godtatt. Freelio er i testfase, så ingen penger er trukket.');
     H.go('bestilling?id=' + order.id);
   },
-  compareOffers: () => { const j = H.S.myJobs.find((x) => x.id === jid); H.S.cmp = H.jobOffers(j).slice(0, 3).map((o) => o.fid); H.save(); H.go('sammenlign'); },
+  compareOffers: () => { const j = H.S.myJobs.find((x) => x.id === jid); H.S.cmp = H.jobOffers(j).slice(0, 3).map((o) => o.fid); H.save(); H.go('sammenlign' + (H.posOf(j) && j.area ? '?sted=' + encodeURIComponent(j.area) : '')); },
   askAdminDel: () => { confirmAdmin = true; render(); const i = document.getElementById('adReason'); if (i) i.focus(); },
   noAdminDel: () => { confirmAdmin = false; render(); },
   adminDel: async (v, el) => {

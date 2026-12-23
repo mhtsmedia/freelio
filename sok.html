@@ -44,8 +44,8 @@
     <div class="with-side">
       <aside class="side" id="side" aria-label="Filtre">
         <fieldset><legend>Fagfelt</legend><div id="fcat" class="stack" style="gap:0"></div></fieldset>
-        <fieldset><legend id="distlabel">Avstand fra Sandvika</legend>
-          <select class="inp" id="dist" aria-labelledby="distlabel"><option value="5">Innen 5 km</option><option value="10">Innen 10 km</option><option value="25" selected>Innen 25 km</option><option value="999">Hele landet</option></select></fieldset>
+        <fieldset><legend id="distlabel">Avstand</legend>
+          <select class="inp" id="dist" aria-labelledby="distlabel"><option value="5">Innen 5 km</option><option value="10">Innen 10 km</option><option value="25">Innen 25 km</option><option value="50">Innen 50 km</option><option value="100">Innen 100 km</option><option value="999" selected>Hele landet</option></select></fieldset>
         <fieldset><legend>Maks startpris</legend><input class="inp" id="maxp" maxlength="7" inputmode="numeric" data-kr placeholder="kr"></fieldset>
         <fieldset><legend>Vurdering</legend>
           <label class="check"><input type="radio" name="minr" value="0" checked> Alle</label>
@@ -65,6 +65,7 @@
             <div class="seg"><a href="sok" aria-current="page">Liste</a><a id="maplink" href="kart">Kart</a></div>
           </div>
         </div>
+        <p class="small muted" id="fra" role="status" style="margin:-12px 0 20px;overflow-wrap:anywhere" hidden></p>
         <div class="cards" id="results" data-skel="cards:6"></div>
       </section>
     </div>
@@ -82,8 +83,14 @@
 const F = { q: H.qs('q') || '', sted: H.qs('sted') || '', kat: H.qs('kat') || 'alle' };
 const $ = (id) => document.getElementById(id);
 $('q').value = F.q; $('sted').value = F.sted;
-const stedLabel = () => { const v = $('sted').value.trim(); $('distlabel').textContent = 'Avstand fra ' + (v ? v.charAt(0).toUpperCase() + v.slice(1) : H.HOME.name); };
-stedLabel(); $('sted').addEventListener('input', stedLabel);
+// Avstanden regnes fra stedet i søkefeltet. Den starter på 25 km når du har skrevet et sted, og hele landet ellers.
+const P = H.placePicker(() => render());
+const HELE = '999', dists = [...$('dist').options].map((o) => o.value);
+let valgtDist = dists.includes(H.qs('avstand')) ? H.qs('avstand') : null;
+const finnSted = () => P.set($('sted').value);
+H.actions.finnSted = finnSted;
+H.actions.velgSted = () => { $('sted').focus(); $('sted').select(); };
+H.actions.heleLandet = () => { valgtDist = HELE; render(); };
 $('fcat').innerHTML = H.catRadios(F.kat);
 
 // Filtrene ligger i adressen, så de følger med til kartet og tilbake
@@ -96,39 +103,55 @@ function render() {
   const all = H.all();
   const q = $('q').value.trim().toLowerCase();
   const kat = (document.querySelector('input[name=kat]:checked') || {}).value || 'alle';
-  const dist = +$('dist').value;
+  $('dist').value = valgtDist || (P.at.navn ? '25' : HELE);
+  $('distlabel').textContent = P.at.navn ? 'Avstand fra ' + P.at.navn : 'Avstand';
+  const dist = +$('dist').value, fra = P.at.pos, avgrens = !!(fra && dist < +HELE), s = $('sort').value;
   const x = { kat, maxp: +$('maxp').value.replace(/\D/g, '') || 0, minr: +document.querySelector('input[name=minr]:checked').value, free: $('free').checked, fast: $('fast').checked };
   const words = q.split(/\s+/).filter(Boolean);
-  let list = all.filter((f) => H.matchFilter(f, x) && f.km <= dist
-    && words.every((w) => (f.name + ' ' + f.role + ' ' + f.tags.join(' ') + ' ' + (f.niches || [f.cat]).map((n) => H.cat(n).name).join(' ') + ' ' + f.area).toLowerCase().includes(w.replace(/er$|en$/, ''))));
-  const s = $('sort').value;
-  const sorters = { rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews, near: (a, b) => a.km - b.km, price: (a, b) => a.from - b.from, fast: (a, b) => a.respH - b.respH, jobs: (a, b) => b.jobs - a.jobs };
+  let list = all.filter((f) => H.matchFilter(f, x)
+    && words.every((w) => (f.name + ' ' + f.role + ' ' + f.tags.join(' ') + ' ' + (f.niches || [f.cat]).map((n) => H.cat(n).name).join(' ') + ' ' + f.area).toLowerCase().includes(w.replace(/er$|en$/, ''))))
+    .map((f) => Object.assign({}, f, { km: H.kmTo(fra, f) }));
+  const sorters = { rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews, near: H.byKm, price: (a, b) => a.from - b.from, fast: (a, b) => a.respH - b.respH, jobs: (a, b) => b.jobs - a.jobs };
   list.sort(sorters[s]);
+  // Med avstandsfilter får frilansere uten posisjon sin egen liste, så de verken forsvinner eller ser ut som treff
+  const antall = list.length, ukjente = avgrens ? list.filter((f) => f.km === null) : [];
+  if (avgrens) list = list.filter((f) => f.km !== null && f.km <= dist);
+  const vilHa = s === 'near' || dist < +HELE;
+  $('fra').hidden = !P.at.navn && !vilHa;
+  H.draw($('fra'), $('fra').hidden ? '' : P.text('frilansere', vilHa));
   const catName = kat === 'alle' ? 'fotografer og videografer' : H.cat(kat).name.toLowerCase();
   $('rh').textContent = `${list.length} treff på ${q ? '«' + $('q').value.trim() + '»' : catName}`;
-  H.draw($('results'), list.length ? list.map((f, nr) => H.fCard(f, { cmp: true, cat: kat, nr })).join('')
-    : H.empty('Ingen treff med disse filtrene.', 'Prøv et annet ord, øk avstanden eller legg ut et oppdrag, så kommer frilanserne til deg.', '<a class="btn primary sm" href="ny-annonse">Legg ut oppdrag</a>', true));
+  const kort = (f, nr) => H.fCard(f, { cmp: true, cat: kat, nr, away: fra && H.awayTxt(f.km) });
+  H.draw($('results'), (list.length ? list.map(kort).join('')
+    : antall ? H.empty(`Ingen treff innen ${dist} km fra ${H.esc(P.at.navn)}.`, `${antall} ${antall === 1 ? 'frilanser passer' : 'frilansere passer'} hvis du ser i hele landet.`, '<button class="btn primary sm" type="button" data-a="heleLandet">Vis hele landet</button>', true)
+    : H.empty('Ingen treff med disse filtrene.', 'Prøv et annet ord, øk avstanden eller legg ut et oppdrag, så kommer frilanserne til deg.', '<a class="btn primary sm" href="ny-annonse">Legg ut oppdrag</a>', true))
+    + (ukjente.length ? `<div class="stack" style="grid-column:1/-1;gap:4px;margin-top:8px"><h2 style="font-size:18px">Uten kjent avstand (${ukjente.length})</h2><span class="hint">Disse mangler posisjon, så vi vet ikke hvor langt unna de er. Se på stedet i profilen.</span></div>${ukjente.map(kort).join('')}` : ''));
   const bar = $('cmpbar');
   const sel = H.S.cmp.map(H.byId).filter(Boolean);
   bar.hidden = !sel.length;
   bar.innerHTML = `<div class="wrap"><b>${sel.length} valgt</b><span class="row" style="gap:6px">${sel.map((f) => H.avatar(f, 32)).join('')}</span><span class="grow meta">${sel.length < 2 ? 'Velg minst én til for å sammenligne.' : 'Se pris, omtaler og leveringstid side om side.'}</span>
-    <button class="btn link" data-a="clearCmp">Fjern alle</button><a class="btn primary sm" href="sammenlign" ${sel.length < 2 ? 'aria-disabled="true" tabindex="-1" onclick="return false"' : ''}>Sammenlign</a></div>`;
-  // Søkeordet og stedet følger ikke med til kartet, bare filtrene
-  const m = new URLSearchParams(H.filterParams(x)), u = new URLSearchParams();
-  ['q', 'sted'].forEach((k) => { const v = $(k).value.trim(); if (v) u.set(k, v); });
+    <button class="btn link" data-a="clearCmp">Fjern alle</button><a class="btn primary sm" href="sammenlign${P.at.navn ? '?sted=' + encodeURIComponent(P.at.navn) : ''}" ${sel.length < 2 ? 'aria-disabled="true" tabindex="-1" onclick="return false"' : ''}>Sammenlign</a></div>`;
+  // Søkeordet følger ikke med til kartet, bare stedet og filtrene
+  const m = new URLSearchParams(), u = new URLSearchParams();
+  if ($('q').value.trim()) u.set('q', $('q').value.trim());
+  if (P.at.navn) m.set('sted', P.at.navn);
+  if (valgtDist) m.set('avstand', valgtDist);
+  Object.entries(H.filterParams(x)).forEach(([k, v]) => m.set(k, v));
   m.forEach((v, k) => u.set(k, v));
   $('maplink').href = 'kart' + (m.toString() ? '?' + m : '');
   H.setUrl('sok' + (u.toString() ? '?' + u : ''));
 }
 H.actions.clearCmp = () => { H.S.cmp = []; H.save(); render(); };
-$('side').addEventListener('change', render);
+$('side').addEventListener('change', (e) => { if (e.target.id === 'dist') valgtDist = e.target.value; render(); });
+$('sted').addEventListener('change', finnSted);
 $('maxp').addEventListener('input', render);
 $('sort').addEventListener('change', render);
-$('sform').addEventListener('submit', (e) => { e.preventDefault(); render(); });
+$('sform').addEventListener('submit', (e) => { e.preventDefault(); finnSted(); render(); });
 $('q').addEventListener('input', render);
-$('clear').addEventListener('click', () => { document.querySelector('input[name=kat][value=alle]').checked = true; $('dist').value = '25'; $('maxp').value = ''; document.querySelector('input[name=minr][value="0"]').checked = true; $('free').checked = false; $('fast').checked = false; $('q').value = ''; render(); });
+$('clear').addEventListener('click', () => { document.querySelector('input[name=kat][value=alle]').checked = true; valgtDist = null; $('maxp').value = ''; document.querySelector('input[name=minr][value="0"]').checked = true; $('free').checked = false; $('fast').checked = false; $('q').value = ''; render(); });
 $('ftoggle').addEventListener('click', (e) => { const o = $('side').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
 H.boot(render);
+if (F.sted) finnSted();
 </script>
 </body>
 </html>

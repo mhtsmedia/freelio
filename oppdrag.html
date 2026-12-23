@@ -69,40 +69,12 @@
 const $ = (id) => document.getElementById(id);
 const k0 = H.qs('kat') || 'alle';
 if ([...$('dist').options].some((o) => o.value === H.qs('avstand'))) $('dist').value = H.qs('avstand');
-// Stedet avstanden regnes fra: { navn, pos, status, profil }. Frilansere starter med området i profilen, andre skriver et sted.
-// status er '' (ferdig), 'leter', 'ukjent' (stedet finnes ikke) eller 'feil' (oppslaget virket ikke).
-const TOMT = { navn: '', pos: null, status: '' };
-const profilSted = () => { const p = H.S.profile, pos = H.posOf(p); return pos && p.area ? { navn: p.area, pos, status: '', profil: true } : TOMT; };
-let sted = H.qs('sted') ? TOMT : profilSted(), oppslag = 0;
-$('sted').value = H.clip(H.qs('sted'), 60) || sted.navn;
-async function finnSted() {
-  const navn = H.clip($('sted').value, 60), nr = ++oppslag, fraProfil = profilSted();
-  if (!navn) sted = TOMT;
-  else if (navn.toLowerCase() === fraProfil.navn.toLowerCase()) sted = fraProfil;
-  else {
-    sted = { navn, pos: null, status: 'leter' }; render();
-    let pos = null, status = '';
-    try { pos = await H.geocode(navn); if (!pos) status = 'ukjent'; } catch (e) { status = 'feil'; }
-    // Har brukeren skrevet et nytt sted imens, gjelder det nye
-    if (nr !== oppslag) return;
-    sted = { navn, pos, status };
-  }
-  render();
-}
-// Linjen over listen, så det alltid er synlig hvor avstanden regnes fra, også når filtrene er skjult på mobil
-function fraTekst(vilHa) {
-  const navn = H.esc(sted.navn), knapp = (t, a) => ` <button class="btn link sm" type="button" data-a="${a}">${t}</button>`;
-  const alle = vilHa ? ' Listen viser oppdrag i hele landet så lenge.' : '';
-  if (sted.status === 'leter') return `Finner ${navn} …`;
-  if (sted.status === 'ukjent') return `Fant ikke «${navn}». Skriv en by, et tettsted eller en kommune i Norge.${alle}${knapp('Bytt sted', 'velgSted')}`;
-  if (sted.status === 'feil') return `Fikk ikke slått opp «${navn}».${alle}${knapp('Prøv igjen', 'finnSted')}`;
-  if (!sted.pos) return `${vilHa ? 'Skriv hvilket sted avstanden skal regnes fra.' + alle : 'Velg et sted for å se hvor langt unna oppdragene er.'}${knapp('Velg sted', 'velgSted')}`;
-  return `Avstanden er regnet i luftlinje fra <b style="color:var(--fg)">${navn}</b>${sted.profil ? ' (området i profilen din)' : ''}.${knapp('Bytt sted', 'velgSted')}`;
-}
+// Stedet avstanden regnes fra. Frilansere starter med området i profilen, andre skriver et sted.
+const P = H.placePicker(() => render(), () => { const p = H.S.profile, pos = H.posOf(p); return pos && p.area ? { navn: p.area, pos, status: '', profil: true } : null; });
+$('sted').value = H.clip(H.qs('sted'), 60) || P.at.navn;
+const finnSted = () => P.set($('sted').value);
 H.actions.finnSted = finnSted;
 H.actions.velgSted = () => { $('side').classList.add('open'); $('ftoggle').setAttribute('aria-expanded', true); $('sted').focus(); $('sted').select(); };
-// Rundes opp, så et oppdrag som viser 10 km alltid er med i «Innen 10 km»
-const unna = (km) => (km === null ? 'ukjent avstand' : km < 1 ? 'under 1 km unna' : `ca. ${Math.ceil(km)} km unna`);
 $('fcat').innerHTML = H.catRadios(k0);
 // Vises bare når listen er tom, tydelig merket. De kan ikke åpnes eller få tilbud.
 const EKSEMPLER = [
@@ -122,18 +94,18 @@ let fraVist = null;
 function render() {
   const kat = document.querySelector('input[name=kat]:checked').value;
   const dist = +$('dist').value, minb = +$('minb').value.replace(/\D/g, '') || 0;
-  const s = $('sort').value, fra = sted.pos, avgrens = !!(fra && dist);
+  const s = $('sort').value, fra = P.at.pos, avgrens = !!(fra && dist);
   let list = H.openJobs().filter((j) => (kat === 'alle' || j.cat === kat) && j.budget >= minb)
-    .map((j) => { const pos = H.posOf(j); return Object.assign({}, j, { km: fra && pos ? H.distKm(fra, pos) : null }); });
+    .map((j) => Object.assign({}, j, { km: H.kmTo(fra, j) }));
   if (s === 'budget') list.sort((a, b) => b.budget - a.budget);
-  if (s === 'near') list.sort((a, b) => (a.km === null) - (b.km === null) || a.km - b.km); // ukjent avstand sist
+  if (s === 'near') list.sort(H.byKm);
   if (s === 'few') list.sort((a, b) => (a.mine ? H.jobOffers(a).length : a.offers) - (b.mine ? H.jobOffers(b).length : b.offers));
   // Med avstandsfilter får oppdrag uten posisjon sin egen liste, så de verken forsvinner eller ser ut som treff
   const ukjente = avgrens ? list.filter((j) => j.km === null) : [];
   if (avgrens) list = list.filter((j) => j.km !== null && j.km <= dist);
-  const rad = (j) => H.jobRow(j, fra ? unna(j.km) : undefined), innen = avgrens ? ` innen ${dist} km fra ${sted.navn}` : '';
+  const rad = (j) => H.jobRow(j, fra ? H.awayTxt(j.km) : undefined), innen = avgrens ? ` innen ${dist} km fra ${P.at.navn}` : '';
   $('count').textContent = list.length + ' oppdrag' + innen;
-  const info = fraTekst(dist > 0 || s === 'near'); if (info !== fraVist) $('fra').innerHTML = fraVist = info;
+  const info = P.text('oppdrag', dist > 0 || s === 'near'); if (info !== fraVist) $('fra').innerHTML = fraVist = info;
   $('list').innerHTML = (list.length ? list.map(rad).join('')
     : ukjente.length ? H.empty('Ingen oppdrag' + H.esc(innen), 'Velg en større avstand, eller se på oppdragene under.')
     : tomt(kat !== 'alle' || avgrens || minb > 0))

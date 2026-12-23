@@ -65,8 +65,9 @@
       <form class="card stack" id="cform" novalidate>
         <div class="grid2"><label class="field"><span class="label">Navn</span><input class="inp" id="cn" maxlength="80" autocomplete="name"></label><label class="field"><span class="label">E-post</span><input class="inp" id="ce" type="email" maxlength="254" autocomplete="email"></label></div>
         <label class="field"><span class="label">Gjelder det en bestilling?</span><select class="inp" id="co"><option>Nei</option></select></label>
-        <label class="field"><span class="label">Melding</span><textarea class="inp" id="cm" rows="5" maxlength="2000"></textarea></label>
-        <span class="err-text" id="cerr"></span>
+        <label class="field"><span class="label">Melding</span><textarea class="inp" id="cm" rows="5" maxlength="1900"></textarea></label>
+        <label class="hp" aria-hidden="true">Nettside <input id="site" tabindex="-1" autocomplete="off"></label>
+        <span class="err-text" id="cerr" role="alert"></span>
         <button class="btn primary" style="align-self:flex-start" type="submit">Send</button>
       </form>
       <p class="hint">Vi svarer på hverdager innen 24 timer.</p>
@@ -88,11 +89,21 @@ $('fq').addEventListener('input', (e) => {
   $('nohit').hidden = hits > 0;
 });
 $('co').innerHTML = '<option>Nei</option>' + H.S.orders.map((o) => `<option>${H.esc(o.title)} med ${H.esc(H.freelancerOf(o).name)} (${H.esc(o.date)})</option>`).join('');
-if (H.S.user) $('cn').value = H.S.user.name;
-$('cform').addEventListener('submit', (e) => {
+if (H.S.user) { $('cn').value = H.S.user.name || ''; $('ce').value = H.S.user.email || ''; }
+// Meldingen lagres sammen med feilmeldingene (database/feil.sql). Admin får varsel og svarer på e-post fra lista på meld-feil#admin.
+$('cform').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!$('cn').value.trim() || !/^\S+@\S+\.\S+$/.test($('ce').value) || $('cm').value.trim().length < 10) { $('cerr').textContent = 'Fyll inn navn, en gyldig e-post og en melding på minst 10 tegn.'; return; }
-  e.target.innerHTML = `<div class="banner ok">${H.icon('check', 20, 2.5)}<span>Takk! Meldingen er sendt. Vi svarer til ${H.esc($('ce').value)} innen 24 timer på hverdager. (Demo: ingenting er sendt.)</span></div>`;
+  const form = e.target, btn = form.querySelector('button[type=submit]'), navn = $('cn').value.trim(), email = $('ce').value.trim(), melding = $('cm').value.trim();
+  if (btn.disabled) return;
+  if (!navn || !/^\S+@\S+\.\S+$/.test(email) || melding.length < 10) { $('cerr').textContent = 'Fyll inn navn, en gyldig e-post og en melding på minst 10 tegn.'; return; }
+  const takk = () => { form.innerHTML = `<div class="banner ok" role="status">${H.icon('check', 20, 2.5)}<span>Takk! Meldingen er sendt. Vi svarer til ${H.esc(email)} innen 24 timer på hverdager.${H.isDemo() ? ' (Demo: meldingen er bare lagret i denne nettleseren.)' : ''}</span></div>`; };
+  // Feltet «Nettside» er skjult for folk. Er det fylt ut, er det en robot.
+  if ($('site').value) { takk(); return; }
+  $('cerr').textContent = ''; btn.disabled = true; btn.textContent = 'Sender …';
+  try {
+    await H.reportBug({ kind: 'liten', what: 'Kontaktskjema: ' + melding, email, page: 'hjelp', info: { skjema: 'kontakt', navn: H.clip(navn, 80), bestilling: H.clip($('co').value, 200) } });
+    takk();
+  } catch (x) { $('cerr').textContent = 'Meldingen ble ikke sendt. ' + (x.message || 'Prøv igjen om litt.'); btn.disabled = false; btn.textContent = 'Send'; }
 });
 H.boot();
 </script>
