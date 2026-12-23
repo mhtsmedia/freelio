@@ -164,11 +164,13 @@ p{margin:0}
 .inp{height:var(--h);border-radius:var(--r-s);border:1px solid var(--field);background:var(--bg);padding:0 12px;font-size:16px;width:100%;min-width:0;transition:border-color .2s,box-shadow .2s}
 .inp:hover{border-color:var(--field-hover)}
 .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
-.inp:disabled{background:var(--surface);color:var(--faint);border-color:var(--line);cursor:not-allowed;opacity:1}
+.inp:disabled{background-color:var(--surface);color:var(--faint);border-color:var(--line);cursor:not-allowed;opacity:1}
 .inp.sm{height:var(--h-s);width:auto;font-size:14px}
 textarea.inp{height:auto;padding:12px;line-height:1.5;resize:vertical}
 /* nettleseren legger selv 4 px foran teksten i et nedtrekk, så 8 + 4 flukter med feltene */
-select.inp{padding-inline:8px}
+/* Egen pil på nedtrekk. Nettleserens egen sto helt inntil kanten. */
+select.inp{appearance:none;-webkit-appearance:none;padding-inline:12px 36px;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237A8594' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select.inp:disabled{cursor:not-allowed}
 .inp.err{border-color:var(--bad)}
 .err-text{font-size:13px;color:var(--bad);font-weight:600}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px;color:var(--fg)}
@@ -241,7 +243,7 @@ select.inp{padding-inline:8px}
 .searchbox .inp:focus{box-shadow:none}
 .searchbox input.inp:nth-of-type(2){border-left:1px solid var(--line)}
 /* knappen ligger 3 px + 1 px kant inn i feltet, altså 4 - 4 = 0 */
-.searchbox .btn{height:var(--h-s);border-radius:0}
+.searchbox .btn{height:var(--h-s);border-radius:var(--r-s)}
 .searchbox .btn:focus-visible{outline-color:currentColor;outline-offset:-4px}
 @media (max-width:600px){.searchbox{grid-template-columns:minmax(0,1fr)}.searchbox input.inp:nth-of-type(2){border-left:0;border-top:1px solid var(--line)}}
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
@@ -412,9 +414,10 @@ select.inp{padding-inline:8px}
 @media (max-width:760px){.inbox{grid-template-columns:minmax(0,1fr)}.inbox.has-thread .threads{display:none}.inbox:not(.has-thread) .convo{display:none}}
 
 /* diverse */
-.seg{display:inline-grid;grid-auto-flow:column;height:var(--h-s);background:var(--surface);border-radius:var(--r-s);padding:2px;gap:2px}
-.seg button,.seg a{position:relative;height:100%;border:0;border-radius:calc(var(--r-s) - 2px);background:transparent;font-size:13px;font-weight:600;color:var(--muted);padding:0 12px;text-decoration:none;display:flex;align-items:center;transition:all .2s var(--ease)}
-.seg button::after,.seg a::after{content:"";position:absolute;inset:-2px 0}
+.seg{display:inline-grid;grid-auto-flow:column;height:var(--h-s);background:var(--surface);border-radius:var(--r-s);padding:4px;gap:4px}
+.seg button,.seg a{position:relative;height:100%;border:0;border-radius:var(--r-s);background:transparent;font-size:13px;font-weight:600;color:var(--muted);padding:0 16px;text-decoration:none;display:flex;align-items:center;justify-content:center;white-space:nowrap;transition:all .2s var(--ease)}
+.seg button::after,.seg a::after{content:"";position:absolute;inset:-4px -2px}
+.seg:has(> :nth-child(4)) > *{padding:0 10px}
 .seg button:hover,.seg a:hover{color:var(--fg)}
 .seg [aria-pressed="true"],.seg [aria-current="page"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .empty > b{color:var(--fg)}
@@ -620,6 +623,10 @@ body:has(.cmpbar:not([hidden])) .toast{bottom:calc(var(--toast-b,24px) + var(--c
 
 /* Lagre i mappe */
 .folder-box{width:min(440px,100%)}
+.review-box{width:min(480px,100%)}
+.review-box .sum dt{flex:none}
+.review-box .sum dd{margin:0;min-width:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.review-box .sum .tom dd{font-weight:400;color:var(--muted)}
 /* Varsel om nye oppdrag (js/varsler.js) */
 #alertcta[hidden],#alPlaceF[hidden]{display:none}
 .folder-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--bg);text-align:left;font-weight:600;color:var(--fg);transition:border-color .2s,background .2s}

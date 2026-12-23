@@ -84,7 +84,7 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:109px
 .fs-si{display:grid;padding-left:12px;color:var(--muted)}
 .fs-search input{flex:1;min-width:0;height:100%;margin:0;padding:0 8px;border:0;border-radius:0;outline:0;background:none;box-shadow:none;font:inherit;font-size:16px;color:var(--fg)}
 .fs-search input::placeholder{color:var(--muted);opacity:.85}
-.fs-search button{flex:none;height:var(--h-s);margin-right:3px;padding:0 16px;border:0;border-radius:0;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+.fs-search button{flex:none;height:var(--h-s);margin-right:3px;padding:0 16px;border:0;border-radius:var(--r-s);background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
 .fs-search button:hover,.fs-search button:active{background:var(--accent-hover)}
 .fs-search button:focus-visible{outline-color:currentColor;outline-offset:-4px}
 .fs-kart{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--fg)}
