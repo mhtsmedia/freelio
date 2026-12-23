@@ -110,7 +110,11 @@ create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, name)
-  values (new.id, coalesce(nullif(new.raw_user_meta_data ->> 'name', ''), split_part(new.email, '@', 1)))
+  values (new.id, left(coalesce(
+    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+    'Ny bruker'), 60))
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -250,6 +254,8 @@ create policy "lagrede egne" on public.saved for all to authenticated using (use
 grant usage on schema public to anon, authenticated;
 grant select on public.freelancers to anon;
 -- Uinnlogget får ikke interne id-er (jobs.owner_id, reviews.author_id/order_id)
+-- Supabase gir uinnloggede hele tabellen fra start, så den rettigheten må fjernes først
+revoke select on public.jobs, public.reviews from anon;
 grant select (id, demo, status, data, created_at) on public.jobs to anon;
 grant select (id, freelancer_id, author_name, stars, text, job_label, created_at) on public.reviews to anon;
 grant select, insert, update, delete on all tables in schema public to authenticated;
@@ -471,7 +477,11 @@ create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, name)
-  values (new.id, left(coalesce(nullif(new.raw_user_meta_data ->> 'name', ''), split_part(new.email, '@', 1)), 60))
+  values (new.id, left(coalesce(
+    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+    'Ny bruker'), 60))
   on conflict (id) do nothing;
   return new;
 end $$;
