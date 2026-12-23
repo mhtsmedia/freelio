@@ -44,7 +44,7 @@ function render() {
   if (!H.isAdmin()) { main.innerHTML = `<div class="wrap section"><div class="empty"><b>Bare for admin</b><span>Denne siden er for dem som driver Freelio.</span><a class="btn primary sm" href="./">Til forsiden</a></div></div>`; return; }
   const hidden = (data && data.hidden) || [], log = (data && data.log) || [];
   main.innerHTML = `<div class="wrap section stack" style="max-width:860px;gap:24px">
-    <div class="stack" style="gap:6px"><h1 class="row" style="gap:10px">${H.icon('shield', 28)} Admin</h1><p class="muted">Fjern innhold som bryter reglene. Alt du gjør, logges nederst.</p></div>
+    <div class="stack" style="gap:8px"><h1 class="row" style="gap:8px">${H.icon('shield', 28)} Admin</h1><p class="muted">Fjern innhold som bryter reglene. Alt du gjør, logges nederst.</p></div>
     ${err ? `<div class="banner bad">${H.esc(err)}</div>` : ''}
     <section class="card stack">
       <div class="row" style="justify-content:space-between"><b style="font-size:17px">Feilmeldinger</b><a class="btn soft sm" href="meld-feil#admin">${H.icon('bug', 16)} Åpne${data && data.bugs ? ` (${data.bugs} nye)` : ''}</a></div>
@@ -52,7 +52,7 @@ function render() {
     </section>
     <section class="card stack">
       <b style="font-size:17px">Slik fjerner du innhold</b>
-      <ul class="muted small" style="margin:0;padding-left:18px;display:grid;gap:4px">
+      <ul class="muted small" style="margin:0;padding-left:16px;display:grid;gap:4px">
         <li><b>Frilanser:</b> åpne profilen. Admin-kortet til høyre (nederst på mobil) har Skjul, Steng kontoen og Slett.</li>
         <li><b>Oppdrag:</b> åpne oppdraget og trykk Fjern annonsen i admin-kortet.</li>
         <li><b>Innlegg og kommentarer:</b> på Utforsk har alle innlegg og kommentarer en fjern-knapp når du er admin.</li>

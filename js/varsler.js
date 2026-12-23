@@ -78,7 +78,7 @@
     try { list = await A.list(); } catch (e) { el.innerHTML = `<p class="muted small">${H.esc(e.message)}</p>`; return; }
     const sw = (a, k, label, dis) => `<span class="row small" style="gap:8px;flex-wrap:nowrap">${label}<button class="sw" role="switch" aria-checked="${!!a[k]}" aria-label="${label}: ${H.esc(A.catTxt(a) + ', ' + A.placeTxt(a))}" data-a="alertSet" data-v="${a.id}|${k}" ${dis ? 'disabled' : ''}></button></span>`;
     el.innerHTML = (list.length ? list.map((a) => `<div class="toggle" style="flex-wrap:wrap"><span style="min-width:0;overflow-wrap:anywhere"><b style="font-size:15px">${A.catTxt(a)}</b><br><span class="muted small">${H.esc(A.placeTxt(a))}</span></span>
-        <span class="row" style="gap:14px">${sw(a, 'email', 'E-post', !mail() && !a.email)}${sw(a, 'push', 'Push')}<button class="btn ghost sm" data-a="alertRm" data-v="${a.id}" aria-label="Slett varselet: ${H.esc(A.catTxt(a) + ', ' + A.placeTxt(a))}">Slett</button></span></div>`).join('') : '<p class="muted small">Du har ingen varsler om nye oppdrag. Velg fagfelt og område, så sier vi fra.</p>')
+        <span class="row" style="gap:12px">${sw(a, 'email', 'E-post', !mail() && !a.email)}${sw(a, 'push', 'Push')}<button class="btn ghost sm" data-a="alertRm" data-v="${a.id}" aria-label="Slett varselet: ${H.esc(A.catTxt(a) + ', ' + A.placeTxt(a))}">Slett</button></span></div>`).join('') : '<p class="muted small">Du har ingen varsler om nye oppdrag. Velg fagfelt og område, så sier vi fra.</p>')
       + '<button class="btn soft sm" style="align-self:flex-start;margin-top:12px" data-a="alertNew">Legg til varsel</button>';
   };
   Object.assign(H.actions, {

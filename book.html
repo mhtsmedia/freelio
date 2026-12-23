@@ -59,11 +59,11 @@ if (H.requireLogin()) {
             <label class="field"><span class="label">Sted *</span><input class="inp ${miss('place') ? 'err' : ''}" id="place" maxlength="120" value="${H.esc(form.place)}" placeholder="Adresse eller sted"></label>
           </div>
           <label class="field"><span class="label">Melding til ${H.esc(H.first(f.name))}</span><textarea class="inp" id="note" rows="3" maxlength="1000" placeholder="Hva er viktig for deg? Tidspunkt, ønsker, praktisk info">${H.esc(form.note)}</textarea></label>
-          <section class="card stack" style="gap:10px"><b style="font-size:16px">Bruk av bildene</b>
+          <section class="card stack" style="gap:8px"><b style="font-size:16px">Bruk av bildene</b>
             <p class="hint" style="margin:0"><b>${H.usageTxt(p[3])}.</b> ${H.usageHint(p[3])} ${H.esc(H.first(f.name))} har opphavsretten.</p>
             <label class="check"><input type="checkbox" id="portfolio" ${form.portfolio ? 'checked' : ''}> <span>${H.esc(H.first(f.name))} kan vise utvalgte bilder fra oppdraget i porteføljen sin (valgfritt).</span></label>
           </section>
-          ${regret() ? `<section class="card stack" style="gap:10px"><b style="font-size:16px">Angrerett</b>
+          ${regret() ? `<section class="card stack" style="gap:8px"><b style="font-size:16px">Angrerett</b>
             <p class="hint" style="margin:0">Booker du som privatperson, har du ${H.REGRET_DAYS} dagers angrerett fra i dag. Angrer du, trykker du «Avbestill» på bestillingen og får hele beløpet tilbake. <a href="vilkar#angrerett" target="_blank">Les mer og se angreskjema</a>.</p>
             <label class="check"><input type="checkbox" id="early" ${form.early ? 'checked' : ''}> <span>Jeg ber om at oppdraget kan gjøres før angrefristen er ute. Jeg forstår at angreretten faller bort når oppdraget er fullført.</span></label>
             ${tried && soon() && !form.early ? `<span class="err-text">Datoen er innen ${H.REGRET_DAYS} dager. Kryss av for at oppdraget kan gjøres før angrefristen er ute, eller velg en senere dato.</span>` : ''}

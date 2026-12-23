@@ -82,13 +82,13 @@ function renderCloud(box) {
       ${up ? '<label class="field"><span class="label">Navn</span><input class="inp" id="aname" maxlength="60" autocomplete="name" required></label>' : ''}
       <label class="field"><span class="label">E-post</span><input class="inp" id="aemail" type="email" maxlength="254" autocomplete="email" required></label>
       <label class="field"><span class="label">Passord</span><input class="inp" id="apass" type="password" maxlength="72" autocomplete="${up ? 'new-password' : 'current-password'}" ${up ? 'minlength="8" ' : ''}required>${up ? '<span class="hint">Minst 8 tegn.</span>' : ''}</label>
-      ${up ? '' : '<button type="button" class="btn link small" style="align-self:flex-start;margin-top:-6px" data-a="mode" data-v="forgot">Glemt passordet?</button>'}
+      ${up ? '' : '<button type="button" class="btn link small" style="align-self:flex-start;margin-top:-8px" data-a="mode" data-v="forgot">Glemt passordet?</button>'}
       ${up ? `<label class="check"><input type="checkbox" id="aterms"> <span>Jeg er over 18 år, godtar <a href="vilkar" target="_blank">brukervilkårene</a> og har lest <a href="personvern" target="_blank">personvernerklæringen</a>.</span></label>` : ''}
       <span class="err-text" id="aerr" role="alert">${H.esc(cerr)}</span>
       <button class="btn primary" type="submit" ${cbusy ? 'disabled' : ''}>${cbusy ? 'Vent litt …' : up ? 'Opprett konto' : 'Logg inn'}</button>
     </form>
     <div class="or-line"><span>eller</span></div>
-    <div class="stack" style="gap:10px">
+    <div class="stack" style="gap:8px">
       <button type="button" class="btn ghost block" data-a="google">${GOOGLE} Fortsett med Google</button>
       <button type="button" class="btn ghost block" data-a="mode" data-v="phone">${H.icon('phone', 18)} Fortsett med telefonnummer</button>
     </div>

@@ -61,7 +61,7 @@
           <h1 id="rh" style="font-size:24px">Finn fotograf eller videograf</h1>
           <div class="row">
             <button class="btn soft sm filters-toggle" type="button" id="ftoggle" aria-expanded="false">Filtre</button>
-            <label class="row small" style="gap:6px">Sorter <select class="inp sm" id="sort"><option value="rating">Best vurdert</option><option value="near">Nærmest</option><option value="price">Lavest pris</option><option value="fast">Raskest svar</option><option value="jobs">Flest oppdrag</option></select></label>
+            <label class="row small" style="gap:8px">Sorter <select class="inp sm" id="sort"><option value="rating">Best vurdert</option><option value="near">Nærmest</option><option value="price">Lavest pris</option><option value="fast">Raskest svar</option><option value="jobs">Flest oppdrag</option></select></label>
             <div class="seg"><a href="sok" aria-current="page">Liste</a><a id="maplink" href="kart">Kart</a></div>
           </div>
         </div>
@@ -129,7 +129,7 @@ function render() {
   const bar = $('cmpbar');
   const sel = H.S.cmp.map(H.byId).filter(Boolean);
   bar.hidden = !sel.length;
-  bar.innerHTML = `<div class="wrap"><b>${sel.length} valgt</b><span class="row" style="gap:6px">${sel.map((f) => H.avatar(f, 32)).join('')}</span><span class="grow meta">${sel.length < 2 ? 'Velg minst én til for å sammenligne.' : 'Se pris, omtaler og leveringstid side om side.'}</span>
+  bar.innerHTML = `<div class="wrap"><b>${sel.length} valgt</b><span class="row" style="gap:8px">${sel.map((f) => H.avatar(f, 32)).join('')}</span><span class="grow meta">${sel.length < 2 ? 'Velg minst én til for å sammenligne.' : 'Se pris, omtaler og leveringstid side om side.'}</span>
     <button class="btn link" data-a="clearCmp">Fjern alle</button><a class="btn primary sm" href="sammenlign${P.at.navn ? '?sted=' + encodeURIComponent(P.at.navn) : ''}" ${sel.length < 2 ? 'aria-disabled="true" tabindex="-1" onclick="return false"' : ''}>Sammenlign</a></div>`;
   // Søkeordet følger ikke med til kartet, bare stedet og filtrene
   const m = new URLSearchParams(), u = new URLSearchParams();

@@ -44,7 +44,7 @@ function render() {
     ['Vurdering', (f) => f.rating, 'max', (f) => H.ratingTxt(f)],
     ['Antall omtaler', (f) => f.reviews, 'max', (f) => f.reviews],
     ['Fullførte oppdrag', (f) => f.jobs, 'max', (f) => f.jobs],
-    ['Startpris', (f) => f.from, 'min', (f) => H.kr(f.from) + (f.unit || '')],
+    ['Startpris', (f) => f.from, 'min', (f) => `<span class="nowrap">${H.kr(f.from)}</span>${f.unit || ''}`],
     ['Svartid', (f) => f.respH, 'min', (f) => f.resp || '–'],
     ['Leveringstid', (f) => (f.delD == null ? 99 : f.delD || 0.5), 'min', (f) => (f.delD == null ? '–' : f.delD ? f.delD + ' dager' : 'Samme dag')],
     ['Sted', () => 0, 'max', (f) => H.esc(f.area || '–')],
@@ -54,13 +54,13 @@ function render() {
     ['Selger som', () => 0, 'max', (f) => H.sellerTxt(f)]
   ];
   main.innerHTML = `<div class="wrap section">
-    <div class="section-head"><div class="stack" style="gap:6px"><h1>Sammenlign</h1><p class="muted">Uthevet felt viser beste verdi i hver rad.</p></div><a href="sok">Legg til flere</a></div>
+    <div class="section-head"><div class="stack" style="gap:8px"><h1>Sammenlign</h1><p class="muted">Uthevet felt viser beste verdi i hver rad.</p></div><a href="sok">Legg til flere</a></div>
     <div class="scroll-x"><table class="cmp-table">
-      <thead><tr><td></td>${list.map((f) => `<th scope="col"><div class="stack" style="align-items:center;gap:6px">${H.avatar(f, 56)}<a href="frilanser?id=${f.id}" style="color:var(--fg)">${H.esc(f.name)}</a><span class="meta" style="font-weight:600">${H.esc(f.role)}</span><button class="btn link small" data-a="cmp" data-v="${f.id}">Fjern</button></div></th>`).join('')}</tr></thead>
+      <thead><tr><td></td>${list.map((f) => `<th scope="col"><div class="stack" style="align-items:center;gap:8px">${H.avatar(f, 56)}<a href="frilanser?id=${f.id}" style="color:var(--fg)">${H.esc(f.name)}</a><span class="meta" style="font-weight:600">${H.esc(f.role)}</span><button class="btn link small" data-a="cmp" data-v="${f.id}">Fjern</button></div></th>`).join('')}</tr></thead>
       <tbody>${rows.map(([k, get, how, show]) => { const vals = list.map(get); const best = how === 'max' ? Math.max(...vals) : Math.min(...vals); const allSame = vals.every((v) => v === vals[0]); return `<tr><th scope="row">${k}</th>${list.map((f, i) => `<td class="${vals[i] === best && !allSame ? 'best' : ''}">${show(f)}</td>`).join('')}</tr>`; }).join('')}
       <tr><th scope="row">Pakker</th>${list.map((f) => `<td class="small" style="text-align:left">${f.pk.map((p) => `${H.esc(p[0])}: <b>${H.kr(p[1])}</b>`).join('<br>')}</td>`).join('')}</tr>
       <tr><th scope="row">Kundene sier</th>${list.map((f) => `<td class="small muted" style="text-align:left">${H.esc(f.sum)}</td>`).join('')}</tr>
-      <tr><td></td>${list.map((f) => `<td><div class="stack" style="gap:6px"><a class="btn primary sm" href="book?id=${f.id}">Book</a><a class="btn soft sm" href="meldinger?med=${f.id}">Send melding</a></div></td>`).join('')}</tr></tbody>
+      <tr><td></td>${list.map((f) => `<td><div class="stack" style="gap:8px"><a class="btn primary sm" href="book?id=${f.id}">Book</a><a class="btn soft sm" href="meldinger?med=${f.id}">Send melding</a></div></td>`).join('')}</tr></tbody>
     </table></div>
     <a class="banner acc" href="assistent?q=${encodeURIComponent('Hva bør jeg se etter i en fotograf?')}" style="text-decoration:none">${H.icon('spark', 20)}<span>Usikker på hva som betyr mest? Spør assistenten hva du bør se etter.</span></a>
   </div>`;

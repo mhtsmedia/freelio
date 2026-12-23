@@ -375,7 +375,7 @@
       wrap.innerHTML = `<div class="crop-box folder-box">
         <div class="row" style="justify-content:space-between"><b style="font-size:17px">Lagre i mappe</b><button type="button" class="ibtn" data-f="close" aria-label="Lukk">${H.icon('close', 18, 2)}</button></div>
         <p class="hint">Velg hvilke mapper ${what} skal ligge i.</p>
-        <div class="stack" style="gap:6px">${list.length ? list.map((m) => { const on = m.items.some((x) => x.t === t && x.id === id); return `<button type="button" class="folder-opt" data-f="toggle" data-id="${m.id}" aria-pressed="${on}"><span class="folder-check">${on ? H.icon('check', 14, 3) : ''}</span><span class="grow">${H.esc(m.name)}</span><span class="meta">${m.items.length}</span></button>`; }).join('') : '<p class="muted small">Du har ingen mapper ennå. Lag den første under.</p>'}</div>
+        <div class="stack" style="gap:8px">${list.length ? list.map((m) => { const on = m.items.some((x) => x.t === t && x.id === id); return `<button type="button" class="folder-opt" data-f="toggle" data-id="${m.id}" aria-pressed="${on}"><span class="folder-check">${on ? H.icon('check', 14, 3) : ''}</span><span class="grow">${H.esc(m.name)}</span><span class="meta">${m.items.length}</span></button>`; }).join('') : '<p class="muted small">Du har ingen mapper ennå. Lag den første under.</p>'}</div>
         <form class="row" data-f="new" style="flex-wrap:nowrap"><label class="sr" for="newFolder">Navn på ny mappe</label><input class="inp" id="newFolder" maxlength="60" placeholder="Ny mappe, f.eks. Bryllup" autocomplete="off"><button class="btn soft" type="submit">Lag mappe</button></form>
         <div class="row" style="justify-content:space-between"><a class="small" href="lagret">Se alt du har lagret</a><button type="button" class="btn primary" data-f="close">Ferdig</button></div>
       </div>`;
@@ -477,7 +477,7 @@
     const fresh = j.mine && (j.status || 'open') === 'open' ? H.jobOffers(j).filter((o) => !o.seen).length : 0;
     const tags = (fresh ? `<span class="pill new">${fresh} ${fresh === 1 ? 'nytt tilbud' : 'nye tilbud'}</span>` : '') + (j.mine ? '<span class="pill acc">Din annonse</span>' : '') + (S.sentOffers[j.id] ? '<span class="pill ok">Tilbud sendt</span>' : '') + (j.status === 'booked' ? '<span class="pill ok">Booket</span>' : '');
     return `<a class="jrow" href="annonse?id=${j.id}"><span class="ico">${H.icon(c.icon, 22, 1.6)}</span>
-      <div class="grow stack" style="gap:2px"><b style="font-size:15px;font-weight:700">${H.esc(j.title)}</b><span class="meta">${c.name} · ${H.esc(j.area)}${typeof away === 'string' ? ` (${away})` : ''} · ${H.esc(j.date)} · ${n} tilbud${j.mine ? '' : ' · ' + H.esc(j.by || 'Kunde på Freelio')}</span>${tags ? `<span class="row" style="gap:6px;margin-top:4px">${tags}</span>` : ''}</div>
+      <div class="grow stack" style="gap:4px"><b style="font-size:15px;font-weight:700">${H.esc(j.title)}</b><span class="meta">${c.name} · ${H.esc(j.area)}${typeof away === 'string' ? ` (${away})` : ''} · ${H.esc(j.date)} · ${n} tilbud${j.mine ? '' : ' · ' + H.esc(j.by || 'Kunde på Freelio')}</span>${tags ? `<span class="row" style="gap:8px;margin-top:4px">${tags}</span>` : ''}</div>
       <span class="budget">${H.kr(j.budget)}</span></a>`;
   };
 
@@ -763,7 +763,7 @@
         return;
       }
       el.innerHTML = `<span><b style="font-size:15px">Push-varsler</b><br><span class="muted small">Nye tilbud og meldinger, også når Freelio ikke er åpen. ${st === 'on' ? 'På for denne enheten.' : st === 'off' ? 'Av for denne enheten.' : why[st]}</span></span>
-        <span class="row" style="gap:6px;flex-wrap:nowrap">${st === 'on' ? '<button class="btn soft sm" data-a="pushTest">Send test</button><button class="btn soft sm" data-a="pushOff">Slå av</button>' : st === 'off' ? '<button class="btn primary sm" data-a="pushOn">Slå på</button>' : ''}</span>`;
+        <span class="row" style="gap:8px;flex-wrap:nowrap">${st === 'on' ? '<button class="btn soft sm" data-a="pushTest">Send test</button><button class="btn soft sm" data-a="pushOff">Slå av</button>' : st === 'off' ? '<button class="btn primary sm" data-a="pushOn">Slå på</button>' : ''}</span>`;
     });
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
@@ -917,7 +917,7 @@
     const links = [['sok', 'Finn frilanser'], ['utforsk', 'Utforsk'], ['oppdrag', 'Ledige oppdrag'], ['kart', 'Kart'], ['bli-frilanser', 'Bli frilanser'], ['slik-fungerer-det', 'Slik fungerer det'], ['slik-fungerer-det#priser', 'Priser'], ['hjelp', 'Hjelp']].concat(H.BUGS ? [[H.bugLink(), 'Meld feil']] : [], [['om', 'Om oss'], ['vilkar', 'Vilkår'], ['frilansvilkar', 'Frilansvilkår'], ['personvern', 'Personvern'], ['cookies', 'Cookies']]);
     el.innerHTML = `<footer class="foot"><div class="wrap">
       <div class="foot-in">
-        <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Freelio er en norsk markedsplass der du finner, sammenligner og booker lokale fotografer og videografer.</p></div>
+        <div class="stack" style="gap:12px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Freelio er en norsk markedsplass der du finner, sammenligner og booker lokale fotografer og videografer.</p></div>
         <div class="foot-nav"><nav aria-label="Bunnmeny">${links.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
         <nav aria-label="Fagfelt">${D.CATS.filter((c) => c.page).map((c) => `<a href="${c.page}">${c.page.charAt(0).toUpperCase() + c.page.slice(1)}</a>`).join('')}</nav></div>
       </div>

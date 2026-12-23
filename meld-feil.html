@@ -66,7 +66,7 @@ function form() {
   const where = PAGES.some(([p]) => p === fromPage) ? fromPage : '';
   $('box').innerHTML = `<div class="stack" style="gap:8px"><span class="pill new" style="align-self:flex-start">${H.icon('bug', 14, 2)} Testfase</span><h1>${IMG ? 'Meld et bilde' : 'Meld feil'}</h1>
     <p class="muted" style="font-size:16px">${IMG ? 'Er det et bilde av deg som du ikke har sagt ja til, eller et bilde som er tatt fra noen andre? Fortell oss hvilket bilde det gjelder og hvorfor. Vi vurderer meldingen og fjerner normalt bildet innen 3 virkedager hvis det bryter reglene.' : 'Freelio er nytt, og noe virker sikkert ikke som det skal ennå. Fortell oss hva som skjedde, så fikser vi det. Det tar under ett minutt.'}</p></div>
-    <form class="card stack" id="bform" novalidate style="gap:18px">
+    <form class="card stack" id="bform" novalidate style="gap:16px">
       <label class="field"><span class="label">Hvor skjedde det?</span><select class="inp" id="where">
         <option value="">Velg side</option>
         ${PAGES.map(([p, t]) => `<option value="${p}" ${p === where ? 'selected' : ''}>${t}${p === where ? ' (siden du kom fra)' : ''}</option>`).join('')}
@@ -109,7 +109,7 @@ async function submit(e) {
 
 function thanks() {
   const demo = H.isDemo();
-  $('box').innerHTML = `<div class="card stack" style="gap:14px;align-items:flex-start"><span class="pill ok">${H.icon('check', 14, 3)} Sendt</span><h1>Takk!</h1>
+  $('box').innerHTML = `<div class="card stack" style="gap:12px;align-items:flex-start"><span class="pill ok">${H.icon('check', 14, 3)} Sendt</span><h1>Takk!</h1>
     <p style="font-size:16px;margin:0">Vi har fått feilmeldingen og ser på den så snart vi kan.${sent && sent.email ? ' Lurer vi på noe, skriver vi til deg på e-post.' : ''}</p>
     ${demo ? '<p class="hint" style="margin:0">Demo: feilmeldingen er bare lagret i denne nettleseren.</p>' : ''}
     <div class="row"><a class="btn primary" href="${H.esc(from || './')}">${from ? 'Tilbake til siden du var på' : 'Til forsiden'}</a><button class="btn soft" data-a="again">Meld en feil til</button></div></div>`;
@@ -136,7 +136,7 @@ function drawAdmin() {
     <div class="seg" role="group" aria-label="Vis">${[['ny', 'Nye'], ['fikset', 'Fikset'], ['avvist', 'Avvist'], ['alle', 'Alle']].map(([k, t]) => `<button aria-pressed="${show === k}" data-a="bugShow" data-v="${k}">${t} (${count(k)})</button>`).join('')}</div>
     ${loadErr ? `<div class="banner bad">${H.esc(loadErr)}</div>` : !reports ? '<p class="muted">Henter …</p>' : !list.length ? '<p class="muted">Ingen her.</p>'
       : list.map((r) => `<div class="card stack" style="gap:8px">
-        <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="pill ${KIND[r.kind] ? KIND[r.kind][0] : ''}">${KIND[r.kind] ? KIND[r.kind][1] : H.esc(r.kind)}</span><span class="pill ${STATUS[r.status][0]}">${STATUS[r.status][1]}</span></span><span class="meta">${new Date(r.created_at).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
+        <div class="row" style="justify-content:space-between"><span class="row" style="gap:8px"><span class="pill ${KIND[r.kind] ? KIND[r.kind][0] : ''}">${KIND[r.kind] ? KIND[r.kind][1] : H.esc(r.kind)}</span><span class="pill ${STATUS[r.status][0]}">${STATUS[r.status][1]}</span></span><span class="meta">${new Date(r.created_at).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
         <span style="white-space:pre-line;overflow-wrap:anywhere">${H.esc(r.what)}</span>
         ${r.expected ? `<span class="muted small" style="white-space:pre-line">Forventet: ${H.esc(r.expected)}</span>` : ''}
         <span class="meta">Side: ${link(r.page)}${/^\S+@\S+\.\S+$/.test(r.email) ? ` · <a href="mailto:${H.esc(r.email)}">${H.esc(r.email)}</a>` : ''}</span>

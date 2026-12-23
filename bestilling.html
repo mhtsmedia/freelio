@@ -101,7 +101,7 @@ if (H.requireLogin()) {
       <nav class="crumbs" aria-label="Brødsmuler"><a href="mine-oppdrag">Mine oppdrag</a><span>/</span><span>${H.esc(o.title)}</span></nav>
       <div class="two">
         <div class="stack" style="gap:20px">
-          <div class="row">${H.avatar(asFreelancer ? H.partner(chatKey) : f, 56)}<div class="stack grow" style="gap:2px"><h1 style="font-size:28px">${H.esc(o.title)}</h1><span class="muted">${asFreelancer ? 'Kunde: ' + H.esc(o.customerName || 'Kunde') : H.esc(f.name)} · ${H.esc(o.date)}${o.place ? ' · ' + H.esc(o.place) : ''}</span></div></div>
+          <div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${H.avatar(asFreelancer ? H.partner(chatKey) : f, 56)}<div class="stack grow" style="gap:4px"><h1>${H.esc(o.title)}</h1><span class="muted">${asFreelancer ? 'Kunde: ' + H.esc(o.customerName || 'Kunde') : H.esc(f.name)} · ${H.esc(o.date)}${o.place ? ' · ' + H.esc(o.place) : ''}</span></div></div>
           <div class="banner ${banner[0]}">${H.icon('shield', 20)}<span>${banner[1]}</span></div>
           <ol class="steps">${steps.map((s, i) => { const n = i + 1; const cls = (st === 'dispute' || st === 'case') && n === 3 ? 'warn' : n <= reached ? 'done' : n === reached + 1 ? 'cur' : ''; return `<li class="${cls}"><div class="rail"><span class="n">${cls === 'done' ? H.icon('check', 14, 3) : n}</span>${n < 4 ? '<span class="ln"></span>' : ''}</div><div class="t"><b>${s[0]}</b><span class="muted small">${s[1]}</span></div></li>`; }).join('')}</ol>
           ${asFreelancer && acc && ctr ? `<section class="card stack ctr-box" style="gap:12px"><b style="font-size:16px">${H.icon('clipboard', 18)} Godta avtalen for å starte</b>

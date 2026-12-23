@@ -71,7 +71,7 @@ if (H.requireLogin()) {
   }
   function hub() {
     const saved = S.saved.map(H.byId).filter(Boolean), folders = H.folders();
-    return `<div class="row mside-head">${H.avatar(me(), 64)}<div class="stack grow" style="gap:2px;min-width:0"><h1>${H.esc(S.user.name)}</h1><span class="muted">Logget inn med ${H.esc(S.user.method)} · medlem siden ${H.esc(S.user.since || H.today())}</span></div><button class="btn soft sm" data-a="logout">${H.icon('logout', 18)} Logg ut</button></div>
+    return `<div class="row mside-head">${H.avatar(me(), 64)}<div class="stack grow" style="gap:4px;min-width:0"><h1>${H.esc(S.user.name)}</h1><span class="muted">Logget inn med ${H.esc(S.user.method)} · medlem siden ${H.esc(S.user.since || H.today())}</span></div><button class="btn soft sm" data-a="logout">${H.icon('logout', 18)} Logg ut</button></div>
       ${todoHTML()}
       <h2 class="mside-h">Mitt Freelio</h2>
       <nav class="mside-menu mside-big" aria-label="Mitt Freelio">
@@ -94,11 +94,11 @@ if (H.requireLogin()) {
   function passHTML() {
     if (!S.user.hasPass || !(window.Cloud && Cloud.on)) return '';
     if (!pwOpen) return '<div class="toggle"><span><b style="font-size:15px">Passord</b></span><button class="btn soft sm" data-a="pwOpen">Endre passord</button></div>';
-    return `<form class="stack" id="pwform" style="padding-block:14px;border-bottom:1px solid var(--line)" novalidate>
+    return `<form class="stack" id="pwform" style="padding-block:12px;border-bottom:1px solid var(--line)" novalidate>
         <b style="font-size:15px">Endre passord</b>
         <input type="email" autocomplete="username" value="${H.esc(S.user.email || '')}" hidden>
         <label class="field"><span class="label">Nåværende passord</span><input class="inp" id="pw0" type="password" maxlength="72" autocomplete="current-password" required></label>
-        <button type="button" class="btn link small" style="align-self:flex-start;margin-top:-6px" data-a="pwForgot">Glemt passordet?</button>
+        <button type="button" class="btn link small" style="align-self:flex-start;margin-top:-8px" data-a="pwForgot">Glemt passordet?</button>
         <label class="field"><span class="label">Nytt passord</span><input class="inp" id="pw1" type="password" maxlength="72" minlength="8" autocomplete="new-password" required><span class="hint">Minst 8 tegn.</span></label>
         <label class="field"><span class="label">Gjenta det nye passordet</span><input class="inp" id="pw2" type="password" maxlength="72" autocomplete="new-password" required></label>
         <span class="err-text" id="pwerr" role="alert"></span>
@@ -137,7 +137,7 @@ if (H.requireLogin()) {
         <div class="toggle" data-push="full"><span><b style="font-size:15px">Push-varsler</b><br><span class="muted small">Sjekker denne enheten …</span></span></div>
         ${sw(S.notify.email, 'notify', 'email', 'E-post', 'Kvitteringer og viktige endringer.')}
         </section>
-      <section class="card stack" style="gap:0"><h2 style="font-size:20px">Nye oppdrag</h2><p class="muted small" style="margin:4px 0 6px">For frilansere. Du får høyst én e-post og ett push-varsel per oppdrag.</p>
+      <section class="card stack" style="gap:0"><h2 style="font-size:20px">Nye oppdrag</h2><p class="muted small" style="margin:4px 0 8px">For frilansere. Du får høyst én e-post og ett push-varsel per oppdrag.</p>
         <div class="stack" style="gap:0" data-alerts><span class="muted small">Henter varslene dine …</span></div></section>`;
     return `<section class="card stack" id="data"><h2 style="font-size:20px">Dine data</h2>
         <p class="muted">Du kan laste ned alt vi har lagret om deg, eller slette kontoen. Kontoen slettes når aktive oppdrag er avsluttet. Kvitteringer lagres i 5 år fordi bokføringsloven krever det.</p>

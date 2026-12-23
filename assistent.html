@@ -56,7 +56,7 @@ let typing = false;
 if (!S.asst.length) S.asst = [{ me: false, text: 'Hei! Jeg hjelper deg å finne riktig frilanser og skrive en god annonse. Hva skal du ha gjort?' }];
 document.querySelector('#aform .send').innerHTML = H.icon('arrow', 20, 2);
 function render() {
-  document.getElementById('msgs').innerHTML = S.asst.map((m) => `<div class="bubble ${m.me ? 'me' : 'them'}">${H.esc(m.text)}${m.act ? `<div style="margin-top:10px"><a class="btn dark sm" href="${m.act[0]}">${H.esc(m.act[1])}</a></div>` : ''}</div>`).join('') + (typing ? '<div class="typing">Assistenten skriver …</div>' : '');
+  document.getElementById('msgs').innerHTML = S.asst.map((m) => `<div class="bubble ${m.me ? 'me' : 'them'}">${H.esc(m.text)}${m.act ? `<div style="margin-top:12px"><a class="btn dark sm" href="${m.act[0]}">${H.esc(m.act[1])}</a></div>` : ''}</div>`).join('') + (typing ? '<div class="typing">Assistenten skriver …</div>' : '');
   const asked = new Set(S.asst.filter((m) => m.me).map((m) => m.text));
   document.getElementById('sug').innerHTML = Object.keys(H.ANSWERS).filter((q) => !asked.has(q)).map((q) => `<button class="chip" data-a="ask" data-v="${H.esc(q)}">${H.esc(q)}</button>`).join('');
   const m = document.getElementById('msgs'); m.scrollTop = m.scrollHeight;

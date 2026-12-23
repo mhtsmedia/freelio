@@ -61,10 +61,10 @@ function overview() {
   const saved = S.saved.map(H.byId).filter(Boolean);
   return `<div class="wrap section">
     ${crumbs('<span>Lagret</span>')}
-    <div class="stack" style="gap:6px"><h1>Lagret</h1><p class="muted">Frilansere, innlegg og oppdrag du har lagret. Samle dem i mapper, for eksempel én for bryllupet og én for nettbutikken.</p></div>
+    <div class="stack" style="gap:8px"><h1>Lagret</h1><p class="muted">Frilansere, innlegg og oppdrag du har lagret. Samle dem i mapper, for eksempel én for bryllupet og én for nettbutikken.</p></div>
     ${note()}
     <section class="stack"><h2>Mapper</h2>
-      <div class="ftiles"><a class="ftile" href="#alle">${tileImg({ items: saved.map((f) => ({ t: 'f', id: f.id })) })}<span class="ftile-name">Alle lagrede frilansere</span><span class="meta" style="margin-top:-6px">${saved.length} ${saved.length === 1 ? 'frilanser' : 'frilansere'}</span></a>${folders.map((m) => `<a class="ftile" href="lagret?mappe=${m.id}">${tileImg(m)}<span class="ftile-name">${esc(m.name)}</span><span class="meta" style="margin-top:-6px">${plural(live(m).length)}</span></a>`).join('')}
+      <div class="ftiles"><a class="ftile" href="#alle">${tileImg({ items: saved.map((f) => ({ t: 'f', id: f.id })) })}<span class="ftile-name">Alle lagrede frilansere</span><span class="meta" style="margin-top:-8px">${saved.length} ${saved.length === 1 ? 'frilanser' : 'frilansere'}</span></a>${folders.map((m) => `<a class="ftile" href="lagret?mappe=${m.id}">${tileImg(m)}<span class="ftile-name">${esc(m.name)}</span><span class="meta" style="margin-top:-8px">${plural(live(m).length)}</span></a>`).join('')}
         <form class="ftile-new" id="newForm"><b>Ny mappe</b><label class="sr" for="fname">Navn på mappen</label><input class="inp" id="fname" maxlength="60" placeholder="F.eks. Bryllup" autocomplete="off"><button class="btn primary sm" type="submit">Lag mappe</button></form>
       </div></section>
     <section class="stack" id="alle"><div class="section-head"><h2>Lagrede frilansere (${saved.length})</h2><a href="sok">Finn flere</a></div>
@@ -81,12 +81,12 @@ function folderView(m) {
   return `<div class="wrap section">
     ${crumbs(`<a href="lagret">Lagret</a><span>/</span><span>${esc(m.name)}</span>`)}
     ${renaming ? `<form class="row" id="renForm" style="max-width:560px;flex-wrap:nowrap"><label class="sr" for="rname">Nytt navn på mappen</label><input class="inp" id="rname" maxlength="60" value="${esc(m.name)}"><button class="btn primary sm" type="submit">Lagre</button><button class="btn soft sm" type="button" data-a="noRename">Avbryt</button></form>`
-      : `<div class="row" style="justify-content:space-between;align-items:flex-end"><div class="stack" style="gap:2px"><h1>${esc(m.name)}</h1><span class="muted">${plural(items.length)}</span></div>
+      : `<div class="row" style="justify-content:space-between;align-items:flex-end"><div class="stack" style="gap:4px"><h1>${esc(m.name)}</h1><span class="muted">${plural(items.length)}</span></div>
         <div class="row">${confirmDel ? `<span class="small">Slette mappen? Det du har lagret, forsvinner bare fra denne mappen.</span><button class="btn soft sm" data-a="noDel">Avbryt</button><button class="btn dark sm" data-a="delFolder">Ja, slett</button>`
           : '<button class="btn soft sm" data-a="rename">Gi nytt navn</button><button class="btn ghost sm" data-a="askDel">Slett mappen</button>'}</div></div>`}
     ${note()}
     ${items.length ? '' : `<div class="empty"><b>Mappen er tom</b><span>Lagre frilansere med hjertet, og innlegg og oppdrag med lagre-knappen. Da kan du velge denne mappen.</span><div class="row" style="justify-content:center"><a class="btn primary sm" href="sok">Finn frilansere</a><a class="btn soft sm" href="utforsk">Se innlegg</a><a class="btn soft sm" href="oppdrag">Se oppdrag</a></div></div>`}
-    ${fr.length ? `<section class="stack"><h2>Frilansere (${fr.length})</h2><div class="cards">${fr.map(({ x, it }) => `<div class="stack" style="gap:6px">${H.fCard(it)}${rm(x)}</div>`).join('')}</div></section>` : ''}
+    ${fr.length ? `<section class="stack"><h2>Frilansere (${fr.length})</h2><div class="cards">${fr.map(({ x, it }) => `<div class="stack" style="gap:8px">${H.fCard(it)}${rm(x)}</div>`).join('')}</div></section>` : ''}
     ${po.length ? `<section class="stack"><h2>Innlegg og videoer (${po.length})</h2><div class="ptiles">${po.map(({ x, it }) => { const f = H.byId(it.fid); return `<div class="ptile"><a class="ptile-img" href="frilanser?id=${encodeURIComponent(it.fid || '')}" aria-label="${f ? 'Innlegg fra ' + esc(f.name) : 'Innlegg'}"><img src="${esc(it.thumb || it.url)}" alt="" loading="lazy">${it.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</a>${f ? `<a href="frilanser?id=${f.id}" class="small" style="font-weight:700;color:var(--fg)">${esc(f.name)}</a>` : ''}${it.cap ? `<span class="meta" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.cap)}</span>` : ''}${rm(x)}</div>`; }).join('')}</div></section>` : ''}
     ${jo.length ? `<section class="stack"><h2>Oppdrag (${jo.length})</h2><div class="stack list">${jo.map(({ x, it }) => `<div class="row" style="flex-wrap:nowrap;gap:8px"><div class="grow" style="min-width:0">${H.jobRow(it)}</div>${rm(x)}</div>`).join('')}</div></section>` : ''}
   </div>`;

@@ -45,7 +45,7 @@ function caseCard(c) {
   const d = c.data || {}, ctr = d.contract && typeof d.contract === 'object' ? d.contract : null, isOpen = c.status === 'case';
   const on = open === c.id, m = msgs[c.id];
   const r = refund[c.id] != null ? refund[c.id] : '';
-  return `<div class="card stack" style="gap:10px">
+  return `<div class="card stack" style="gap:8px">
     <div class="row" style="justify-content:space-between"><b style="font-size:16px">${H.esc(c.title)}</b><span class="pill ${isOpen ? 'bad' : 'ok'}">${isOpen ? 'Åpen sak' : 'Avgjort'}</span></div>
     <span class="meta">Kunde: ${H.esc(c.customer_name)} · Frilanser: ${H.esc(c.freelancer_name)} · ${H.kr(c.price)} · sendt ${H.esc(day(d.caseAt))} av ${H.esc(d.caseBy || 'ukjent')} · ${+d.disputes || 0} ${(+d.disputes || 0) === 1 ? 'klage' : 'klager'}</span>
     ${!isOpen ? `<span class="small">Avgjort ${H.esc(day(d.caseDoneAt))}: kunden fikk ${H.kr(d.refund)} tilbake. ${H.esc(d.caseNote || '')}</span>` : ''}
@@ -53,8 +53,8 @@ function caseCard(c) {
     ${on ? `<details class="ctr-more" open><summary>Oppdragsavtale</summary><div class="ctr">${ctr ? H.contractHTML(ctr) : '<p class="muted">Bestillingen har ingen avtale.</p>'}</div></details>
       ${d.deliveryNote ? `<span class="small"><b>Melding med leveransen:</b> ${H.esc(d.deliveryNote)}</span>` : ''}
       <b class="small">Meldinger mellom partene</b>
-      ${!m ? '<p class="muted small">Henter …</p>' : !m.length ? '<p class="muted small">Ingen meldinger.</p>' : `<div class="stack" style="gap:6px">${m.map((x) => `<div class="small" style="overflow-wrap:anywhere"><b>${x.sender === 'customer' ? 'Kunde' : x.sender === 'freelancer' ? 'Frilanser' : 'System'}</b> <span class="meta">${H.esc(H.when(x.created_at))}</span><br><span style="white-space:pre-line">${H.esc(x.body)}</span></div>`).join('')}</div>`}
-      ${isOpen ? `<form class="stack" data-case="${c.id}" style="gap:10px;border-top:1px solid var(--line);padding-top:12px" novalidate>
+      ${!m ? '<p class="muted small">Henter …</p>' : !m.length ? '<p class="muted small">Ingen meldinger.</p>' : `<div class="stack" style="gap:8px">${m.map((x) => `<div class="small" style="overflow-wrap:anywhere"><b>${x.sender === 'customer' ? 'Kunde' : x.sender === 'freelancer' ? 'Frilanser' : 'System'}</b> <span class="meta">${H.esc(H.when(x.created_at))}</span><br><span style="white-space:pre-line">${H.esc(x.body)}</span></div>`).join('')}</div>`}
+      ${isOpen ? `<form class="stack" data-case="${c.id}" style="gap:8px;border-top:1px solid var(--line);padding-top:12px" novalidate>
         <b>Avgjør saken</b>
         <span class="hint">Avgjørelsen gjelder bare beløpet som holdes. Hør begge parter først. Begrunnelsen vises til begge.</span>
         <label class="field"><span class="label">Kunden får tilbake (kr)</span><input class="inp" data-f="refund" inputmode="numeric" maxlength="7" value="${H.esc(r)}" placeholder="0 til ${Math.round(c.price)}"><span class="hint">0 betyr at frilanseren får hele beløpet. ${H.kr(c.price)} betyr at kunden får alt tilbake.</span></label>
