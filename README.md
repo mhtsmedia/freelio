@@ -211,7 +211,7 @@ Nettleseren spør om posisjonen når forsiden åpnes (`H.herVedStart` i `js/app.
 
 ### Rekkefølgen på frilanserne
 
-«Finn frilanser» og kartet starter med «Tilfeldig» (`H.blandet` i `js/app.js`): en ny blanding hver dag, lik for alle den dagen. Slik får også nye frilansere uten omtaler stå øverst. Kunden kan selv velge vurdering, avstand, pris, svartid eller antall oppdrag. Forsiden har sin egen rekkefølge.
+«Finn frilanser» og kartet starter med «Tilfeldig» (`H.blandet` i `js/app.js`): listen flytter seg ett hakk hver dag og er lik for alle den dagen. Slik står alle øverst like mange dager, også nye frilansere uten omtaler. Kunden kan selv velge vurdering, avstand, pris, svartid eller antall oppdrag. Forsiden har sin egen rekkefølge.
 
 ### Mål i designet
 

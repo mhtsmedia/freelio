@@ -167,17 +167,20 @@
     list.sort((a, b) => rank(a) - rank(b));
     return list;
   };
-  // Rettferdig rekkefølge i søket og på kartet: en ny blanding hver dag, så alle får stå øverst, også de uten omtaler.
-  // Den er lik hele dagen og for alle, så listen ikke hopper når noen går tilbake eller laster siden på nytt.
-  H.blandet = (list, dag) => {
-    const d = dag == null ? new Date().toDateString() : dag;
+  // Rettferdig rekkefølge i søket og på kartet, også for dem uten omtaler. Listen flytter seg ett hakk hver dag, så med
+  // 4 frilansere står alle øverst nøyaktig én av 4 dager. Når alle har stått øverst, blandes listen på nytt.
+  // Den er lik hele dagen og for alle, så den ikke hopper når noen går tilbake eller laster siden på nytt.
+  H.blandet = (list, dato = new Date()) => {
+    const n = list.length; if (n < 2) return list.slice();
+    const dag = Math.round(Date.UTC(dato.getFullYear(), dato.getMonth(), dato.getDate()) / 864e5), runde = Math.floor(dag / n);
     const tall = (id) => {
       let h = 2166136261;
-      for (const c of d + '|' + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+      for (const c of runde + '|' + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
       h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
       return (h ^ (h >>> 16)) >>> 0;
     };
-    return list.map((f) => [tall(f.id), f]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const b = list.map((f) => [tall(f.id), f]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    return b.slice(dag % n).concat(b.slice(0, dag % n));
   };
   H.byId = (id) => (id == null ? undefined : H.all(true, id)[0]);
   // Frilanseren i en bestilling eller et tilbud. Har hen skjult eller slettet profilen, finnes den ikke i listen. Da brukes

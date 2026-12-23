@@ -63,7 +63,7 @@
 <script src="js/data.js?v=352a5efd"></script>
 <script src="js/config.js?v=20f783f1"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=c2d4fdf0"></script>
+<script src="js/app.js?v=b8fe4f99"></script>
 <script src="js/cloud.js?v=1f430c98"></script>
 <!-- Kartet kommer etter resten, så menyen og dataene ikke venter på det -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -83,7 +83,7 @@ const filt = () => ({ kat: cat, maxp: +$('maxp').value.replace(/\D/g, '') || 0, 
 let picked = false;
 const P = H.placePicker(() => { if (P.at.geo && P.at.pos) { picked = false; M.fitted = false; } if (!picked) sel = null; render(); }), avstand = H.qs('avstand');
 const current = () => {
-  const x = filt(), list = H.blandet(H.all()).filter((f) => H.matchFilter(f, x)).map((f) => Object.assign({}, f, { km: H.kmTo(P.at.pos, f) }));
+  const x = filt(), list = H.blandet(H.all().filter((f) => H.matchFilter(f, x))).map((f) => Object.assign({}, f, { km: H.kmTo(P.at.pos, f) }));
   return P.at.pos ? list.sort(H.byKm) : list;
 };
 function syncFilters() {

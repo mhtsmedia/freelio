@@ -77,7 +77,7 @@
 <script src="js/data.js?v=352a5efd"></script>
 <script src="js/config.js?v=20f783f1"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=c2d4fdf0"></script>
+<script src="js/app.js?v=b8fe4f99"></script>
 <script src="js/cloud.js?v=1f430c98"></script>
 <script type="text/freelio">
 const F = { q: H.qs('q') || '', sted: H.qs('sted') || '', kat: H.qs('kat') || 'alle' };
@@ -110,8 +110,8 @@ function render() {
   const dist = +$('dist').value, fra = P.at.pos, avgrens = !!(fra && dist < +HELE), s = $('sort').value;
   const x = { kat, maxp: +$('maxp').value.replace(/\D/g, '') || 0, minr: +document.querySelector('input[name=minr]:checked').value, free: $('free').checked, fast: $('fast').checked };
   const words = q.split(/\s+/).filter(Boolean);
-  let list = H.blandet(all).filter((f) => H.matchFilter(f, x)
-    && words.every((w) => (f.name + ' ' + f.role + ' ' + f.tags.join(' ') + ' ' + (f.niches || [f.cat]).map((n) => H.cat(n).name).join(' ') + ' ' + f.area).toLowerCase().includes(w.replace(/er$|en$/, ''))))
+  let list = H.blandet(all.filter((f) => H.matchFilter(f, x)
+    && words.every((w) => (f.name + ' ' + f.role + ' ' + f.tags.join(' ') + ' ' + (f.niches || [f.cat]).map((n) => H.cat(n).name).join(' ') + ' ' + f.area).toLowerCase().includes(w.replace(/er$|en$/, '')))))
     .map((f) => Object.assign({}, f, { km: H.kmTo(fra, f) }));
   const sorters = { rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews, near: H.byKm, price: (a, b) => a.from - b.from, fast: (a, b) => a.respH - b.respH, jobs: (a, b) => b.jobs - a.jobs };
   // «Tilfeldig» er blandingen fra H.blandet. Den avgjør også når to står likt i de andre valgene.
