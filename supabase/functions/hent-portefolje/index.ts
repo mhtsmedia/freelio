@@ -13,7 +13,7 @@ const CORS = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const UA = "Mozilla/5.0 (compatible; FreelioBot/1.0; +https://mhtsmedia.github.io/freelio/)";
+const UA = "Mozilla/5.0 (compatible; FreelioBot/1.0; +https://freelio.no/)";
 const HTML_MAX = 3 * 1024 * 1024; // 3 MB
 const IMAGE_MAX = 15 * 1024 * 1024; // 15 MB
 const MAX_IMAGES = 30;

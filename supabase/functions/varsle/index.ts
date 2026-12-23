@@ -261,7 +261,7 @@ async function build(type, id) {
     const admins = ((await db("admins?select=user_id")) || []).map((a) => a.user_id);
     if (!admins.length) return null;
     const label = { liten: "Småting", "virker-ikke": "Virker ikke", stopper: "Stopper" }[r.kind] || "Feil";
-    return { to: admins, note: { title: `Ny feilmelding: ${label}`, body: cut(r.what, 140), url: `${SITE}meld-feil#admin`, tag: "feil-" + r.id } };
+    return { to: admins, note: { title: r.kind === "kontakt" ? "Ny melding fra kontaktskjemaet" : `Ny feilmelding: ${label}`, body: cut(r.what, 140), url: `${SITE}meld-feil#admin`, tag: "feil-" + r.id } };
   }
   if (type === "offer") {
     const o = await one(`offers?id=eq.${id}&select=id,job_id,freelancer_id,price,created_at`);
