@@ -110,9 +110,9 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
 .fs-head a:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* frilanserkort */
-/* tynn grå kant og svak skygge, så annonsene skiller seg fra bakgrunnen. Brukes også på oppdragene under. */
-.fs{--fs-kant:color-mix(in srgb,var(--fg) 16%,var(--bg))}
-.fs-card,.fs-grid .cards > div,.fs .list .jrow{border:1px solid var(--fs-kant);border-radius:8px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+/* tynn grå kant og skygge, så annonsene skiller seg fra bakgrunnen. Skyggen er lys i mørkt design, ellers synes den ikke. Brukes også på oppdragene under. */
+.fs{--fs-kant:color-mix(in srgb,var(--fg) 30%,var(--bg))}
+.fs-card,.fs-grid .cards > div,.fs .list .jrow{border:1px solid var(--fs-kant);border-radius:8px;background:var(--bg);box-shadow:0 2px 10px color-mix(in srgb,var(--fg) 14%,transparent)}
 .fs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}
 /* mens kortene hentes: grå flater med samme mål som kortene, så siden under ikke hopper */
 .fs-grid .cards{grid-template-columns:subgrid;gap:inherit}
