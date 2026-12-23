@@ -208,6 +208,10 @@ js/app.js       Felles kode: lagring, meny, cookies, kort, filtre, dialoger og m
 *.html          Én fil per side. Sidespesifikk kode ligger nederst i hver fil.
 ```
 
+### Posisjonen til brukeren
+
+«Bruk min posisjon» finnes på forsiden, i søket, på kartet og på oppdragslisten (`H.finnHer` i `js/app.js`). Nettleseren spør om lov bare når brukeren trykker på knappen. Posisjonen brukes til å sortere etter avstand, og den lagres ikke, sendes ikke til databasen og står ikke i adressen (der står bare `?sted=Min posisjon`). Varsler om oppdrag bruker fortsatt et stedsnavn.
+
 ### Mål i designet
 
 Målene står som variabler øverst i `css/style.css` og gjelder alle de tre designene. Bruk variablene i stedet for nye tall.

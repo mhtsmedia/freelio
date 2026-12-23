@@ -12,6 +12,7 @@
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    her: '<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
     bag: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
@@ -418,6 +419,19 @@
     return hit;
   };
 
+  // Posisjonen til brukeren. Den blir bare i nettleseren: den lagres ikke, sendes ikke og kommer ikke i adressen.
+  // Nettleseren spør bare om lov når brukeren trykker på en knapp (klikk). Ellers brukes posisjonen bare hvis brukeren alt har sagt ja.
+  H.HER = 'Min posisjon';
+  H.harHer = async () => { try { return !!navigator.geolocation && (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch (e) { return false; } };
+  H.finnHer = async (klikk) => {
+    if (!navigator.geolocation) return { pos: null, status: 'nektet' };
+    if (!klikk && !(await H.harHer())) return { pos: null, status: 'spor' };
+    return new Promise((done) => navigator.geolocation.getCurrentPosition(
+      (p) => done({ pos: [p.coords.latitude, p.coords.longitude], status: '' }),
+      (e) => done({ pos: null, status: e.code === 1 ? 'nektet' : 'feil' }),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }));
+  };
+
   // Avstand i luftlinje mellom to posisjoner [lat, lng], i km. Samme formel som varslene bruker i database/oppdragsvarsel.sql.
   H.distKm = (a, b) => {
     const rad = (d) => d * Math.PI / 180, s = (d) => Math.sin(rad(d) / 2) ** 2;
@@ -431,19 +445,28 @@
   // Rundes opp, så noe som viser 10 km alltid er med i «Innen 10 km»
   H.awayTxt = (km) => (km === null ? 'ukjent avstand' : km < 1 ? 'under 1 km unna' : `ca. ${Math.ceil(km)} km unna`);
   H.byKm = (a, b) => (a.km === null) - (b.km === null) || a.km - b.km; // ukjent avstand sist
-  // Stedet avstanden regnes fra, på søket, kartet, sammenligningen og oppdragslisten. at er { navn, pos, status, profil }.
-  // status er '' (ferdig), 'leter', 'ukjent' (stedet finnes ikke) eller 'feil' (oppslaget virket ikke).
+  // Stedet avstanden regnes fra, på søket, kartet, sammenligningen og oppdragslisten. at er { navn, pos, status, profil, geo }.
+  // geo: avstanden regnes fra posisjonen til brukeren. Da er navn H.HER, og det kan stå i adressen (?sted=Min posisjon) uten å røpe hvor brukeren er.
+  // status er '' (ferdig), 'leter', 'ukjent' (stedet finnes ikke), 'feil' (oppslaget virket ikke), 'spor' (brukeren må trykke først)
+  // eller 'nektet' (nettleseren gir ikke posisjonen).
   // own gir et kjent sted, for eksempel området i din egen profil. draw kalles når stedet er funnet.
   H.placePicker = (draw, own) => {
     const none = { navn: '', pos: null, status: '' }, mine = () => (own && own()) || none;
     let nr = 0;
     const P = {
       at: mine(),
-      set: async (v) => {
+      // klikk: brukeren trykket på knappen, så nettleseren kan spørre om lov
+      set: async (v, klikk) => {
         const skrevet = H.clip(v, 60), navn = skrevet.charAt(0).toUpperCase() + skrevet.slice(1), kjent = mine(), same = navn.toLowerCase() === P.at.navn.toLowerCase();
-        if (same && P.at.status !== 'feil') return;
+        if (same && !['feil', 'spor', 'nektet'].includes(P.at.status)) return;
         const n = ++nr;
         if (!navn) P.at = none;
+        else if (navn.toLowerCase() === H.HER.toLowerCase()) {
+          P.at = { navn: H.HER, pos: null, status: 'leter', geo: true }; draw();
+          const her = await H.finnHer(klikk);
+          if (n !== nr) return;
+          P.at = Object.assign({ navn: H.HER, geo: true }, her);
+        }
         else if (navn.toLowerCase() === kjent.navn.toLowerCase()) P.at = kjent;
         else {
           P.at = { navn, pos: null, status: 'leter' }; draw();
@@ -455,16 +478,26 @@
         }
         draw();
       },
+      // «innen 10 km fra …»
+      fra: () => (P.at.geo ? 'deg' : P.at.navn),
       // Linjen over listen, så det alltid er synlig hvor avstanden regnes fra. hva: «oppdrag» eller «frilansere».
       // vilHa: brukeren har bedt om noe som krever et sted. buttons: false på sider uten eget stedsfelt.
       text: (hva, vilHa, buttons = true) => {
         const navn = H.esc(P.at.navn), knapp = (t, act) => (buttons ? ` <button class="btn link sm" type="button" data-a="${act}">${t}</button>` : '');
+        const her = navigator.geolocation ? ` <button class="btn link sm" type="button" data-a="minPosisjon">Bruk min posisjon</button>` : '';
         const alle = vilHa ? ` Listen viser ${hva} i hele landet så lenge.` : '';
+        if (P.at.geo) {
+          if (P.at.status === 'leter') return 'Finner posisjonen din …';
+          if (P.at.status === 'spor') return `Se ${hva === 'oppdrag' ? 'hvilke oppdrag' : 'hvem'} som er nærmest.${her}`;
+          if (P.at.status === 'nektet') return `Vi fikk ikke lov til å bruke posisjonen din. Du kan endre det i nettleseren${buttons ? ', eller skrive et sted' : ''}.${knapp('Velg sted', 'velgSted')}`;
+          if (P.at.status === 'feil') return `Fant ikke posisjonen din.${her.replace('Bruk min posisjon', 'Prøv igjen')}${knapp('Velg sted', 'velgSted')}`;
+          return `Avstanden er regnet i luftlinje fra <b style="color:var(--fg)">posisjonen din</b>.${knapp('Bytt sted', 'velgSted')}`;
+        }
         if (P.at.status === 'leter') return `Finner ${navn} …`;
         if (P.at.status === 'ukjent') return `Fant ikke «${navn}». Skriv en by, et tettsted eller en kommune i Norge.${alle}${knapp('Bytt sted', 'velgSted')}`;
         if (P.at.status === 'feil') return `Fikk ikke slått opp «${navn}».${alle}${knapp('Prøv igjen', 'finnSted')}`;
-        if (!P.at.pos) return `${vilHa ? 'Skriv hvilket sted avstanden skal regnes fra.' + alle : `Velg et sted for å se hvor langt unna ${hva === 'oppdrag' ? 'oppdragene' : 'frilanserne'} er.`}${knapp('Velg sted', 'velgSted')}`;
-        return `Avstanden er regnet i luftlinje fra <b style="color:var(--fg)">${navn}</b>${P.at.profil ? ' (området i profilen din)' : ''}.${knapp('Bytt sted', 'velgSted')}`;
+        if (!P.at.pos) return `${vilHa ? 'Hvor skal avstanden regnes fra?' + alle : `Se ${hva === 'oppdrag' ? 'hvilke oppdrag' : 'hvem'} som er nærmest.`}${her}${knapp('Velg sted', 'velgSted')}`;
+        return `Avstanden er regnet i luftlinje fra <b style="color:var(--fg)">${navn}</b>${P.at.profil ? ' (området i profilen din)' : ''}.${knapp('Bytt sted', 'velgSted')}${P.at.profil ? her : ''}`;
       }
     };
     return P;
