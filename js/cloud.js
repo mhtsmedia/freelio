@@ -545,7 +545,7 @@
   /* ---------- oppstart ---------- */
   H.mountHeader(); H.mountFooter();
   document.querySelectorAll('[data-skel]').forEach((n) => { n.setAttribute('aria-busy', 'true'); n.innerHTML = H.skel(n.dataset.skel); });
-  const OPEN_PAGES = ['logg-inn', 'vilkar', 'frilansvilkar', 'personvern', 'cookies', 'om', 'hjelp', 'meld-feil', 'slik-fungerer-det', '404'];
+  const OPEN_PAGES = ['logg-inn', 'vilkar', 'frilansvilkar', 'personvern', 'cookies', 'om', 'hjelp', 'meld-feil', 'avmeld', 'slik-fungerer-det', '404'];
   finishGoogle().then(() => C.pull())
     .then(() => {
       C.ready = true; if (C.dirty) { C.dirty = false; H.save(); }

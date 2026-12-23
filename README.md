@@ -17,7 +17,7 @@ Nettsiden bruker Supabase til kontoer, frilanserprofiler, oppdrag, tilbud, besti
 
 Adressen og den offentlige nøkkelen ligger i `js/config.js`. Den hemmelige nøkkelen (secret / service_role) skal aldri inn i koden.
 
-Filer: `database/schema.sql` er tabeller og regler, `database/bilder.sql` er lagring av profil- og porteføljebilder, `database/fjern-demo.sql` sletter gamle demo-frilansere og demo-oppdrag, `database/video.sql` slår på video i porteføljen, `database/meldinger.sql` lar samtaler stå når en kunde sletter kontoen, `database/innlegg.sql` slår på innlegg på Utforsk, `database/mapper.sql` slår på mapper for lagrede frilansere, innlegg og oppdrag, `database/kommentarer.sql` slår på liker og kommentarer på innlegg, `database/oppdragsgiver.sql` viser hvem som har lagt ut et oppdrag (navn og bilde fra profilen), `database/moderering.sql` lar admin skjule, stenge og slette frilansere og fjerne innlegg, kommentarer og omtaler (admin.html), `database/admin.sql` lar admin fjerne andres annonser (legg inn deg selv nederst i filen), `database/grenser.sql` setter makspris (1 000 000 kr) og lengde på tekst, `database/push.sql` slår på push-varsler (se under), `database/vedlegg.sql` slår på vedlegg (bilder og filer) i meldinger, `database/sikkerhet.sql` legger inn grenser og regler som nettsiden ikke kan omgå (lengder, egne bilder, rekkefølge på bestillinger og fartsgrenser), `database/feil.sql` slår på «Meld feil» (se under), `database/juridisk.sql` tetter smutthullene fra den juridiske gjennomgangen (se under), `database/sjekkliste.sql` legger inn indekser, slår av GraphQL, renser navn, begrenser leveransefiler og setter fartsgrense på «Hent fra portefølje» (se under), og `database/oppsett.sql` er alt samlet. Har du allerede kjørt et eldre `oppsett.sql`, kjør `database/oppdatering.sql`. Den har alle endringene samlet.
+Filer: `database/schema.sql` er tabeller og regler, `database/bilder.sql` er lagring av profil- og porteføljebilder, `database/fjern-demo.sql` sletter gamle demo-frilansere og demo-oppdrag, `database/video.sql` slår på video i porteføljen, `database/meldinger.sql` lar samtaler stå når en kunde sletter kontoen, `database/innlegg.sql` slår på innlegg på Utforsk, `database/mapper.sql` slår på mapper for lagrede frilansere, innlegg og oppdrag, `database/kommentarer.sql` slår på liker og kommentarer på innlegg, `database/oppdragsgiver.sql` viser hvem som har lagt ut et oppdrag (navn og bilde fra profilen), `database/moderering.sql` lar admin skjule, stenge og slette frilansere og fjerne innlegg, kommentarer og omtaler (admin.html), `database/admin.sql` lar admin fjerne andres annonser (legg inn deg selv nederst i filen), `database/grenser.sql` setter makspris (1 000 000 kr) og lengde på tekst, `database/push.sql` slår på push-varsler (se under), `database/oppdragsvarsel.sql` slår på varsel til frilansere om nye oppdrag (se under), `database/vedlegg.sql` slår på vedlegg (bilder og filer) i meldinger, `database/sikkerhet.sql` legger inn grenser og regler som nettsiden ikke kan omgå (lengder, egne bilder, rekkefølge på bestillinger og fartsgrenser), `database/feil.sql` slår på «Meld feil» (se under), `database/juridisk.sql` tetter smutthullene fra den juridiske gjennomgangen (se under), `database/sjekkliste.sql` legger inn indekser, slår av GraphQL, renser navn, begrenser leveransefiler og setter fartsgrense på «Hent fra portefølje» (se under), og `database/oppsett.sql` er alt samlet. Har du allerede kjørt et eldre `oppsett.sql`, kjør `database/oppdatering.sql`. Den har alle endringene samlet.
 
 ### Juridisk gjennomgang (november 2026)
 
@@ -74,6 +74,25 @@ Når noen gir tilbud på et oppdrag, eller sender en melding, får mottakeren va
 4. Kjør `database/push.sql` i SQL Editor. Vil du også ha varsel når noen melder en feil (gjelder alle admin), kjør `database/feil-varsel.sql` etterpå.
 5. Test: Min side → Varsler → **Slå på**, så **Send test**.
 
+### Varsel om nye oppdrag (e-post og push)
+
+Frilansere velger fagfelt og område på `oppdrag.html` («Varsle meg om nye oppdrag»), og endrer eller sletter varslene under **Min side → Varsler**. Når noen legger ut et oppdrag, finner databasen dem som skal ha beskjed, og funksjonen `varsle` sender. Hver person får høyst én e-post og ett push-varsel per oppdrag, også når flere av varslene passer. Den som la ut oppdraget, får ikke varsel.
+
+Gjør dette i denne rekkefølgen, før sidene publiseres:
+
+1. Lag en konto på resend.com, og legg til domenet freelio.no der. Resend viser noen DNS-linjer som må legges inn hos leverandøren av domenet. Vent til domenet står som «Verified».
+2. Lag en nøkkel i Resend med tilgangen «Sending access». Legg den i Supabase under **Edge Functions → Secrets** med navnet `RESEND_API_KEY`. Den skal aldri ligge i koden. Uten nøkkelen sendes bare push.
+3. Lim inn hele `supabase/functions/varsle/index.ts` på nytt i funksjonen `varsle`, og trykk **Deploy**. «Verify JWT» skal fortsatt være av.
+4. Kjør `database/oppdragsvarsel.sql` (eller hele `database/oppdatering.sql`) i SQL Editor. Kjør så `database/sjekk-sikkerhet.sql`. `problemer` skal være 0.
+5. Slå på **Confirm email** i Supabase (se `BETA-SJEKKLISTE.md`), så ingen kan be om varsler til en adresse de ikke eier.
+6. Publiser sidene, og test med to egne kontoer: lag et varsel med den ene, og legg ut et oppdrag med den andre. Bruk et fagfelt og et sted ingen andre har varsel for, og slett oppdraget etterpå.
+
+- **Avsender** er `varsel@freelio.no`. Vil dere bruke en annen adresse på domenet, legg inn `EMAIL_FROM` under Secrets, for eksempel `Freelio <hei@freelio.no>`.
+- **Avmelding:** alle e-postene har en lenke til `avmeld.html`, som virker uten innlogging. Knappen «Avslutt abonnement» i Gmail og andre e-postprogrammer virker også. Begge slår av e-post på alle varslene til personen. Push slås av på Min side.
+- **Område:** `ny-annonse.html` lagrer en omtrentlig posisjon på nye oppdrag, og avstanden regnes i luftlinje. Mangler posisjonen, må stedsnavnet i varselet stå i området på oppdraget.
+- **Grenser:** hver bruker kan ha 10 varsler. Gratis på Resend er 100 e-poster per dag og 3000 per måned.
+- **Test uten å sende noe:** `node tools/test-oppdragsvarsel.mjs <mappe>` kjører SQL-filene og funksjonen mot en database i minnet. Første linjer i filen viser hvordan den settes opp.
+
 ## Kjør lokalt
 
 ```bash
@@ -128,6 +147,7 @@ Settings → Pages → Deploy from a branch → `main` / root. GitHub Pages på 
 | Logg inn eller lag konto med e-post, Google eller telefonnummer | `logg-inn.html` | |
 | Bli frilanser (lag og rediger profil) | `bli-frilanser.html` | Ja |
 | Min side: oversikt med fliser, og egne visninger for konto, frilanserprofil, varsler og personvern | `min-side.html?vis=` | Ja |
+| Meld deg av e-post om nye oppdrag (lenken i e-posten) | `avmeld.html?k=` | Nei |
 | Lagret: mapper med frilansere, innlegg og oppdrag | `lagret.html?mappe=` | Nei |
 | Slik fungerer det, trygg betaling og priser | `slik-fungerer-det.html` | Nei |
 | Hjelpesenter med FAQ og kontaktskjema | `hjelp.html` | Nei |
@@ -148,6 +168,7 @@ js/logo.js      Logoen som vektor, følger lys og mørk modus
 js/data.js      Kategorier og farger
 js/config.js    Adresse og offentlig nøkkel til Supabase
 js/cloud.js     Henter og lagrer data i Supabase. Faller tilbake til demo-modus
+js/varsler.js   Varsler om nye oppdrag: skjemaet på oppdrag.html og listen på min-side.html
 js/media.js     Leveranser: komprimerte forhåndsvisninger og originaler i Supabase Storage (eller IndexedDB i demo)
 database/       SQL for Supabase: tabeller og tilgangsregler
 js/app.js       Felles kode: lagring, meny, cookies, kort, meldinger, assistent
@@ -162,6 +183,6 @@ js/app.js       Felles kode: lagring, meny, cookies, kort, meldinger, assistent
 4. **Kart.** Mapbox eller Leaflet med OpenStreetMap. Vis omtrentlig posisjon.
 5. **Assistent.** Koble til en språkmodell via en serverfunksjon, aldri direkte fra nettleseren.
 6. **Leveranser.** Last opp originaler direkte til lagring (S3, Cloudflare R2 eller Supabase Storage) med signerte lenker. La serveren lage forhåndsvisninger: bilder i WebP og video som 720p-strøm (for eksempel Cloudflare Stream eller Mux). Originalene låses opp når kunden godkjenner.
-7. **Varsler.** E-post (for eksempel Postmark) og push.
+7. **Varsler.** E-post også om tilbud, meldinger og bestillinger. I dag går det bare e-post om nye oppdrag.
 8. **Juridisk.** Vilkår, personvern og cookies er utkast og må gjennomgås av advokat. Fyll inn feltene i hakeparentes.
 9. **App.** Når nettsiden fungerer, kan den pakkes som app med React Native, Flutter eller Capacitor.

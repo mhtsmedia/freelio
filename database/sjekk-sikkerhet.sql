@@ -11,7 +11,7 @@ with
 forventet_rls(tabell) as (values
   ('public.profiles'), ('public.freelancers'), ('public.jobs'), ('public.offers'), ('public.orders'),
   ('public.messages'), ('public.reviews'), ('public.saved'), ('public.posts'), ('public.saved_folders'),
-  ('public.post_likes'), ('public.post_comments'), ('public.push_subscriptions'), ('public.push_log'),
+  ('public.post_likes'), ('public.post_comments'), ('public.push_subscriptions'), ('public.push_log'), ('public.job_alerts'), ('public.alert_unsubscribe'),
   ('public.admins'), ('public.admin_log'), ('public.bug_reports')
 ),
 rls as (
@@ -38,6 +38,7 @@ forventet_pol(tabell, navn) as (values
   ('post_likes', 'liker les'), ('post_likes', 'liker lag'), ('post_likes', 'liker fjern'),
   ('post_comments', 'kommentarer les'), ('post_comments', 'kommentarer skriv'), ('post_comments', 'kommentarer slett'),
   ('push_subscriptions', 'push les'), ('push_subscriptions', 'push slett'),
+  ('job_alerts', 'oppdragsvarsel les'), ('job_alerts', 'oppdragsvarsel lag'), ('job_alerts', 'oppdragsvarsel endre'), ('job_alerts', 'oppdragsvarsel slett'),
   ('bug_reports', 'feil send'), ('bug_reports', 'feil les admin'), ('bug_reports', 'feil endre admin')
 ),
 pol as (
@@ -161,12 +162,18 @@ admin as (
     case when to_regclass(t) is null then 'MANGLER'
          when has_table_privilege('anon', t, 'SELECT') or has_table_privilege('authenticated', t, 'SELECT') then 'ÅPEN'
          else 'OK' end,
-    case when to_regclass(t) is null then 'Kjør database/admin.sql (og push.sql for push_log).' else '' end
-  from unnest(array['public.admins', 'public.admin_log', 'public.push_log']) as t
+    case when to_regclass(t) is null then 'Kjør database/admin.sql (push.sql for push_log, oppdragsvarsel.sql for alert_unsubscribe).' else '' end
+  from unnest(array['public.admins', 'public.admin_log', 'public.push_log', 'public.alert_unsubscribe']) as t
   union all
   select 'Admin', 'admin_delete_job: bare for innloggede (og sjekker admin selv)',
     case when to_regprocedure('public.admin_delete_job(uuid,text)') is null then 'MANGLER'
          when has_function_privilege('anon', 'public.admin_delete_job(uuid,text)', 'EXECUTE') then 'ÅPEN' else 'OK' end, ''
+  union all
+  select 'Admin', f || ': bare for funksjonen «varsle»',
+    case when to_regprocedure(f) is null then 'MANGLER'
+         when has_function_privilege('anon', f, 'EXECUTE') or has_function_privilege('authenticated', f, 'EXECUTE') then 'ÅPEN' else 'OK' end,
+    'Kjør database/oppdragsvarsel.sql.'
+  from unnest(array['public.job_alert_targets(uuid)', 'public.job_alert_unsubscribe(uuid)']) as f
 ),
 
 filer as (

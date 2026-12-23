@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=559039b1">
+<link rel="stylesheet" href="css/style.css?v=c52c139e">
 <link rel="stylesheet" href="css/ny.css?v=ec62e4fb" id="ny-css">
 <link rel="stylesheet" href="css/finn.css?v=61f1e60f" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
@@ -28,12 +28,13 @@
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
 <script src="js/app.js?v=7f3cbabd"></script>
-<script src="js/cloud.js?v=fdd55e46"></script>
+<script src="js/varsler.js?v=1098b34e"></script>
+<script src="js/cloud.js?v=52d3c5b1"></script>
 <script type="text/freelio">
 if (H.requireLogin()) {
   let confirmDel = false, pwOpen = false;
   const S = H.S;
-  S.notify = S.notify || { email: true, push: true, jobs: true };
+  S.notify = S.notify || { email: true, push: true };
   // Min side er en oversikt med fliser. Hver innstilling har sin egen visning (?vis=...), så siden ikke blir rotete.
   const VIEWS = { konto: 'Profilbilde og konto', frilanser: 'Frilanserprofil', varsler: 'Varsler', personvern: 'Personvern og data' };
   const OLD = { varsler: 'varsler', cookies: 'personvern', data: 'personvern' };
@@ -143,7 +144,9 @@ if (H.requireLogin()) {
     if (vis === 'varsler') return `<section class="card stack" style="gap:0">
         <div class="toggle" data-push="full"><span><b style="font-size:15px">Push-varsler</b><br><span class="muted small">Sjekker denne enheten …</span></span></div>
         ${sw(S.notify.email, 'notify', 'email', 'E-post', 'Kvitteringer og viktige endringer.')}
-        ${sw(S.notify.jobs, 'notify', 'jobs', 'Nye oppdrag i ditt fagfelt', 'Bare for frilansere.')}</section>`;
+        </section>
+      <section class="card stack" style="gap:0"><h2 style="font-size:20px">Nye oppdrag</h2><p class="muted small" style="margin:4px 0 6px">For frilansere. Du får høyst én e-post og ett push-varsel per oppdrag.</p>
+        <div class="stack" style="gap:0" data-alerts><span class="muted small">Henter varslene dine …</span></div></section>`;
     return `<section class="card stack" id="data"><h2 style="font-size:20px">Dine data</h2>
         <p class="muted">Du kan laste ned alt vi har lagret om deg, eller slette kontoen. Kontoen slettes når aktive oppdrag er avsluttet. Kvitteringer lagres i 5 år fordi bokføringsloven krever det.</p>
         <div class="row"><button class="btn soft sm" data-a="export">Last ned mine data</button>
@@ -157,7 +160,7 @@ if (H.requireLogin()) {
       : hub()}</div>`;
     H.bindPhotoPicker(render);
     const pf = document.getElementById('pwform'); if (pf) pf.addEventListener('submit', savePass);
-    H.pushFill();
+    H.pushFill(); H.alerts.fill();
   }
   // Bytter visning uten å laste siden på nytt. Tilbake-knappen i nettleseren fungerer som vanlig.
   document.getElementById('main').addEventListener('click', (e) => {
@@ -171,8 +174,10 @@ if (H.requireLogin()) {
     togglePub: () => { S.profile.published = !S.profile.published; H.save(); H.toast(S.profile.published ? 'Profilen er synlig igjen.' : 'Profilen er skjult fra søk.'); render(); },
     notify: async (v) => { S.notify[v] = !S.notify[v]; if (v === 'push' && S.notify.push) await askPerm(); H.save(); render(); },
     askNotif: async () => { await askPerm(); render(); },
-    export: () => {
-      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    export: async () => {
+      let jobAlerts = [];
+      if (H.alerts.ready()) try { jobAlerts = await H.alerts.list(); } catch (e) {}
+      const blob = new Blob([JSON.stringify(Object.assign({}, S, { jobAlerts }), null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'freelio-mine-data.json'; document.body.appendChild(a); a.click(); a.remove();
       H.toast('Filen er lastet ned.');
     },
