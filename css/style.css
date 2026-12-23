@@ -194,6 +194,8 @@ select.inp{padding-right:8px}
 .card.soft{background:var(--surface);border-color:transparent}
 .jrow{display:flex;gap:16px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg);transition:padding .3s var(--ease),background .3s}
 .jrow:hover{color:var(--fg);padding-left:12px;padding-right:12px;background:var(--bg2)}
+.jrow.eks,.jrow.eks:hover{padding-left:4px;padding-right:4px;background:none;cursor:default}
+.jrow.eks:hover .ico{transform:none}
 .jrow .ico{width:44px;height:44px;border-radius:6px;background:var(--surface);color:var(--fg);display:flex;align-items:center;justify-content:center;flex:none}
 .jrow .budget{font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stack.list{gap:0}
@@ -602,6 +604,7 @@ button.ph{border:0;padding:0;cursor:pointer;display:block;width:100%}
 body[data-page="utforsk"] .feed-head{max-width:none;padding-bottom:4px}
 body[data-page="utforsk"] .feed-compose{max-width:640px}
 .xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding-block:16px 40px}
+.xnote{grid-column:1/-1;justify-content:space-between;padding-bottom:8px}
 .xtile{position:relative;display:block;aspect-ratio:4/5;border:0;padding:0;border-radius:5px;overflow:hidden;background:var(--surface);cursor:pointer;color:#fff;font:inherit;text-align:left}
 .xtile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s var(--ease)}
 .xtile:hover img{transform:scale(1.04)}
@@ -612,6 +615,7 @@ body[data-page="utforsk"] .feed-compose{max-width:640px}
 .xtile-by > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:760px){
   .xgrid{grid-template-columns:repeat(3,1fr);gap:3px;margin-inline:calc(-1 * clamp(16px,3vw,32px))}
+  .xnote{padding-inline:clamp(16px,3vw,32px)}
   .xtile{border-radius:0}
   .xtile-by{display:none}
   .xtile-play{top:6px;right:6px;width:24px;height:24px}

@@ -998,6 +998,9 @@
     const me = S.user ? { ini: initials(S.user.name), col: '#0A0A0B', photo: S.user.photo } : null;
     const badge = (n) => (n ? `<span class="count">${n}</span>` : '');
     const nav = [['sok', 'Finn frilanser', ['sok', 'fagfelt', 'frilanser', 'kart', 'sammenlign', 'book']], ['utforsk', 'Utforsk', ['utforsk']], ['oppdrag', 'Ledige oppdrag', ['oppdrag', 'annonse']], ['slik-fungerer-det', 'Slik fungerer det', ['slik-fungerer-det'], 'hide-lg']];
+    // Uten innlogging: «Bli frilanser» i hovedmenyen, og ingen Meldinger. «Lagret» vises bare når noe er lagret i nettleseren.
+    if (!S.user) nav.splice(3, 0, ['bli-frilanser', 'Bli frilanser', ['bli-frilanser']]);
+    const showSaved = S.user || S.saved.length || H.folders().length;
     const profMenu = S.user ? `<div class="prof hide-sm">
           <button class="prof-btn" data-a="profMenu" aria-expanded="false" aria-haspopup="true" aria-label="Min side${act ? ', ' + act + ' venter på deg' : ''}">${H.avatar(me, 28)}<span class="lbl-t">Min side</span>${act || H.bugsNew() ? '<span class="dot"></span>' : ''}<span class="chev-d">${H.icon('back', 16, 2)}</span></button>
           <div class="prof-menu" role="menu" hidden>
@@ -1023,8 +1026,8 @@
         <a class="logo" href="./" aria-label="Freelio, til forsiden">${H.logo()}</a>
         <nav class="mainnav" aria-label="Hovedmeny">${nav.map(([h, t, pages, cls]) => `<a href="${h}" ${cur(pages)}${cls ? ` class="${cls}"` : ''}>${t}</a>`).join('')}</nav>
         <div class="usernav">
-          <a class="ibtn lbl hide-sm" href="lagret" aria-label="Lagret" title="Lagret" ${cur(['lagret'])}>${H.icon('heart', 19)}<span class="lbl-t">Lagret</span></a>
-          <a class="ibtn lbl hide-sm" href="meldinger" aria-label="Meldinger${unread ? ', ' + unread + ' uleste' : ''}" title="Meldinger" ${cur(['meldinger'])}>${H.icon('chat', 19)}<span class="lbl-t">Meldinger</span>${unread ? '<span class="dot"></span>' : ''}</a>
+          ${showSaved ? `<a class="ibtn lbl hide-sm" href="lagret" aria-label="Lagret" title="Lagret" ${cur(['lagret'])}>${H.icon('heart', 19)}<span class="lbl-t">Lagret</span></a>` : ''}
+          ${S.user ? `<a class="ibtn lbl hide-sm" href="meldinger" aria-label="Meldinger${unread ? ', ' + unread + ' uleste' : ''}" title="Meldinger" ${cur(['meldinger'])}>${H.icon('chat', 19)}<span class="lbl-t">Meldinger</span>${unread ? '<span class="dot"></span>' : ''}</a>` : ''}
           ${profMenu}
           <a class="ibtn add-sm" href="ny-annonse" aria-label="Legg ut oppdrag" title="Legg ut oppdrag">${H.icon('plus', 20, 2)}</a>
           <a class="btn primary sm hide-sm" href="ny-annonse">Legg ut oppdrag</a>
@@ -1034,9 +1037,9 @@
       <nav class="drawer" aria-label="Meny"><div class="drawer-in">
         ${S.user ? `<a class="drawer-me" href="min-side">${H.avatar(me, 40)}<span><b>${H.esc(S.user.name)}</b><span class="meta">Gå til Min side</span></span></a>` : '<a class="btn primary block drawer-login" href="logg-inn">Logg inn eller lag konto</a>'}
         <div class="dgroup"><span class="dlabel">Finn og utforsk</span>${link('sok', 'search', 'Finn frilanser')}${link('utforsk', 'compass', 'Utforsk')}${link('kart', 'map', 'Kart')}</div>
-        <div class="dgroup"><span class="dlabel">Mitt Freelio</span>${link('ny-annonse', 'plus', 'Legg ut oppdrag')}${link('mine-oppdrag', 'clipboard', 'Mine oppdrag', act)}${link('meldinger', 'chat', 'Meldinger', unread)}${link('lagret', 'heart', 'Lagret')}</div>
+        <div class="dgroup"><span class="dlabel">Mitt Freelio</span>${link('ny-annonse', 'plus', 'Legg ut oppdrag')}${S.user ? link('mine-oppdrag', 'clipboard', 'Mine oppdrag', act) + link('meldinger', 'chat', 'Meldinger', unread) : ''}${link('lagret', 'heart', 'Lagret')}</div>
         <div class="dgroup"><span class="dlabel">For frilansere</span>${link('oppdrag', 'bag', 'Ledige oppdrag')}${link(S.profile ? 'min-side?vis=frilanser' : 'bli-frilanser', 'user', S.profile ? 'Frilanserprofil' : 'Bli frilanser')}</div>
-        <div class="dgroup"><span class="dlabel">Hjelp</span>${link('slik-fungerer-det', 'shield', 'Slik fungerer det')}${link('avtale', 'clipboard', 'Oppdragsavtalen')}${link('hjelp', 'chat', 'Hjelp og kontakt')}${H.BUGS ? link(H.bugLink(), 'bug', 'Meld feil') : ''}${link('assistent', 'spark', 'Assistent')}</div>
+        <div class="dgroup"><span class="dlabel">Hjelp</span>${link('slik-fungerer-det', 'shield', 'Slik fungerer det')}${link('avtale', 'clipboard', 'Oppdragsavtalen')}${link('hjelp', 'chat', 'Hjelp og kontakt')}${H.BUGS ? link(H.bugLink(), 'bug', 'Meld feil') : ''}${link('assistent', 'spark', 'Spør Freelio-assistenten')}</div>
         <div class="dgroup"><button data-a="theme">${H.icon(dark ? 'sun' : 'moon', 20)}<span>${dark ? 'Lys modus' : 'Mørk modus'}</span></button>${S.user ? `<button data-a="logout">${H.icon('logout', 20)}<span>Logg ut</span></button>` : ''}</div>
       </div></nav>
     </div></header>`;
@@ -1068,7 +1071,7 @@
       </div>
       <nav class="drawer" aria-label="Meny for mobil"><div>
         <a href="ny-annonse">Legg ut oppdrag</a>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}<a href="kart">Kart</a>
-        <a href="assistent">Assistent</a><a href="meldinger">Meldinger${unread ? ` (${unread})` : ''}</a><a href="mine-oppdrag">Mine oppdrag${act ? ` (${act})` : ''}</a><a href="lagret">Lagret</a>
+        <a href="assistent">Spør Freelio-assistenten</a><a href="meldinger">Meldinger${unread ? ` (${unread})` : ''}</a><a href="mine-oppdrag">Mine oppdrag${act ? ` (${act})` : ''}</a><a href="lagret">Lagret</a>
         <a href="${S.user ? 'min-side' : 'logg-inn'}">${S.user ? 'Min side' : 'Logg inn'}</a>${H.BUGS ? `<a href="${H.bugLink()}">Meld feil</a>` : ''}
       </div></nav>
     </div></header>`;

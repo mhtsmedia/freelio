@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=9527c7ec">
+<link rel="stylesheet" href="css/style.css?v=559039b1">
 <link rel="stylesheet" href="css/ny.css?v=ec62e4fb" id="ny-css">
 <link rel="stylesheet" href="css/finn.css?v=61f1e60f" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
@@ -34,7 +34,7 @@
 <div id="site-header"></div>
 <main id="main">
   <div class="wrap">
-    <div class="feed-head"><h1>Utforsk</h1><p class="muted">Nytt arbeid som frilansere har delt. Trykk på et innlegg for å se det i fullskjerm.</p><div class="chips scroll" id="chips" role="group" aria-label="Fagfelt"></div><div class="stack feed-compose" id="compose" style="gap:12px"></div></div>
+    <div class="feed-head"><h1>Utforsk</h1><p class="muted">Bilder og film fra frilanserne på Freelio.</p><div class="chips scroll" id="chips" role="group" aria-label="Fagfelt"></div><div class="stack feed-compose" id="compose" style="gap:12px"></div></div>
     <div class="xgrid" id="feed" data-skel="cards:8"></div>
   </div>
 </main>
@@ -43,7 +43,7 @@
 <script src="js/data.js?v=1c7f6e83"></script>
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=3f126c16"></script>
+<script src="js/app.js?v=7f3cbabd"></script>
 <script src="js/cloud.js?v=fdd55e46"></script>
 <script type="text/freelio">
 let cat = 'alle';
@@ -70,8 +70,19 @@ function render() {
   document.getElementById('feed').innerHTML = posts.length ? posts.map(({ p, f }) => `<button class="xtile" data-a="openReel" data-v="${p.id}" aria-label="${p.type === 'video' ? 'Video' : 'Bilde'} fra ${H.esc(f.name)}${p.cap ? ': ' + H.esc(p.cap.slice(0, 80)) : ''}">
       <img src="${H.esc(p.thumb || p.url)}" alt="" loading="lazy">${p.type === 'video' ? `<span class="xtile-play" aria-hidden="true">${H.icon('play', 18, 2, 'currentColor')}</span>` : ''}
       <span class="xtile-by" aria-hidden="true">${H.avatar(f, 24)}<span>${H.esc(f.name)}</span></span></button>`).join('')
-    : `<div class="empty" style="grid-column:1/-1"><b style="color:var(--fg)">Ingen innlegg ${cat === 'alle' ? 'ennå' : 'i denne kategorien ennå'}</b><span>Frilansere legger selv ut arbeid her.</span></div>`;
+    : tomt();
   if (reel) reel.paintAll();
+}
+// Ingen innlegg: vis bilder fra porteføljene, noen fra hver frilanser om gangen. Bildene åpner profilen.
+function tomt() {
+  const own = H.S.profile, where = cat === 'alle' ? 'ennå' : 'i denne kategorien ennå';
+  const cta = own && !draft ? '<label class="btn primary sm" for="postFile">Del ditt første arbeid</label>' : H.S.user ? '' : '<a class="btn primary sm" href="bli-frilanser">Er du frilanser? Del ditt første arbeid</a>';
+  const per = H.all().map((f) => (f.portfolio || []).filter((x) => (x.thumb || x.type !== 'video') && (x.thumb || x.url) && (cat === 'alle' || (x.cat || f.cat) === cat)).slice(0, 6).map((x) => ({ f, x })));
+  const list = []; for (let i = 0; i < 6; i++) per.forEach((l) => l[i] && list.push(l[i]));
+  if (!list.length) return `<div class="empty" style="grid-column:1/-1"><b style="color:var(--fg)">Ingen innlegg ${where}</b><span>Frilansere legger selv ut arbeid her.</span>${cta}</div>`;
+  return `<div class="row xnote"><span class="muted small">Ingen innlegg ${where}. Her er bilder fra porteføljene. Trykk på et bilde for å åpne profilen.</span>${cta}</div>`
+    + list.map(({ f, x }) => `<a class="xtile" href="frilanser?id=${f.id}"><img src="${H.esc(x.thumb || x.url)}" alt="${H.imgAlt(f, x)}" loading="lazy">${x.type === 'video' ? `<span class="xtile-play" aria-hidden="true">${H.icon('play', 18, 2, 'currentColor')}</span>` : ''}
+      <span class="xtile-by" aria-hidden="true">${H.avatar(f, 24)}<span>${H.esc(f.name)}</span></span></a>`).join('');
 }
 const visible = () => (H.S.posts || []).map((p) => ({ p, f: H.byId(p.fid) })).filter((x) => x.f && H.inCat(x.f, cat)).sort((a, b) => b.p.at - a.p.at);
 
