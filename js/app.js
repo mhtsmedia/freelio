@@ -468,6 +468,8 @@
   H.jobById = (id) => H.allJobs().find((j) => j.id === id);
   // Ledige oppdrag: bare de som fortsatt tar imot tilbud. Bookede oppdrag ligger under Mine oppdrag.
   H.openJobs = () => H.allJobs().filter((j) => (j.status || 'open') === 'open');
+  // Oppdrag uten budsjett: kunden vet ikke hva det koster, og frilanserne foreslår en pris
+  H.budget = (j) => (j.budget ? H.kr(j.budget) : 'Åpent budsjett');
   H.jobOffers = (j) => (j.offersList || []).filter((o) => o.at <= Date.now());
   // away: tekst om avstanden (H.awayTxt). Uten den vises bare stedet.
   H.jobRow = (j, away) => {
@@ -478,7 +480,7 @@
     const tags = (fresh ? `<span class="pill new">${fresh} ${fresh === 1 ? 'nytt tilbud' : 'nye tilbud'}</span>` : '') + (j.mine ? '<span class="pill acc">Din annonse</span>' : '') + (S.sentOffers[j.id] ? '<span class="pill ok">Tilbud sendt</span>' : '') + (j.status === 'booked' ? '<span class="pill ok">Booket</span>' : '');
     return `<a class="jrow" href="annonse?id=${j.id}"><span class="ico">${H.icon(c.icon, 22, 1.6)}</span>
       <div class="grow stack" style="gap:4px"><b style="font-size:15px;font-weight:700">${H.esc(j.title)}</b><span class="meta">${c.name} · ${H.esc(j.area)}${typeof away === 'string' ? ` (${away})` : ''} · ${H.esc(j.date)} · ${n} tilbud${j.mine ? '' : ' · ' + H.esc(j.by || 'Kunde på Freelio')}</span>${tags ? `<span class="row" style="gap:8px;margin-top:4px">${tags}</span>` : ''}</div>
-      <span class="budget">${H.kr(j.budget)}</span></a>`;
+      <span class="budget">${H.budget(j)}</span></a>`;
   };
 
   /* ---------- bestillinger og oppdragsavtale ----------

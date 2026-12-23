@@ -128,6 +128,12 @@ ok('Push går selv om Resend er nede', o.svar.mailed === 0 && pushes.length === 
 o = await oppdrag({ lat: 59.89, lng: 10.52 }); await pg.query(`update public.jobs set created_at = now() - interval '1 hour' where id = $1`, [o.id]); await pg.exec('delete from public.push_log');
 ok('Gamle oppdrag varsles ikke', (await post({ type: 'job', id: o.id })).body.skipped === 'ikke ny');
 
+/* ---------- budsjettet er valgfritt ---------- */
+o = await oppdrag({ budget: null, lat: 59.89, lng: 10.52 });
+ok('Oppdrag uten budsjett kan legges ut', o.calls.length === 1 && til() === 'baremail,dobbel,oslo', til());
+ok('Varselet nevner ikke et budsjett som mangler', mails.every((m) => !/Budsjett|null/.test(m.text + m.html)));
+for (const b of [0, -1, 1000001, '9000', true]) await nekt('Ugyldig budsjett stoppes: ' + JSON.stringify(b), () => oppdrag({ budget: b }));
+
 /* ---------- avmelding ---------- */
 const g = await handle(new Request(`https://db.test.invalid/functions/v1/varsle?avmeld=${kode(m1)}`));
 await oppdrag({ lat: 59.89, lng: 10.52 });
