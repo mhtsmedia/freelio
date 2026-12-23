@@ -160,7 +160,6 @@ if (H.requireLogin()) {
   });
   addEventListener('popstate', () => { vis = pickVis(); confirmDel = false; pwOpen = false; render(); });
   Object.assign(H.actions, {
-    logout: () => { S.user = null; H.save(); H.flash('Du er logget ut.'); H.go('./'); },
     togglePub: () => { S.profile.published = !S.profile.published; H.save(); H.toast(S.profile.published ? 'Profilen er synlig igjen.' : 'Profilen er skjult fra søk.'); render(); },
     notify: (v) => { S.notify[v] = !S.notify[v]; H.save(); render(); },
     export: async () => {
