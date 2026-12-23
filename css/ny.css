@@ -41,7 +41,7 @@ h2{font-size:20px}
 }
 .usernav{gap:4px}
 .ibtn{border-radius:var(--r-s)}
-.ibtn.lbl{flex-direction:row;height:var(--h-s);min-width:0;padding:0 8px;gap:8px}
+.ibtn.lbl{flex-direction:row;height:var(--h-s);min-width:var(--h-s);padding:0 8px;gap:8px}
 .ibtn.lbl .lbl-t{font-size:14px;font-weight:600}
 .ibtn.lbl .dot{top:6px;right:auto;left:24px}
 .usernav .theme-btn .lbl-t,.usernav a[href="assistent"] .lbl-t{display:none}
