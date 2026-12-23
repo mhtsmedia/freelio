@@ -96,11 +96,11 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
 
 /* kategorier: ikon i en lys sirkel, navn under */
 .fs-cats{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:32px 0 0;padding:0;list-style:none}
-.fs-cats a{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 2px;border-radius:4px;font-size:14px;line-height:1.3;text-align:center;color:var(--fg)}
-.fs-cats a:hover .fs-cl{text-decoration:underline;text-underline-offset:3px}
-.fs-ci{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);transition:background .15s}
-.fs-ci svg{display:block;width:26px;height:26px}
-.fs-cats a:hover .fs-ci{background:color-mix(in srgb,var(--accent-soft) 88%,var(--accent))}
+.fs-cats a{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 2px 14px;border-radius:4px;font-size:14px;line-height:1.3;text-align:center;color:var(--muted);transition:color .15s}
+.fs-cats a:hover,.fs-cats a:focus-visible,.fs-cats a:active{color:var(--fg)}
+.fs-cats a::after{content:"";position:absolute;left:50%;bottom:4px;width:28px;height:2px;margin-left:-14px;border-radius:1px;background:currentColor;opacity:0;transition:opacity .15s}
+.fs-cats a:hover::after,.fs-cats a:focus-visible::after,.fs-cats a:active::after{opacity:1}
+.fs-ci svg{display:block;width:28px;height:28px}
 
 /* seksjoner */
 .fs-sec{margin-top:64px}
@@ -163,9 +163,8 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
   .fs-kart span:last-child{display:none}
   .fs-kart svg{width:24px;height:24px}
   .fs-cats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:2px;margin-top:20px}
-  .fs-cats a{padding:8px 4px;font-size:13px;gap:6px}
-  .fs-ci{width:44px;height:44px}
-  .fs-ci svg{width:22px;height:22px}
+  .fs-cats a{padding:10px 4px 12px;font-size:13px;gap:8px}
+  .fs-ci svg{width:26px;height:26px}
   .fs-sec{margin-top:44px}
   .fs-head{margin-bottom:14px}
   .fs-head h2{font-size:20px}

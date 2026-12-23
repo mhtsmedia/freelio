@@ -61,7 +61,7 @@
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=c52c139e">
 <link rel="stylesheet" href="css/ny.css?v=ec62e4fb" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=61f1e60f" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=090cf045" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="index">
@@ -176,12 +176,12 @@
 <script src="js/data.js?v=1c7f6e83"></script>
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=7f3cbabd"></script>
+<script src="js/app.js?v=a51b991b"></script>
 <script>
 // Ikonene trenger ikke databasen, så de tegnes før resten er hentet
 if (document.getElementById('fsCats')) {
-  document.querySelectorAll('.fs [data-ic]').forEach((e) => { e.innerHTML = H.icon(e.dataset.ic, 20, 1.8); });
-  document.querySelectorAll('#fsCats [data-cat]').forEach((e) => { e.innerHTML = H.icon(e.dataset.cat, 26, 1.4); });
+  document.querySelectorAll('.fs [data-ic]').forEach((e) => { e.innerHTML = H.ui(e.dataset.ic); });
+  document.querySelectorAll('#fsCats [data-cat]').forEach((e) => { e.innerHTML = H.ui(e.dataset.cat, 28); });
 }
 </script>
 <script src="js/cloud.js?v=52d3c5b1"></script>
