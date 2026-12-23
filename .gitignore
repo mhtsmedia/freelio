@@ -1,0 +1,22 @@
+# Hemmeligheter. Skal aldri inn i repoet, som er åpent for alle.
+.env
+.env.*
+!.env.example
+VAPID-nokler.txt
+*.pem
+*.key
+*.p12
+
+# Laget av verktøy
+node_modules/
+__pycache__/
+*.pyc
+*.log
+supabase/.temp/
+supabase/.branches/
+.claude/
+
+# Laget av maskinen
+.DS_Store
+Thumbs.db
+desktop.ini

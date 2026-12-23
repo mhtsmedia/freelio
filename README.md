@@ -19,6 +19,27 @@ Adressen og den offentlige nøkkelen ligger i `js/config.js`. Den hemmelige nøk
 
 Filer: `database/schema.sql` er tabeller og regler, `database/bilder.sql` er lagring av profil- og porteføljebilder, `database/fjern-demo.sql` sletter gamle demo-frilansere og demo-oppdrag, `database/video.sql` slår på video i porteføljen, `database/meldinger.sql` lar samtaler stå når en kunde sletter kontoen, `database/innlegg.sql` slår på innlegg på Utforsk, `database/mapper.sql` slår på mapper for lagrede frilansere, innlegg og oppdrag, `database/kommentarer.sql` slår på liker og kommentarer på innlegg, `database/oppdragsgiver.sql` viser hvem som har lagt ut et oppdrag (navn og bilde fra profilen), `database/moderering.sql` lar admin skjule, stenge og slette frilansere og fjerne innlegg, kommentarer og omtaler (admin.html), `database/admin.sql` lar admin fjerne andres annonser (legg inn deg selv nederst i filen), `database/grenser.sql` setter makspris (1 000 000 kr) og lengde på tekst, `database/push.sql` slår på push-varsler (se under), `database/oppdragsvarsel.sql` slår på varsel til frilansere om nye oppdrag (se under), `database/vedlegg.sql` slår på vedlegg (bilder og filer) i meldinger, `database/sikkerhet.sql` legger inn grenser og regler som nettsiden ikke kan omgå (lengder, egne bilder, rekkefølge på bestillinger og fartsgrenser), `database/feil.sql` slår på «Meld feil» (se under), `database/juridisk.sql` tetter smutthullene fra den juridiske gjennomgangen (se under), `database/sjekkliste.sql` legger inn indekser, slår av GraphQL, renser navn, begrenser leveransefiler og setter fartsgrense på «Hent fra portefølje» (se under), og `database/oppsett.sql` er alt samlet. Har du allerede kjørt et eldre `oppsett.sql`, kjør `database/oppdatering.sql`. Den har alle endringene samlet.
 
+### Endringer i databasen
+
+`supabase/migrations/` viser hver endring i databasen med dato. `grunnlag` er alt fra før migrasjonene begynte, så en ny database kan bygges fra bunnen. `database/oppsett.sql` og `database/oppdatering.sql` skal alltid gi samme database, og det sjekkes automatisk.
+
+Ny endring: lag en fil `ÅÅÅÅMMDDTTMMSS_navn.sql` i `supabase/migrations/`, legg det samme sist i `oppsett.sql` og `oppdatering.sql`, og kjør den i Supabase først når sjekkene er grønne. Slett aldri tabeller eller kolonner som er i bruk.
+
+`database/opprydding.sql` (desember 2026) skal kjøres sist, siden de andre filene legger inn eldre utgaver av tilgangsreglene. Den gjør reglene raskere uten å endre hvem som ser hva, fjerner rettigheter som ikke brukes, og gir kontaktskjemaet sin egen type.
+
+### Automatiske sjekker
+
+GitHub kjører `.github/workflows/sjekk.yml` hver gang noe sendes inn. Den bruker ingen hemmeligheter og rører aldri den ekte databasen. Nettsiden har ikke TypeScript eller byggesteg, så dette er sjekkene i stedet:
+
+```
+node tools/sjekk-js.mjs                       All JavaScript kan leses, også koden inne i sidene
+python3 tools/seo-sjekk.py                    Titler, beskrivelser, lenker og sitemap
+node tools/test-database.mjs <mappe>          Migrasjoner, tilgangsregler og sikkerhetssjekk i en database i minnet
+node tools/test-oppdragsvarsel.mjs <mappe>    Varsel om nye oppdrag
+```
+
+`<mappe>` er en mappe med testdatabasen: `npm install --no-save --prefix <mappe> @electric-sql/pglite@0.6.4`.
+
 ### Juridisk gjennomgang (november 2026)
 
 Kjør `database/juridisk.sql` i SQL Editor (etter `avtale.sql`, `admin.sql` og `feil.sql`), eller hele `database/oppdatering.sql`. Uten den virker ikke «Send saken til Freelio», «Meld bilde» eller de nye reglene for avbestilling.
@@ -52,7 +73,7 @@ Mens Freelio testes, ligger det en stripe øverst på sidene med knappen «Meld 
 
 1. Kjør `database/admin.sql` (hvis du ikke har gjort det) og så `database/feil.sql` i SQL Editor.
 2. Feilene ser du nederst på `meld-feil.html` når du er logget inn som admin. Der kan du merke dem som fikset eller avvist. De ligger også i Supabase under **Table Editor → bug_reports**.
-3. Når testfasen er over: sett `H.BUGS = false` i `js/app.js` (da forsvinner stripen og lenkene) og slett `meld-feil.html`.
+3. Når testfasen er over: sett `H.BUGS = false` i `js/app.js` (da forsvinner stripen og lenkene). Ikke slett `meld-feil.html`: meldinger fra kontaktskjemaet på `hjelp.html` leses der, på `meld-feil#admin`.
 
 ### Hent fra portefølje (Edge Function)
 
@@ -172,6 +193,10 @@ js/cloud.js     Henter og lagrer data i Supabase. Faller tilbake til demo-modus
 js/varsler.js   Varsler om nye oppdrag: skjemaet på oppdrag.html og listen på min-side.html
 js/media.js     Leveranser: komprimerte forhåndsvisninger og originaler i Supabase Storage (eller IndexedDB i demo)
 database/       SQL for Supabase: tabeller og tilgangsregler
+supabase/       Migrasjoner (hver endring i databasen) og Edge Functions
+tools/          Lokal server, versjonsnumre og automatiske sjekker
+.github/        Sjekkene som kjører på GitHub, og Dependabot
+.env.example    Navn på nøklene som ligger i Supabase, uten verdier
 js/vedlegg.js   Filer og bilder i meldinger
 js/bilder.js    Opplasting: krymping, utsnitt, profilbilde og video. Bare på sidene som laster opp
 js/avtale.js    Teksten i oppdragsavtalen (juridisk tekst). Bare på sidene som viser avtalen

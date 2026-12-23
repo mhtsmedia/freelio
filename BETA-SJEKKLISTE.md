@@ -27,8 +27,8 @@ Dere trenger egen SMTP. Uten eget domene er Gmail enklest:
   - Host: `smtp.gmail.com`, Port: `465`
   - Username: hele Gmail-adressen, Password: app-passordet (aldri det vanlige passordet)
 - [ ] Supabase → **Authentication** → **Sign In / Providers** → **Email** → slå på **Confirm email**.
-- [ ] Sjekk at **Authentication** → **URL Configuration** har Site URL `https://mhtsmedia.github.io/freelio/`
-      og Redirect URL `https://mhtsmedia.github.io/freelio/**`.
+- [ ] Sjekk at **Authentication** → **URL Configuration** har Site URL `https://freelio.no/`
+      og Redirect URL `https://freelio.no/**`.
 - [ ] Valgfritt: **Authentication** → **Emails** → **Templates** → «Confirm signup» på norsk.
 - [ ] Test: opprett en konto med en ekte e-postadresse, sjekk at e-posten kommer (også i søppelpost),
       trykk på lenken og logg inn.

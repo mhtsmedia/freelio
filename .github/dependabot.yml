@@ -1,0 +1,7 @@
+# Foreslår nye utgaver av verktøyene sjekkene bruker
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

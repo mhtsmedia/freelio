@@ -1,0 +1,48 @@
+# Sjekker hver endring: at koden kan leses, at sidene og lenkene er i orden, og at databasen er trygg.
+# Bruker ingen hemmeligheter og rører aldri den ekte databasen eller nettsiden.
+name: Sjekk
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sjekk-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nettside:
+    name: Kode og sider
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: JavaScript
+        run: node tools/sjekk-js.mjs
+      - name: Titler, beskrivelser og lenker
+        run: python3 tools/seo-sjekk.py
+
+  database:
+    name: Database og tilgangsregler
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Hent testdatabasen
+        run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/pg" @electric-sql/pglite@0.6.4
+      - name: Tabeller og tilgangsregler
+        run: node tools/test-database.mjs "$RUNNER_TEMP/pg"
+      - name: Varsel om nye oppdrag
+        run: node tools/test-oppdragsvarsel.mjs "$RUNNER_TEMP/pg"
