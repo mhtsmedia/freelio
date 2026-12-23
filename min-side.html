@@ -40,17 +40,7 @@ if (H.requireLogin()) {
   const OLD = { varsler: 'varsler', cookies: 'personvern', data: 'personvern' };
   const pickVis = () => { const v = H.qs('vis') || OLD[location.hash.slice(1)] || ''; return VIEWS[v] ? v : ''; };
   let vis = pickVis();
-  const me = () => ({ ini: S.user.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(), col: '#0A0A0B', photo: S.user.photo, photoSrc: S.user.photoSrc });
-  // Varsler fra nettleseren: må tillates én gang. På iPhone virker det bare når Freelio er lagt til på Hjem-skjermen.
-  const askPerm = async () => { if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} } };
-  const notifHint = () => {
-    if (!S.notify.push) return '';
-    const box = (t) => `<p class="hint" style="margin:4px 0 8px">${t}</p>`;
-    if (!('Notification' in window)) return box('Du får varsel på siden når et tilbud kommer inn. Denne nettleseren kan ikke vise varsler utenfor siden. På iPhone må Freelio legges til på Hjem-skjermen først.');
-    if (Notification.permission === 'granted') return box('Varsler i nettleseren er på. Du får beskjed om nye tilbud også når Freelio ligger i en fane i bakgrunnen.');
-    if (Notification.permission === 'denied') return box('Nettleseren blokkerer varsler fra Freelio. Tillat dem i innstillingene for nettstedet (hengelåsen ved adressen).');
-    return `<div style="margin:4px 0 10px"><button class="btn soft sm" data-a="askNotif">${H.icon('clock', 16)} Tillat varsler i nettleseren</button></div>`;
-  };
+  const me = () => ({ ini: H.initials(S.user.name), col: '#0A0A0B', photo: S.user.photo, photoSrc: S.user.photoSrc });
   const sw = (on, a, v, label, sub, dis) => `<div class="toggle"><span><b style="font-size:15px">${label}</b><br><span class="muted small">${sub}</span></span><button class="sw" role="switch" aria-checked="${!!on}" aria-label="${label}" data-a="${a}" data-v="${v}" ${dis ? 'disabled' : ''}></button></div>`;
   const tile = (href, icon, title, sub, v) => `<a href="${href}"${v ? ` data-vis="${v}"` : ''}>${H.icon(icon, 22)}<span><b>${title}</b><span class="meta">${sub}</span></span><i class="chev" aria-hidden="true">${H.icon('next', 18)}</i></a>`;
   // Bestillinger og annonser der noen venter på deg
@@ -172,8 +162,7 @@ if (H.requireLogin()) {
   Object.assign(H.actions, {
     logout: () => { S.user = null; H.save(); H.flash('Du er logget ut.'); H.go('./'); },
     togglePub: () => { S.profile.published = !S.profile.published; H.save(); H.toast(S.profile.published ? 'Profilen er synlig igjen.' : 'Profilen er skjult fra søk.'); render(); },
-    notify: async (v) => { S.notify[v] = !S.notify[v]; if (v === 'push' && S.notify.push) await askPerm(); H.save(); render(); },
-    askNotif: async () => { await askPerm(); render(); },
+    notify: (v) => { S.notify[v] = !S.notify[v]; H.save(); render(); },
     export: async () => {
       let jobAlerts = [];
       if (H.alerts.ready()) try { jobAlerts = await H.alerts.list(); } catch (e) {}

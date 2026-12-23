@@ -344,7 +344,7 @@ function form() {
     const mc = document.getElementById('cat').value;
     const nich = [mc].concat(niches.filter((n) => n !== mc && HDATA.CATS.some((c) => c.id === n)));
     pf.forEach((x) => { if (!nich.includes(x.cat)) x.cat = mc; });
-    const ini = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+    const ini = H.initials(name);
     const old = S.profile || {};
     // Omtrentlig posisjon til kartet. Finnes ikke stedet, lagres profilen likevel.
     let pos = old.lat != null && old.area === v('area') ? [old.lat, old.lng] : null;

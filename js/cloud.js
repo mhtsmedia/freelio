@@ -51,11 +51,9 @@
     return d <= 0 ? 'i dag' : d === 1 ? 'i går' : `for ${d} dager siden`;
   };
   const dateTxt = (iso) => new Date(iso).toLocaleDateString('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const ini = (name) => String(name || '?').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
   // Antall nye feilmeldinger (bare admin får lese tabellen)
   const countBugs = async () => { const r = await sb.from('bug_reports').select('id', { count: 'exact', head: true }).eq('status', 'ny'); return r.error ? 0 : r.count || 0; };
   const must = (r) => { if (r.error) throw r.error; return r.data; };
-  const clone = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x));
   const pick = (o, keys) => { const r = {}; Object.keys(o).forEach((k) => { if (!keys.includes(k)) r[k] = o[k]; }); return r; };
   H.uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (crypto.getRandomValues(new Uint8Array(1))[0] & 15).toString(16)));
 
@@ -111,7 +109,7 @@
     rvRows.forEach((r) => (S.extraReviews[r.freelancer_id] = S.extraReviews[r.freelancer_id] || []).push([r.author_name, r.stars, r.job_label, r.text, r.author_id === C.uid, r.order_id, r.id]));
     // Demo-frilansere og demo-oppdrag vises ikke. Bare ekte brukere.
     const all = frRows.filter((r) => !r.demo).map(fromFreelancer).map((f) => {
-      if (!f.demo) { const ex = S.extraReviews[f.id] || []; f.reviews = 0; f.rv = []; f.rating = 0; }
+      f.reviews = 0; f.rv = []; f.rating = 0;
       return f;
     });
     D.FREELANCERS = all.filter((f) => f.published && f.id !== C.uid);
@@ -499,8 +497,6 @@
       if (r.error) throw r.error;
     } catch (e) { console.warn(e); C.googleError = 'Innloggingen med Google ble ikke fullført. Prøv igjen.'; }
   };
-  // Samme sjekk for telefon, så vi kan si fra før brukeren skriver nummeret
-  C.providers = async () => { const st = await fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseKey } }).then((x) => x.json()).catch(() => null); return (st && st.external) || null; };
   // Telefon: engangskode på SMS
   C.sendSms = async (phone) => { const r = await sb.auth.signInWithOtp({ phone }); if (r.error) throw r.error; };
   C.verifySms = async (phone, token) => { const r = await sb.auth.verifyOtp({ phone, token, type: 'sms' }); if (r.error) throw r.error; };

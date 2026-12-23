@@ -39,7 +39,6 @@ if (H.requireLogin()) {
   // Originalene kan først lastes ned når kunden har godkjent. Da kan ingen laste ned og så nekte å betale.
   const LOCK_UNTIL_APPROVED = true;
   let pending = [], busy = 0, note = '', lb = -1, prog = '';
-  const urls = {};
   const blobURL = async (id, kind) => { const x = (o.files || []).concat(pending).find((m) => m.id === id); return x ? Media.url(o.id, x, kind) : ''; };
   const total = (fs) => Media.size(fs.reduce((n, x) => n + x.size, 0));
   const tile = (x, i, removable) => `<div class="mtile">

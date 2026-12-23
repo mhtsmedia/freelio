@@ -268,11 +268,6 @@ H.actions.publish = async () => {
   } catch (e) { H.toast(e.message || 'Kunne ikke publisere'); }
   busy = ''; render();
 };
-H.actions.delPost = async (v) => {
-  if (!confirm('Vil du slette innlegget?')) return;
-  try { await H.removePost(v); H.toast('Innlegget er slettet'); } catch (e) { H.toast(e.message || 'Kunne ikke slette'); }
-  render();
-};
 H.boot(() => {
   render();
   // Lenke rett til et innlegg (?p=...) åpner det i fullskjerm

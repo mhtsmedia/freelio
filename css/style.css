@@ -78,7 +78,6 @@ p{margin:0}
 .mainnav{display:flex;gap:2px;flex:1}
 .mainnav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:5px;transition:color .2s,background .2s}
 .mainnav a:hover{color:var(--fg)}
-.mainnav a[aria-current="page"]{color:var(--fg);background:var(--surface)}
 .usernav{display:flex;gap:2px;align-items:center}
 .usernav > a,.usernav > button{position:relative}
 .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:4px;background:var(--like);box-shadow:0 0 0 2px var(--bg)}
@@ -214,7 +213,6 @@ select.inp{padding-right:8px}
 .searchbox .inp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.searchbox .inp:focus,.searchbox .inp:hover{box-shadow:none;border-color:transparent}
 .searchbox input.inp:nth-of-type(2){border-left:1px solid var(--line);border-radius:0}
 .searchbox .btn{height:46px}
-.mosaic{display:none}
 @media (max-width:600px){.searchbox{grid-template-columns:minmax(0,1fr);border-radius:10px}.searchbox .inp{border-radius:0}.searchbox input.inp:nth-of-type(2){border-left:0;border-top:1px solid var(--line)}}
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .cat{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 8px;border-radius:var(--radius);text-decoration:none;color:var(--fg);font-weight:600;font-size:14px;text-align:center;transition:background .25s var(--ease)}
@@ -245,7 +243,7 @@ select.inp{padding-right:8px}
 
 /* profil */
 .cover{aspect-ratio:3/1;height:auto;border-radius:10px}
-.prof-head{display:flex;gap:20px;align-items:flex-end;margin-top:-48px;flex-wrap:wrap}
+.prof-head{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap}
 .prof-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:start;padding-block:28px}
 .prof-side{position:sticky;top:88px;display:flex;flex-direction:column;gap:12px}
 @media (max-width:900px){.prof-grid{grid-template-columns:minmax(0,1fr)}.prof-side{position:static}}
@@ -284,11 +282,8 @@ select.inp{padding-right:8px}
 /* feed */
 .feed{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:44px;padding-block:28px 40px}
 .post{display:flex;flex-direction:column;gap:12px}
-.post-h{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
-.post-h:hover{color:var(--fg)}
 .post .ph{aspect-ratio:4/5;border-radius:9px;max-width:100%;display:flex;align-items:flex-end;padding:14px}
 .cap{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);color:var(--fg);font-size:12px;font-weight:600;padding:6px 11px;border-radius:4px}
-.heart-btn[aria-pressed="true"] svg{animation:pop .35s var(--ease)}
 
 /* kart */
 .mapwrap{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 65px);min-height:520px}
@@ -425,7 +420,6 @@ select.inp{padding-right:8px}
 @keyframes shimmer{to{transform:translateX(100%)}}
 @keyframes toast{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes slide-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes slide-down{to{opacity:0;transform:translateY(24px)}}
 @keyframes bubble{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pin-in{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,-50%)}}
 @keyframes pulse{0%{transform:scale(.6);opacity:.25}100%{transform:scale(1.6);opacity:0}}
@@ -595,7 +589,6 @@ button.ph{border:0;padding:0;cursor:pointer;display:block;width:100%}
 .ptile{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ptile-img{position:relative;display:block;aspect-ratio:4/5;border-radius:var(--radius);overflow:hidden;background:var(--surface)}
 .ptile-img img{width:100%;height:100%;object-fit:cover;display:block}
-.item-actions{display:flex;gap:6px;flex-wrap:wrap}
 
 /* Kort: navn og undertekst på én linje, så kortene i samme rad blir like høye */
 .fcard .t{flex:1;min-width:0}
@@ -768,9 +761,6 @@ body[data-page="utforsk"] .feed-compose{max-width:640px}
 .map .mapcard{z-index:1100}
 .leaflet-container{font-family:var(--f-body);background:var(--map)}
 .lpin-wrap{background:none;border:0}
-.lpin{display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:15px;border:0;background:var(--bg);color:var(--fg);font:700 12px var(--f-body);box-shadow:var(--shadow);white-space:nowrap;transform:translate(-50%,-50%);cursor:pointer;font-variant-numeric:tabular-nums}
-.lpin.g{transform:translateY(50%)}
-.lpin.on{background:var(--accent);color:var(--on-accent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mapx .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}}
 :root[data-theme="dark"] .mapx .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
 

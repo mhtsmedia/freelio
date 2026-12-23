@@ -66,7 +66,7 @@ let lastCount = -1;
 function posterHTML(j) {
   const me = H.S.user;
   const p = j.mine ? { name: (me && me.name) || 'Deg', photo: me && me.photo } : j.poster || { name: j.by || 'Kunde på Freelio' };
-  const ini = String(p.name || '?').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
+  const ini = H.initials(p.name);
   const since = p.since ? new Date(p.since).toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' }) : '';
   const facts = [since ? 'Medlem siden ' + since : '', p.jobs ? `${p.jobs} ${p.jobs === 1 ? 'oppdrag' : 'oppdrag'} på Freelio` : ''].filter(Boolean).join(' · ');
   return `<div class="poster">${H.avatar({ name: p.name, ini, col: '#5B5F97', photo: p.photo }, 48)}<div class="stack" style="gap:2px;min-width:0"><span class="meta">Lagt ut av</span><b>${j.mine ? 'Deg' : H.esc(p.name)}</b>${facts ? `<span class="meta">${H.esc(facts)}</span>` : ''}${p.fid ? `<a class="small" href="frilanser?id=${encodeURIComponent(p.fid)}">Se frilanserprofilen</a>` : ''}</div></div>`;

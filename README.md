@@ -11,8 +11,8 @@ Nettsiden bruker Supabase til kontoer, frilanserprofiler, oppdrag, tilbud, besti
 1. Åpne prosjektet på supabase.com og gå til **SQL Editor**, så **New query**.
 2. Lim inn hele `database/oppsett.sql` og trykk **Run**. Skriptet lager tabeller, tilgangsregler og fillagring. Det kan kjøres flere ganger.
 3. Gå til **Authentication**, så **URL Configuration**:
-   - Site URL: `https://mhtsmedia.github.io/freelio/`
-   - Redirect URLs: legg til `https://mhtsmedia.github.io/freelio/**`
+   - Site URL: `https://freelio.no/`
+   - Redirect URLs: legg til `https://freelio.no/**`
 4. Under **Authentication**, så **Sign In / Providers**, så **Email**: slå av «Confirm email» mens dere tester. Den innebygde e-posttjenesten sender bare noen få e-poster i timen. Før lansering kobler dere på egen e-post (SMTP), for eksempel Resend, og slår bekreftelsen på igjen.
 
 Adressen og den offentlige nøkkelen ligger i `js/config.js`. Den hemmelige nøkkelen (secret / service_role) skal aldri inn i koden.

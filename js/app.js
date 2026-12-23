@@ -1,5 +1,5 @@
-/* Felles kode for alle sider: lagring, toppmeny, bunntekst, cookies, kort og hjelpefunksjoner.
-   All data lagres i nettleseren (localStorage). Bytt ut H.store med API-kall når backend er på plass. */
+/* Felles kode for alle sider: lagring, toppmeny, bunntekst, kort og hjelpefunksjoner.
+   Dataene ligger i H.S og huskes i nettleseren (localStorage). js/cloud.js henter dem fra Supabase og lagrer endringene der. */
 (function () {
   const D = window.HDATA;
   const H = (window.H = {});
@@ -30,14 +30,8 @@
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
     pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="m14 6 3 3"/>',
-    hammer: '<path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7 3 15l3 3 8-8"/>',
-    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-    paw: '<circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 3-4 2-2 1-4 0-4-2z"/>',
-    code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
     book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     columns: '<rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
@@ -113,6 +107,8 @@
   // Lenken til et fagfelt: egen side hvis det finnes en (se js/data.js), ellers søket
   H.catUrl = (id) => H.cat(id).page || 'sok?kat=' + encodeURIComponent(id);
   H.first = (name) => String(name).split(' ')[0];
+  // Bokstavene i avataren når det ikke finnes noe bilde
+  H.initials = (name) => String(name || '?').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
   H.FEE = 0.05;
   // Betaling er ikke koblet på ennå (testfase). Sett til true når betalingspartneren tar imot ekte betalinger,
   // så forsvinner testfase-tekstene på booking og bestilling.
@@ -177,7 +173,7 @@
   };
   // Samtalepartner: en frilanser, eller en kunde når du selv er frilanseren (nøkkel c:<kunde-id>)
   H.partner = (key) => {
-    if (String(key).startsWith('c:')) { const p = (S.partners || {})[key] || { name: 'Kunde' }; return { id: key, name: p.name, photo: p.photo || null, ini: String(p.name).split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(), col: '#5B5F97', resp: '', customer: true, gone: !!p.gone }; }
+    if (String(key).startsWith('c:')) { const p = (S.partners || {})[key] || { name: 'Kunde' }; return { id: key, name: p.name, photo: p.photo || null, ini: H.initials(p.name), col: '#5B5F97', resp: '', customer: true, gone: !!p.gone }; }
     return H.byId(key);
   };
   // Tekst til bilder fra porteføljen, så Google Bilder vet hva de viser og hvem som har tatt dem
@@ -448,7 +444,6 @@
   // Merket for bekreftet identitet vises ikke før innlogging med BankID er på plass.
   H.verified = () => '';
   // Hvem kunden handler med: næringsdrivende (forbrukerreglene gjelder) eller privatperson. Frilanseren oppgir det selv i profilen.
-  H.isBusiness = (f) => !!(f && f.seller === 'naering');
   H.sellerTxt = (f) => (f && f.seller === 'naering' ? 'Næringsdrivende' : f && f.seller === 'privat' ? 'Privatperson' : 'Ikke oppgitt');
   H.sellerLine = (f) => (f && f.seller === 'naering' ? `Næringsdrivende${f.orgnr ? ', org.nr. ' + H.esc(String(f.orgnr).replace(/(\d{3})(?=\d)/g, '$1 ')) : ''}${f.mva ? ', MVA-registrert' : ''}` : f && f.seller === 'privat' ? 'Privatperson. Forbrukerkjøpsreglene og angreretten gjelder ikke når du handler med en privatperson.' : 'Har ikke oppgitt om hen er næringsdrivende eller privatperson.');
   // Gyldig organisasjonsnummer: 9 sifre med kontrollsiffer (modulus 11)
@@ -607,8 +602,7 @@
       <span class="budget">${H.kr(j.budget)}</span></a>`;
   };
 
-  /* ---------- bestillinger ---------- */
-  /* ---------- oppdragsavtale ----------
+  /* ---------- bestillinger og oppdragsavtale ----------
      Samme avtale for alle bestillinger (versjon 1). Den låses ved booking: databasen lagrer en kopi med
      parter, pris, dato og begge parters egne vilkår, og styrer status og utbetaling (database/avtale.sql). */
   H.APPROVE_DAYS = 5; H.FIX_DAYS = 3; H.MAX_DISPUTES = 2;
@@ -1000,13 +994,12 @@
   /* ---------- toppmeny i det nye designet ----------
      PC: hovedvalgene til venstre, «Lagret», «Meldinger» og en Min side-meny til høyre (som «Min FINN»).
      Mobil: tilbake, logo, pluss for å legge ut oppdrag og en gruppert meny. Resten ligger i bunnmenyen. */
-  const initials = (n) => String(n || '?').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
   const mountHeaderNy = (el) => {
     const unread = H.unread(); const act = H.actionCount();
     const wasOpen = el.querySelector('.top.open');
     const dark = H.isDark();
     const cur = (pages) => (pages.includes(page) ? 'aria-current="page"' : '');
-    const me = S.user ? { ini: initials(S.user.name), col: '#0A0A0B', photo: S.user.photo } : null;
+    const me = S.user ? { ini: H.initials(S.user.name), col: '#0A0A0B', photo: S.user.photo } : null;
     const badge = (n) => (n ? `<span class="count">${n}</span>` : '');
     const nav = [['sok', 'Finn frilanser', ['sok', 'fagfelt', 'frilanser', 'kart', 'sammenlign', 'book']], ['utforsk', 'Utforsk', ['utforsk']], ['oppdrag', 'Ledige oppdrag', ['oppdrag', 'annonse']], ['slik-fungerer-det', 'Slik fungerer det', ['slik-fungerer-det'], 'hide-lg']];
     // Uten innlogging: «Bli frilanser» i hovedmenyen, og ingen Meldinger. «Lagret» vises bare når noe er lagret i nettleseren.

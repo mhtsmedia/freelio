@@ -192,7 +192,6 @@ H.actions.viewPf = (v) => {
   draw(); document.addEventListener('keydown', key); document.body.appendChild(lb); document.body.style.overflow = 'hidden';
   setTimeout(() => { const c = lb.querySelector('[data-lb="close"]'); if (c) c.focus(); }, 30);
 };
-H.actions.playVid = H.actions.viewPf;
 H.boot(() => { render(); loadAdm(); });
 </script>
 </body>
