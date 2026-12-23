@@ -131,7 +131,6 @@ p{margin:0}
 .btn.sm{height:var(--h-s);font-size:13px;padding:0 16px}
 .btn.link{background:none;color:var(--muted);padding:0;height:auto;font-weight:600;text-decoration:underline}
 .btn.link:hover{color:var(--fg)}
-#fra .btn.link + .btn.link{margin-left:8px}
 .btn.block{width:100%}
 .btn:disabled,.btn[aria-disabled="true"]{background:var(--surface);color:var(--faint);box-shadow:none;cursor:not-allowed;opacity:1;transform:none;translate:none}
 .btn.link:disabled{background:none}

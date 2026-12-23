@@ -207,7 +207,7 @@ js/app.js       Felles kode: lagring, meny, cookies, kort, filtre, dialoger og m
 
 ### Posisjonen til brukeren
 
-«Bruk min posisjon» finnes på forsiden, i søket, på kartet og på oppdragslisten (`H.finnHer` i `js/app.js`). Nettleseren spør om lov bare når brukeren trykker på knappen. Posisjonen brukes til å sortere etter avstand, og den lagres ikke, sendes ikke til databasen og står ikke i adressen (der står bare `?sted=Min posisjon`). Varsler om oppdrag bruker fortsatt et stedsnavn.
+Nettleseren spør om posisjonen når forsiden åpnes (`H.herVedStart` i `js/app.js`), høyst én gang i måneden, og når noen sorterer etter «Nærmest» i søket eller på oppdragslisten uten å ha skrevet et sted. Det finnes ingen egne lenker eller knapper for det. Posisjonen brukes til å sortere etter avstand, og den lagres ikke, sendes ikke til databasen og står ikke i adressen (der står bare `?sted=Min posisjon`). Varsler om oppdrag bruker fortsatt et stedsnavn.
 
 ### Mål i designet
 

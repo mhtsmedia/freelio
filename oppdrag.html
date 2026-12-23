@@ -26,9 +26,9 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="preload" href="css/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=b382e9d8">
+<link rel="stylesheet" href="css/style.css?v=e83fc1cd">
 <link rel="stylesheet" href="css/ny.css?v=ddaafd3b" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=27a6677d" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=79e94277" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="oppdrag">
@@ -62,7 +62,7 @@
 <script src="js/data.js?v=352a5efd"></script>
 <script src="js/config.js?v=20f783f1"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=b7b90b12"></script>
+<script src="js/app.js?v=88c94c28"></script>
 <script src="js/varsler.js?v=2e6db835"></script>
 <script src="js/cloud.js?v=1f430c98"></script>
 <script type="text/freelio">
@@ -74,8 +74,8 @@ const P = H.placePicker(() => render(), () => { const p = H.S.profile, pos = H.p
 $('sted').value = H.clip(H.qs('sted'), 60) || P.at.navn;
 const finnSted = () => P.set($('sted').value);
 H.actions.finnSted = finnSted;
-const narmest = () => { if ($('sted').value.trim().toLowerCase() === H.HER.toLowerCase()) $('sort').value = 'near'; };
-H.actions.minPosisjon = () => { $('sted').value = H.HER; narmest(); P.set(H.HER, true); };
+// «Nærmest» uten et sted: nettleseren spør om posisjonen
+const herfra = async () => { $('sort').value = 'near'; $('sted').value = H.HER; await P.set(H.HER); if (P.at.geo && !P.at.pos) $('sted').value = ''; };
 H.actions.velgSted = () => { $('side').classList.add('open'); $('ftoggle').setAttribute('aria-expanded', true); $('sted').focus(); $('sted').select(); };
 $('fcat').innerHTML = H.catRadios(k0);
 // Vises bare når listen er tom, tydelig merket. De kan ikke åpnes eller få tilbud.
@@ -114,7 +114,7 @@ function render() {
     + (ukjente.length ? `<div class="stack" style="gap:4px;margin-top:24px"><h2 style="font-size:18px">Uten kjent avstand (${ukjente.length})</h2><span class="hint">Disse oppdragene mangler posisjon, så vi vet ikke hvor langt unna de er. Se på stedet i annonsen.</span></div>${ukjente.map(rad).join('')}` : '');
   $('who').innerHTML = H.S.profile ? `<b>Du er registrert som frilanser</b><span class="muted">Åpne et oppdrag for å sende tilbud.</span>` : `<b>Vil du sende tilbud?</b><span class="muted">Lag en gratis frilanserprofil først.</span><a class="btn primary sm" href="bli-frilanser">Bli frilanser</a>`;
 }
-$('side').addEventListener('change', (e) => (e.target.id === 'sted' ? finnSted() : render())); $('minb').addEventListener('input', render); $('sort').addEventListener('change', render);
+$('side').addEventListener('change', (e) => (e.target.id === 'sted' ? finnSted() : render())); $('minb').addEventListener('input', render); $('sort').addEventListener('change', () => { if ($('sort').value === 'near' && !P.at.navn) herfra(); else render(); });
 $('ftoggle').addEventListener('click', (e) => { const o = $('side').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
 // Varsel om nye oppdrag, fylt ut fra filtrene. Er du ikke logget inn, går turen om innloggingen og tilbake hit.
 const filtre = () => ({ cat: document.querySelector('input[name=kat]:checked').value, km: +$('dist').value, place: P.at.geo ? '' : H.clip($('sted').value, 60) }); // varsler trenger et stedsnavn, og posisjonen lagres ikke
@@ -132,7 +132,7 @@ H.boot(() => {
     H.actions.alertMe();
   }
 });
-if (H.qs('sted')) { narmest(); finnSted(); }
+if (H.qs('sted') === H.HER) herfra(); else if (H.qs('sted')) finnSted();
 </script>
 </body>
 </html>
