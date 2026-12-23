@@ -172,7 +172,11 @@ js/cloud.js     Henter og lagrer data i Supabase. Faller tilbake til demo-modus
 js/varsler.js   Varsler om nye oppdrag: skjemaet på oppdrag.html og listen på min-side.html
 js/media.js     Leveranser: komprimerte forhåndsvisninger og originaler i Supabase Storage (eller IndexedDB i demo)
 database/       SQL for Supabase: tabeller og tilgangsregler
-js/app.js       Felles kode: lagring, meny, cookies, kort, meldinger, assistent
+js/vedlegg.js   Filer og bilder i meldinger
+js/bilder.js    Opplasting: krymping, utsnitt, profilbilde og video. Bare på sidene som laster opp
+js/avtale.js    Teksten i oppdragsavtalen (juridisk tekst). Bare på sidene som viser avtalen
+js/assistent.js Svarene til assistenten. Bare på assistent.html
+js/app.js       Felles kode: lagring, meny, cookies, kort, filtre, dialoger og meldinger
 *.html          Én fil per side. Sidespesifikk kode ligger nederst i hver fil.
 ```
 
