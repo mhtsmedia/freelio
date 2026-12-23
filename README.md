@@ -205,6 +205,15 @@ js/app.js       Felles kode: lagring, meny, cookies, kort, filtre, dialoger og m
 *.html          Én fil per side. Sidespesifikk kode ligger nederst i hver fil.
 ```
 
+### Mål i designet
+
+Målene står som variabler øverst i `css/style.css` og gjelder alle de tre designene. Bruk variablene i stedet for nye tall.
+
+- Hjørner: `--r-s` 4 px (knapper, felt, brikker og merker), `--r-m` 6 px (kort og bilder), `--r-l` 8 px (dialoger, menyer og alt som svever), `--r-full` (runde ting). Noe som ligger inni noe annet får ytre radius minus avstanden, og 0 når avstanden er like stor eller større.
+- Høyder: `--h` 44 px (knapper og felt), `--h-s` 40 px (små knapper, brikker, nedtrekk og toppmenyen), `--h-l` 48 px (stort søkefelt).
+- Avstander: 4, 8, 12, 16, 20, 24, 32, 40, 48 og 64 px.
+- Merker og hjerter oppå bilder står 8 px fra kanten. Trykkflater på mobil og nettbrett er minst 40 px.
+
 ## Neste steg mot ekte app
 
 1. **Komprimering av video.** Porteføljevideoer lagres som de lastes opp. En tjeneste som Mux eller Cloudflare Stream kan gjøre dem mindre.

@@ -638,11 +638,12 @@ body:has(.cmpbar:not([hidden])) .toast{bottom:calc(var(--toast-b,24px) + var(--c
 .ftile-img img{width:100%;height:100%;object-fit:cover;display:block}
 .ftile-img.empty-f{display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .ftile-new{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;border:1.5px dashed var(--surface2);border-radius:var(--r-m);padding:16px}
-@media (max-width:640px){.ftiles,.ptiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.ftile-new{padding:12px}}
+@media (max-width:640px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.ftile-new{padding:12px}}
 .ftile-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px 16px}
 .ptile{display:flex;flex-direction:column;gap:8px;min-width:0}
 .ptile > .btn{margin-top:auto}
+@media (max-width:640px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}}
 .ptile-img{position:relative;display:block;aspect-ratio:4/5;border-radius:var(--r-m);overflow:hidden;background:var(--surface)}
 .ptile-img img{width:100%;height:100%;object-fit:cover;display:block}
 
@@ -823,17 +824,19 @@ body[data-page="utforsk"] .feed-compose{max-width:640px}
 :root[data-theme="dark"] .mapx .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
 
 /* Varsler (nye tilbud) */
-.ntf-box{position:fixed;top:76px;right:16px;z-index:150;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 32px));pointer-events:none}
+.ntf-box{position:fixed;top:calc(var(--top-h) + 16px);right:16px;z-index:45;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 32px));pointer-events:none}
 .ntf{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);padding:12px 8px 12px 12px;animation:ntf-in .35s var(--ease)}
 .ntf.out{opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
 .ntf-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
 .ntf-main > span{display:flex;flex-direction:column;min-width:0}
+.ntf-main > .ntf-ico{display:grid}
 .ntf-main b{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ntf-main .meta{font-size:13px}
 .ntf-ico{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft,var(--surface));color:var(--accent,var(--fg))}
 .ntf-x{flex:none}
 @keyframes ntf-in{from{opacity:0;transform:translateY(-8px)}}
-@media (max-width:600px){.ntf-box{top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;width:auto}}
+/* PC: under toppmenyen, så en åpen meny ikke dekkes. Mobil: øverst på skjermen, over toppmenyen. */
+@media (max-width:600px){.ntf-box{z-index:150;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;width:auto}}
 
 /* Kart: prikker med forsidebilde, og bobler med antall når flere står tett */
 .lpin-wrap{display:grid;place-items:center}
