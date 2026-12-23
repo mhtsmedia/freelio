@@ -110,13 +110,18 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
 .fs-head a:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* frilanserkort */
-.fs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 16px}
+/* tynn grå kant og skygge, så annonsene skiller seg fra bakgrunnen. Skyggen er lys i mørkt design, ellers synes den ikke. Brukes også på oppdragene under. */
+.fs{--fs-kant:color-mix(in srgb,var(--fg) 30%,var(--bg))}
+.fs-card,.fs-grid .cards > div,.fs .list .jrow{border:1px solid var(--fs-kant);border-radius:8px;background:var(--bg);box-shadow:0 2px 10px color-mix(in srgb,var(--fg) 14%,transparent)}
+.fs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}
 /* mens kortene hentes: grå flater med samme mål som kortene, så siden under ikke hopper */
 .fs-grid .cards{grid-template-columns:subgrid;gap:inherit}
-.fs-grid .cards > div{padding-bottom:70px}
-.fs-grid .sk-img{aspect-ratio:1/1;border-radius:6px}
-.fs-card{position:relative;min-width:0}
-.fs-card .ph{display:block;aspect-ratio:1/1;border-radius:6px;overflow:hidden}
+.fs-grid .cards > div{padding-bottom:82px}
+.fs-grid .cards .sk-line{margin-left:12px}
+.fs-grid .sk-img{aspect-ratio:1/1;border-radius:7px 7px 0 0}
+.fs-card{position:relative;min-width:0;padding-bottom:12px}
+.fs-card > :not(.ph,.fs-fav){margin-left:12px;margin-right:12px}
+.fs-card .ph{display:block;aspect-ratio:1/1;border-radius:7px 7px 0 0;overflow:hidden}
 .fs-card .ph > .fs-av{position:absolute;left:8px;bottom:8px;z-index:2;width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--bg);background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .fs-fav{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--fg);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .fs-fav[aria-pressed="true"]{color:var(--like)}
@@ -130,13 +135,12 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
 .fs-rate svg{color:var(--star)}
 
 /* ledige oppdrag (skjules når det ikke finnes noen) */
-.fs .list .jrow:first-child{border-top:1px solid var(--line)}
+.fs .list{gap:12px}
+.fs .list .jrow,.fs .list .jrow:hover{padding-left:14px;padding-right:14px}
 .fs [hidden]{display:none!important}
 
 /* avslutning: kunder til venstre, frilansere til høyre */
 .fs-end{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;margin-top:64px;padding-top:48px;border-top:1px solid var(--line)}
-/* oppdragslisten slutter med en strek, så da trengs ikke en til */
-#fsJobsSec:not([hidden]) + .fs-end{padding-top:0;border-top:0}
 .fs-end > div{display:flex;flex-direction:column;align-items:flex-start}
 .fs-end h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--fg)}
 .fs-end p{max-width:46ch;margin:8px 0 20px;font-size:16px;line-height:1.5;color:var(--muted)}
@@ -168,9 +172,9 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
   .fs-sec{margin-top:44px}
   .fs-head{margin-bottom:14px}
   .fs-head h2{font-size:20px}
-  .fs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  .fs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .fs-card .ph,.fs-grid .sk-img{aspect-ratio:5/4}
-  .fs-grid .cards > div{padding-bottom:54.5px}
+  .fs-grid .cards > div{padding-bottom:66.5px}
   .fs-fav{top:6px;right:6px;width:30px;height:30px}
   .fs-fav svg{width:16px;height:16px}
   .fs-card .ph > .fs-av{left:6px;bottom:6px;width:28px;height:28px}

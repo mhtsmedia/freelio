@@ -119,7 +119,7 @@
 
     // Oppdrag
     const myJobRows = jobRows.filter((r) => C.uid && r.owner_id === C.uid);
-    D.JOBS = jobRows.filter((r) => !r.demo && !(C.uid && r.owner_id === C.uid)).map((r) => Object.assign({ offers: 0, km: 0 }, r.data, { id: r.id, status: r.status, posted: r.data.posted || posted(r.created_at), by: (who[r.id] && who[r.id].name) || 'Kunde på Freelio', poster: who[r.id] || null }));
+    D.JOBS = jobRows.filter((r) => !r.demo && !(C.uid && r.owner_id === C.uid)).map((r) => Object.assign({ offers: 0 }, r.data, { id: r.id, status: r.status, posted: r.data.posted || posted(r.created_at), by: (who[r.id] && who[r.id].name) || 'Kunde på Freelio', poster: who[r.id] || null }));
     S.myJobs = myJobRows.reverse().map((r) => Object.assign({}, r.data, { id: r.id, status: r.status, created: Date.parse(r.created_at), postedTxt: dateTxt(r.created_at), offersList: [] }));
 
     S.orders = []; S.threads = {}; S.sentOffers = {}; S.saved = []; S.partners = {};
@@ -545,7 +545,7 @@
   /* ---------- oppstart ---------- */
   H.mountHeader(); H.mountFooter();
   document.querySelectorAll('[data-skel]').forEach((n) => { n.setAttribute('aria-busy', 'true'); n.innerHTML = H.skel(n.dataset.skel); });
-  const OPEN_PAGES = ['logg-inn', 'vilkar', 'frilansvilkar', 'personvern', 'cookies', 'om', 'hjelp', 'meld-feil', 'slik-fungerer-det', '404'];
+  const OPEN_PAGES = ['logg-inn', 'vilkar', 'frilansvilkar', 'personvern', 'cookies', 'om', 'hjelp', 'meld-feil', 'avmeld', 'slik-fungerer-det', '404'];
   finishGoogle().then(() => C.pull())
     .then(() => {
       C.ready = true; if (C.dirty) { C.dirty = false; H.save(); }

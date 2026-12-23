@@ -25,9 +25,9 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=559039b1">
+<link rel="stylesheet" href="css/style.css?v=c52c139e">
 <link rel="stylesheet" href="css/ny.css?v=ec62e4fb" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=090cf045" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=5294b39a" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="annonse">
@@ -38,8 +38,8 @@
 <script src="js/data.js?v=1c7f6e83"></script>
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=a51b991b"></script>
-<script src="js/cloud.js?v=fdd55e46"></script>
+<script src="js/app.js?v=4dc2b849"></script>
+<script src="js/cloud.js?v=36ae8f97"></script>
 <script type="text/freelio">
 const jid = H.qs('id');
 let confirmDelete = false, confirmAdmin = false, offerPrice = '', offerMsg = '';
@@ -81,10 +81,10 @@ function render() {
   const offers = j.mine ? H.jobOffers(j) : [];
   if (j.mine) { const raw = S.myJobs.find((x) => x.id === j.id); H.jobOffers(raw).forEach((o) => (o.seen = true)); H.save(); }
   const sent = S.sentOffers[j.id];
-  const facts = [['Maks budsjett', H.kr(j.budget)], ['Dato', j.date], ['Område', j.area + (j.km ? ' (' + j.km + ' km)' : '')], j.scope ? ['Omfang', j.scope] : null, j.delivery ? ['Leveranse', j.delivery] : null, j.ownGear ? ['Utstyr', 'Frilanser tar med eget'] : null].filter(Boolean);
+  const facts = [['Maks budsjett', H.kr(j.budget)], ['Dato', j.date], ['Område', j.area], j.scope ? ['Omfang', j.scope] : null, j.delivery ? ['Leveranse', j.delivery] : null, j.ownGear ? ['Utstyr', 'Frilanser tar med eget'] : null].filter(Boolean);
   let side;
   if (j.mine) {
-    side = `${j.status === 'open' ? '<div class="card stack push-cta" data-push="kort" hidden></div>' : ''}<div class="card stack"><b>Din annonse</b><span class="muted small">Lagt ut ${H.esc(j.postedTxt || 'nå')}. ${j.status === 'booked' ? 'Oppdraget er booket.' : 'Frilansere i nærheten har fått varsel.'}</span>
+    side = `${j.status === 'open' ? '<div class="card stack push-cta" data-push="kort" hidden></div>' : ''}<div class="card stack"><b>Din annonse</b><span class="muted small">Lagt ut ${H.esc(j.postedTxt || 'nå')}. ${j.status === 'booked' ? 'Oppdraget er booket.' : 'Frilansere kan sende deg tilbud.'}</span>
       ${confirmDelete ? `<span class="small">${j.status === 'booked' ? 'Vil du slette annonsen? Den forsvinner fra Oppdrag, men bestillingen og betalingen blir stående.' : 'Vil du slette annonsen? Tilbudene forsvinner.'}</span><div class="row"><button class="btn soft sm grow" data-a="noDelete">Avbryt</button><button class="btn dark sm grow" data-a="delete">Slett</button></div>` : `<button class="btn soft block" data-a="askDelete">Slett annonsen</button>`}</div>`;
   } else if (sent) {
     side = `<div class="card stack"><span class="pill ok" style="align-self:flex-start">${H.icon('check', 14, 3)} Tilbud sendt</span><span>Du tilbød <b>${H.kr(sent.price)}</b>.</span><span class="muted small">«${H.esc(sent.msg)}»</span><span class="muted small">Du får beskjed når ${H.esc(j.by)} svarer.</span><button class="btn soft sm" data-a="withdraw">Trekk tilbudet</button></div>`;
@@ -117,7 +117,7 @@ function render() {
           ${offers.length ? offers.map((o, i) => { const f = H.byId(o.fid); return `<div class="card stack"><div class="row">${H.avatar(f, 48)}<div class="grow stack" style="gap:0"><a href="frilanser?id=${f.id}" style="font-weight:800;color:var(--fg)">${H.esc(f.name)}</a><span class="meta">${f.reviews > 0 ? `${H.rate(f)} · ${f.reviews} ${f.reviews === 1 ? 'omtale' : 'omtaler'} · ` : ''}${f.km} km · svarer innen ${H.esc(f.resp)}</span></div><b style="font-size:18px">${H.kr(o.price)}</b></div>
             <p>${H.esc(o.msg)}</p>
             ${j.status === 'open' ? acceptAt === i ? confirmCard(j, o, f) : `<div class="row"><a class="btn ghost sm" href="meldinger?med=${f.id}">Still spørsmål</a><a class="btn soft sm" href="frilanser?id=${f.id}">Se profil</a><button class="btn primary sm" data-a="accept" data-v="${i}" style="margin-left:auto">Godta og betal ${H.kr(o.price)}</button></div>` : (j.acceptedFid === o.fid ? `<a class="pill ok" style="align-self:flex-start;text-decoration:none" href="bestilling?id=${encodeURIComponent(j.orderId || '')}">Godtatt. Se bestillingen</a>` : '')}</div>`; }).join('')
-          : `<div class="empty">Frilansere i nærheten har fått varsel. Tilbudene dukker opp her, vanligvis innen en time.</div>`}
+          : `<div class="empty">Frilansere som følger fagfeltet og området ditt, får varsel. Tilbudene dukker opp her.</div>`}
           ${offers.length >= 2 && j.status === 'open' ? `<button class="btn soft" data-a="compareOffers">${H.icon('columns', 18)} Sammenlign frilanserne som har gitt tilbud</button>` : ''}</section>` : ''}
       </div>
       <aside>${side}<div class="banner acc">${H.icon('lock', 20)}<span>Betaling skjer i Freelio. Pengene holdes til jobben er levert og godkjent.</span></div></aside>

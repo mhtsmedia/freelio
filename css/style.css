@@ -572,6 +572,8 @@ button.ph{border:0;padding:0;cursor:pointer;display:block;width:100%}
 
 /* Lagre i mappe */
 .folder-box{width:min(440px,100%)}
+/* Varsel om nye oppdrag (js/varsler.js) */
+#alertcta[hidden],#alPlaceF[hidden]{display:none}
 .folder-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:left;font-weight:600;color:var(--fg);transition:border-color .2s,background .2s}
 .folder-opt:hover{border-color:var(--surface2)}
 .folder-opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}

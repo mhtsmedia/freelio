@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slå av e-post om nye oppdrag | Freelio</title>
+<meta name="description" content="Slå av e-postvarsler om nye oppdrag fra Freelio. Du trenger ikke å logge inn.">
+<meta name="robots" content="noindex">
+<script>try{var t=localStorage.getItem("freelio:theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="img/ikon-192.png" type="image/png" sizes="192x192">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Freelio">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=c52c139e">
+<link rel="stylesheet" href="css/ny.css?v=ec62e4fb" id="ny-css">
+<link rel="stylesheet" href="css/finn.css?v=5294b39a" id="finn-css">
+<script src="js/design.js?v=4e33ce63"></script>
+</head>
+<body data-page="avmeld" data-needs="">
+<div id="site-header"></div>
+<main id="main">
+  <div class="wrap" style="max-width:560px"><section class="section"><div class="card stack" id="box" aria-live="polite"></div></section></div>
+</main>
+<div id="site-footer"></div>
+<script src="js/logo.js?v=e81a0a03"></script>
+<script src="js/data.js?v=1c7f6e83"></script>
+<script src="js/config.js?v=a134ef64"></script>
+<script src="js/vendor/supabase-2.117.3.js"></script>
+<script src="js/app.js?v=4dc2b849"></script>
+<script src="js/cloud.js?v=36ae8f97"></script>
+<script type="text/freelio">
+// Åpnes fra lenken «Meld deg av» i e-posten om nye oppdrag (supabase/functions/varsle). Krever ikke innlogging.
+// Ingenting endres før knappen trykkes, siden virusfiltre åpner lenker i e-post.
+const box = document.getElementById('box'), kode = H.qs('k') || '';
+const min = '<a class="btn soft" href="min-side?vis=varsler">Se varslene mine</a>';
+const ugyldig = () => { box.innerHTML = `<h1 style="font-size:26px">Lenken virker ikke</h1><p class="muted">Bruk lenken nederst i den siste e-posten du fikk, eller logg inn og endre varslene på Min side.</p>${min}`; };
+H.actions.avmeld = async (v, el) => {
+  el.disabled = true; el.textContent = 'Slår av …';
+  try {
+    const r = await Cloud.sb.functions.invoke('varsle', { body: { type: 'avmeld', id: kode } });
+    if (r.error) throw r.error;
+    if (!r.data || !r.data.ok) return ugyldig();
+    box.innerHTML = `<h1 style="font-size:26px">E-post er slått av</h1><p class="muted">Du får ikke flere e-poster om nye oppdrag. Push-varsler er ikke endret. Du kan slå på e-post igjen på Min side.</p>${min}`;
+  } catch (e) { el.disabled = false; el.textContent = 'Slå av e-post'; H.toast('Det gikk ikke. Prøv igjen om litt.'); }
+};
+H.boot(() => {
+  if (!/^[0-9a-f-]{36}$/.test(kode) || !(window.Cloud && Cloud.sb)) return ugyldig();
+  box.innerHTML = '<h1 style="font-size:26px">Slå av e-post om nye oppdrag?</h1><p class="muted">Da får du ikke flere e-poster når det kommer nye oppdrag. Andre e-poster fra Freelio endres ikke.</p><button class="btn primary" type="button" data-a="avmeld">Slå av e-post</button>';
+});
+</script>
+</body>
+</html>
