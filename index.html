@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Freelio | Fotograf og videograf i Norge</title>
-<meta name="description" content="Freelio er en norsk markedsplass for lokale fotografer og videografer. Se arbeidet, sammenlign priser og book i Oslo, Bærum og Asker.">
+<title>Freelio.no – fotograf og videograf i Norge</title>
+<meta name="description" content="Finn fotograf, videograf eller dronepilot i Norge. Se arbeidet, sammenlign priser og book direkte på Freelio, eller legg ut et oppdrag og få tilbud.">
 <link rel="canonical" href="https://freelio.no/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Freelio">
+<meta property="og:site_name" content="Freelio.no">
 <meta property="og:locale" content="nb_NO">
-<meta property="og:title" content="Freelio | Fotograf og videograf i Norge">
-<meta property="og:description" content="Freelio er en norsk markedsplass for lokale fotografer og videografer. Se arbeidet, sammenlign priser og book i Oslo, Bærum og Asker.">
+<meta property="og:title" content="Freelio.no – fotograf og videograf i Norge">
+<meta property="og:description" content="Finn fotograf, videograf eller dronepilot i Norge. Se arbeidet, sammenlign priser og book direkte på Freelio, eller legg ut et oppdrag og få tilbud.">
 <meta property="og:url" content="https://freelio.no/">
 <meta property="og:image" content="https://freelio.no/img/deling.png">
 <meta property="og:image:width" content="1200">
@@ -24,8 +24,8 @@
   {
    "@type": "WebSite",
    "@id": "https://freelio.no/#website",
-   "name": "Freelio",
-   "alternateName": ["freelio.no", "Freelio Norge"],
+   "name": "Freelio.no",
+   "alternateName": ["Freelio", "Freelio Norge"],
    "url": "https://freelio.no/",
    "inLanguage": "nb-NO",
    "publisher": {
@@ -43,20 +43,10 @@
     "https://www.instagram.com/freelio.norge/",
     "https://www.tiktok.com/@freelio.norge"
    ],
-   "areaServed": [
-    {
-     "@type": "Place",
-     "name": "Oslo"
-    },
-    {
-     "@type": "Place",
-     "name": "Bærum"
-    },
-    {
-     "@type": "Place",
-     "name": "Asker"
-    }
-   ]
+   "areaServed": {
+    "@type": "Country",
+    "name": "Norge"
+   }
   }
  ]
 }
@@ -181,12 +171,12 @@
 </template>
 <script>if (document.documentElement.dataset.design !== 'finn') document.getElementById('main').innerHTML = document.getElementById('forside-ny').innerHTML;</script>
 <!-- Byttes ut av H.mountFooter i js/app.js. Lenkene står her for søkemotorer som ikke kjører JavaScript. -->
-<div id="site-footer"><footer class="foot"><div class="wrap"><div class="foot-in"><nav aria-label="Bunnmeny"><a href="sok">Finn frilanser</a><a href="oppdrag">Oppdrag</a><a href="kart">Kart</a><a href="bli-frilanser">Bli frilanser</a><a href="slik-fungerer-det">Slik fungerer det</a><a href="hjelp">Hjelp</a><a href="om">Om oss</a><a href="vilkar">Vilkår</a><a href="personvern">Personvern</a></nav></div></div></footer></div>
+<div id="site-footer"><footer class="foot"><div class="wrap"><div class="foot-in"><nav aria-label="Bunnmeny"><a href="sok">Finn frilanser</a><a href="utforsk">Utforsk</a><a href="oppdrag">Ledige oppdrag</a><a href="kart">Kart</a><a href="bli-frilanser">Bli frilanser</a><a href="slik-fungerer-det">Slik fungerer det</a><a href="hjelp">Hjelp</a><a href="om">Om oss</a><a href="vilkar">Vilkår</a><a href="personvern">Personvern</a></nav></div></div></footer></div>
 <script src="js/logo.js?v=e81a0a03"></script>
 <script src="js/data.js?v=1c7f6e83"></script>
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=71932795"></script>
+<script src="js/app.js?v=839992d5"></script>
 <script>
 // Ikonene trenger ikke databasen, så de tegnes før resten er hentet
 if (document.getElementById('fsCats')) {

@@ -94,7 +94,7 @@ python3 tools/server.py
 - `robots.txt` slipper inn alle søkemotorer og peker til sitemap.
 - `llms.txt` beskriver Freelio i ren tekst for AI-tjenester. Hold faktaene der like som på siden.
 - Sider som krever innlogging, har `<meta name="robots" content="noindex">`, så de ikke dukker opp i Google.
-- Forsiden har strukturert data (schema.org) med navnet Freelio, adressen og logoen.
+- Forsiden har strukturert data (schema.org) med navnet Freelio.no, adressen og logoen.
 
 Siden er lagt inn i Google Search Console som domenet freelio.no. Der sender du inn `https://freelio.no/sitemap.xml`.
 

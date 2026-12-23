@@ -1091,7 +1091,7 @@
   };
   H.mountFooter = () => {
     const el = document.getElementById('site-footer'); if (!el) return;
-    const links = [['sok', 'Finn frilanser'], ['oppdrag', 'Oppdrag'], ['kart', 'Kart'], ['bli-frilanser', 'Bli frilanser'], ['slik-fungerer-det', 'Slik fungerer det'], ['slik-fungerer-det#priser', 'Priser'], ['hjelp', 'Hjelp']].concat(H.BUGS ? [[H.bugLink(), 'Meld feil']] : [], [['om', 'Om oss'], ['vilkar', 'Vilkår'], ['frilansvilkar', 'Frilansvilkår'], ['personvern', 'Personvern'], ['cookies', 'Cookies']]);
+    const links = [['sok', 'Finn frilanser'], ['utforsk', 'Utforsk'], ['oppdrag', 'Ledige oppdrag'], ['kart', 'Kart'], ['bli-frilanser', 'Bli frilanser'], ['slik-fungerer-det', 'Slik fungerer det'], ['slik-fungerer-det#priser', 'Priser'], ['hjelp', 'Hjelp']].concat(H.BUGS ? [[H.bugLink(), 'Meld feil']] : [], [['om', 'Om oss'], ['vilkar', 'Vilkår'], ['frilansvilkar', 'Frilansvilkår'], ['personvern', 'Personvern'], ['cookies', 'Cookies']]);
     el.innerHTML = `<footer class="foot"><div class="wrap">
       <div class="foot-in">
         <div class="stack" style="gap:14px;max-width:300px"><a class="logo" href="./" aria-label="Freelio">${H.logo()}</a><p class="small muted">Freelio er en norsk markedsplass der du finner, sammenligner og booker lokale fotografer og videografer.</p></div>
