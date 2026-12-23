@@ -140,7 +140,8 @@
   const S = (H.S = H.load());
 
   /* ---------- frilansere ---------- */
-  H.all = (withHidden) => {
+  // only: bare frilanseren med denne id-en, så et enkelt oppslag slipper å regne ut hele listen
+  H.all = (withHidden, only) => {
     // Legger til ekte omtaler. Ekte frilansere får snitt bare av ekte omtaler. Demo-frilansere har et startgrunnlag.
     const withReviews = (f) => {
       H.clean(H.fixCats(f));
@@ -151,16 +152,17 @@
       const done = real ? Math.max(f.jobs || 0, extra.length, (S.orders || []).filter((o) => o.fid === f.id && o.status === 'approved').length) : f.jobs;
       return Object.assign({}, f, { jobs: done, rv: extra.concat(real ? [] : f.rv || []), reviews: n, realReviews: extra.length, rating: n ? (baseSum + extra.reduce((t, r) => t + r[1], 0)) / n : 0 });
     };
-    const list = D.FREELANCERS.filter((f) => !S.profile || f.id !== S.profile.id).map(withReviews);
-    if (S.profile && S.profile.published) list.push(withReviews(S.profile));
+    const want = (f) => only === undefined || f.id === only;
+    const list = D.FREELANCERS.filter((f) => want(f) && (!S.profile || f.id !== S.profile.id)).map(withReviews);
+    if (S.profile && S.profile.published && want(S.profile)) list.push(withReviews(S.profile));
     // Skjulte profiler (bare admin får dem fra databasen) tas med når en enkelt profil slås opp
-    if (withHidden) (D.HIDDEN || []).forEach((f) => { if (!list.some((x) => x.id === f.id)) list.push(withReviews(f)); });
+    if (withHidden) (D.HIDDEN || []).forEach((f) => { if (want(f) && !list.some((x) => x.id === f.id)) list.push(withReviews(f)); });
     // Fast rekkefølge: Martinus Halvorsen først, Ole Theiste sist. Resten står som før.
     const rank = (f) => { const n = String(f.name || '').trim().toLowerCase(); return n === 'martinus halvorsen' ? -1 : n === 'ole theiste' ? 1 : 0; };
     list.sort((a, b) => rank(a) - rank(b));
     return list;
   };
-  H.byId = (id) => H.all(true).find((f) => f.id === id);
+  H.byId = (id) => H.all(true, id)[0];
   // Rydd bort data som peker til frilansere som ikke finnes lenger (for eksempel fra en eldre versjon)
   H.prune = function prune() {
     const ok = (id) => !!H.byId(id);
@@ -184,114 +186,25 @@
   H.priceTxt = (f) => 'fra ' + H.kr(f.from) + H.esc(f.unit || '');
   // Standardfargen fra Bli frilanser (#0B6E5F) følger fargen i designet som er i bruk
   H.avatar = (f, s = 40) => `<span class="av" style="width:${s}px;height:${s}px;background:${f.col === '#0B6E5F' ? 'var(--av-default,#0B6E5F)' : /^#[0-9a-f]{3,8}$/i.test(f.col) ? f.col : '#5B5F97'};font-size:${Math.round(s * 0.36)}px">${f.photo ? `<img src="${H.esc(f.photo)}" alt="" loading="lazy">` : H.esc(f.ini || '?')}</span>`;
+  // Når et bilde skal hentes. nr er plassen i listen: de første fire er synlige med en gang og hentes straks (det aller
+  // første med høyest prioritet). Resten, og bilder uten nr, hentes først når de nærmer seg skjermen.
+  H.imgLoad = (nr) => (nr === 0 ? 'fetchpriority="high"' : nr < 4 ? '' : 'loading="lazy"');
   // Bilde fra porteføljen hvis frilanseren har lastet opp, ellers plassholder
   // i = 'cover' gir bakgrunnsbildet (eller første bilde i porteføljen)
   // i = 'card' gir bildet på kortet i søket: eget kortbilde, ellers bakgrunnsbildet, ellers første bilde i porteføljen
-  H.ph = (f, i = 0, cls = '', tag = 'span', attrs = '', inner = '', big = false) => {
+  H.ph = (f, i = 0, cls = '', tag = 'span', attrs = '', inner = '', big = false, nr = big ? 0 : undefined) => {
     const isCover = i === 'cover', isCard = i === 'card'; if (isCover || isCard) i = 0;
     const own = (isCard && (f.cardImg || f.coverImg)) || (isCover && f.coverImg) || null;
     const img = own || (f.portfolio || [])[i];
     const vid = img && img.type === 'video';
-    if (img) return `<${tag} class="ph has-img ${cls}" ${attrs}><img class="cover" src="${H.esc(vid ? img.thumb : big ? img.url : img.thumb || img.url)}" alt="${tag === 'a' ? H.imgAlt(f, img) : ''}" loading="lazy">${vid && !own ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}${inner}</${tag}>`;
+    if (img) return `<${tag} class="ph has-img ${cls}" ${attrs}><img class="cover" src="${H.esc(vid ? img.thumb : big ? img.url : img.thumb || img.url)}" alt="${tag === 'a' ? H.imgAlt(f, img) : ''}" ${H.imgLoad(nr)}>${vid && !own ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}${inner}</${tag}>`;
     return `<${tag} class="ph ${cls}" style="${H.phStyle((f.pal || 0) + i)}" ${attrs}>${inner}</${tag}>`;
   };
 
   /* ---------- bilder (profil og portefølje) ---------- */
-  // Krymper et bilde før det tegnes i endelig størrelse. Tegnes et stort bilde rett ned i et lite, hopper nettleseren
-  // over de fleste pikslene, og da ser bildet mye mer kornete ut enn originalen. Her halveres det i stedet til det er
-  // under dobbelt så stort som målet, så hver piksel blir et snitt av de den erstatter. Virker likt i alle nettlesere.
-  // w og h er størrelsen på src, k er hvor mye det skal krympes. Tegn resultatet med bredde og høyde, og med g.imageSmoothingQuality = 'high'.
-  H.shrink = (src, w, h, k) => {
-    let last = null;
-    while (k <= 0.5) {
-      // Safari på iPhone klarer ikke lerret på over 16 millioner piksler, så veldig store bilder tar et lengre første steg
-      let n = 2; while ((w / n) * (h / n) > 16e6) n *= 2;
-      if (k * n > 1) break;
-      const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w / n)); cv.height = Math.max(1, Math.round(h / n));
-      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, cv.width, cv.height);
-      if (last) last.width = last.height = 0; // frigjør minnet med en gang
-      src = last = cv; w = cv.width; h = cv.height; k *= n;
-    }
-    return src;
-  };
-  H.resizeImage = async (file, max, square = false, q = 0.82) => {
-    if (!file || !/^image\//.test(file.type)) throw new Error('Velg en bildefil (JPG, PNG eller WebP).');
-    let bmp;
-    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-    catch (e) { bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Kunne ikke lese bildet. Prøv JPG eller PNG.')); i.src = URL.createObjectURL(file); }); }
-    const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
-    let sx = 0, sy = 0, sw = w, sh = h;
-    if (square) { const m = Math.min(w, h); sx = (w - m) / 2; sy = (h - m) / 2; sw = sh = m; }
-    const k = Math.min(1, max / Math.max(sw, sh)), cw = Math.round(sw * k), ch = Math.round(sh * k);
-    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-    const g = cv.getContext('2d'), kx = cw / sw, ky = ch / sh; g.imageSmoothingQuality = 'high';
-    g.drawImage(H.shrink(bmp, w, h, k), -sx * kx, -sy * ky, w * kx, h * ky);
-    const blob = await new Promise((r) => cv.toBlob((b) => (b && b.type === 'image/webp' ? r(b) : cv.toBlob(r, 'image/jpeg', q)), 'image/webp', q));
-    return { blob, w: cw, h: ch };
-  };
   // Lagrer et bilde og gir tilbake en adresse. I demo-modus blir det en data-URL. cloud.js bytter til Supabase Storage.
   H.storeImage = (kind, blob) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
   H.dropImage = async () => {};
-  // Lager et stillbilde fra videoen som brukes i rutenettet
-  H.videoPoster = (file) => {
-    return new Promise((res, rej) => {
-      const v = document.createElement('video'), u = URL.createObjectURL(file);
-      const stop = setTimeout(() => { URL.revokeObjectURL(u); rej(new Error('Nettleseren kan ikke lese denne videoen. Prøv MP4.')); }, 15000);
-      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u;
-      v.onerror = () => { clearTimeout(stop); URL.revokeObjectURL(u); rej(new Error('Nettleseren kan ikke lese denne videoen. Prøv MP4.')); };
-      v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
-      v.onseeked = () => {
-        const k = Math.min(1, 900 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
-        c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
-        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-        g.drawImage(H.shrink(v, v.videoWidth, v.videoHeight, k), 0, 0, c.width, c.height);
-        c.toBlob((b) => { clearTimeout(stop); URL.revokeObjectURL(u); b ? res({ blob: b, w: v.videoWidth, h: v.videoHeight, dur: Math.round(v.duration) }) : rej(new Error('Kunne ikke lage forhåndsvisning.')); }, 'image/jpeg', 0.82);
-      };
-    });
-  };
-  H.VID_MB = () => (window.Cloud && Cloud.on ? 50 : 3);
-  // Komprimerer en video i nettleseren til den er under grensen. Bruker Mediabunny (WebCodecs).
-  // Lastes bare inn når noen faktisk laster opp en video som er for stor.
-  // o.max er grensen i byte (standard er grensen for porteføljen), o.minBr er laveste bitrate vi godtar.
-  // o.overlay(w, h) gir et lag (canvas) som tegnes oppå hvert bilde i videoen, for eksempel et vannmerke.
-  // Med overlay lages videoen alltid på nytt, også når den er liten nok. o.long og o.maxBr begrenser størrelse og kvalitet.
-  H.fitVideo = async (file, onProgress, o = {}) => {
-    const max = o.max || H.VID_MB() * 1048576, mbTxt = Math.round(max / 1048576), minBr = o.minBr || 350000;
-    if (file.size <= max && !o.overlay) return file;
-    if (!window.VideoEncoder) throw new Error(o.overlay ? 'Denne nettleseren kan ikke legge vannmerke på video.' : 'Videoen er over ' + mbTxt + ' MB, og denne nettleseren kan ikke gjøre den mindre. Prøv Chrome, Edge eller Safari, eller korte ned videoen.');
-    const MB = await import(new URL('js/vendor/mediabunny-1.61.4.min.mjs', document.baseURI).href);
-    const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(file) });
-    const vt = await input.getPrimaryVideoTrack();
-    if (!vt) throw new Error('Fant ingen video i filen.');
-    const dur = await input.computeDuration();
-    const audioBr = 96000, dw = vt.displayWidth, dh = vt.displayHeight;
-    // Sikter på 88 % av grensen. Blir filen likevel for stor, prøver den igjen med lavere kvalitet.
-    let vbr = Math.min(o.maxBr || 6e6, Math.floor((max * 0.88 * 8) / Math.max(1, dur) - audioBr));
-    if (vbr < minBr) throw new Error(`Videoen er for lang til å bli under ${mbTxt} MB i god kvalitet. Korte den ned til under ${Math.floor((max * 0.88 * 8) / (minBr + 100000) / 60)} minutter.`);
-    for (let round = 0; round < 3; round++) {
-      const long = Math.min(o.long || 1920, vbr > 3.5e6 ? 1920 : vbr > 1.6e6 ? 1280 : vbr > 800000 ? 960 : 640);
-      const k = Math.min(1, long / Math.max(dw, dh));
-      const width = Math.round((dw * k) / 2) * 2, height = Math.round((dh * k) / 2) * 2;
-      const src = round ? new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(file) }) : input;
-      const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
-      const video = { width, height, fit: 'fill', bitrate: vbr };
-      if (o.overlay) {
-        // Tegner hvert bilde på et lerret og legger laget oppå. Laget lages bare én gang.
-        const lay = o.overlay(width, height), cv = document.createElement('canvas'); cv.width = width; cv.height = height;
-        const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
-        Object.assign(video, { forceTranscode: true, processedWidth: width, processedHeight: height, process: (s) => { s.drawWithFit(g, { fit: 'fill' }); g.drawImage(lay, 0, 0); return cv; } });
-      }
-      const conv = await MB.Conversion.init({ input: src, output, video, audio: { bitrate: audioBr }, showWarnings: false });
-      if (!conv.isValid) throw new Error('Nettleseren kan ikke komprimere denne videoen. Prøv å eksportere den som MP4 og last opp igjen.');
-      if (onProgress) conv.onProgress = (p) => onProgress(Math.min(99, Math.round((round * 100 + p * 100) / (round + 1))));
-      await conv.execute();
-      const out = new Blob([output.target.buffer], { type: 'video/mp4' });
-      if (out.size <= max) { if (onProgress) onProgress(100); return out; }
-      vbr = Math.floor(vbr * ((max * 0.8) / out.size));
-      if (vbr < minBr * 0.7) break;
-    }
-    throw new Error(`Klarte ikke å få videoen under ${mbTxt} MB. Korte den ned og prøv igjen.`);
-  };
   // Innlegg på Utforsk. Uten database lagres de bare i nettleseren. cloud.js bytter til Supabase.
   H.addPost = async (p) => { S.posts = S.posts || []; S.posts.unshift(Object.assign({}, p, { id: H.uid(), fid: S.profile.id, at: Date.now() })); H.save(); };
   H.removePost = async (id) => { S.posts = (S.posts || []).filter((x) => x.id !== id); H.save(); };
@@ -305,138 +218,6 @@
     comment: async (id, text) => { S.comments = S.comments || {}; const c = { id: H.uid(), name: (S.user && S.user.name) || 'Deg', text, at: Date.now(), mine: true }; (S.comments[id] = S.comments[id] || []).push(c); H.save(); return c; },
     uncomment: async (id, cid) => { S.comments = S.comments || {}; S.comments[id] = (S.comments[id] || []).filter((c) => c.id !== cid); H.save(); }
   };
-  // Redigering av profilbilde: dra for å flytte, zoom med glidebryter, hjul eller to fingre, roter 90 grader.
-  // Gir tilbake et kvadratisk bilde (512 x 512) eller null hvis brukeren avbryter.
-  // Beskjær et bilde. o.aspect er bredde/høyde (1 = kvadrat), o.round viser sirkel (profilbilde).
-  H.cropImage = (file, o = {}) => new Promise((resolve) => {
-    const A = o.aspect || 1, ROUND = o.round !== false && A === 1 && !o.aspect;
-    const OUTW = o.outW || 512, OUTH = Math.round(OUTW / A);
-    const TITLE = o.title || 'Juster profilbildet';
-    const finish = (val) => { dlg.close(200); resolve(val); };
-    const dlg = H.dialog({ label: TITLE, onEsc: () => finish(null) }), wrap = dlg.el;
-    wrap.innerHTML = `<div class="crop-box"${A > 1 ? ' style="width:min(680px,100%)"' : ''}>
-        <div class="row" style="justify-content:space-between"><b style="font-size:17px">${H.esc(TITLE)}</b><button type="button" class="ibtn" data-c="cancel" aria-label="Avbryt">${H.icon('close', 18, 2)}</button></div>
-        <p class="hint">${H.esc(o.hint || 'Dra bildet for å flytte det. Zoom slik at ansiktet ditt fyller sirkelen.')}</p>
-        <div class="crop-view${ROUND ? ' round' : ''}" style="aspect-ratio:${A}" tabindex="0" aria-label="Bildeutsnitt. Bruk piltastene for å flytte og pluss eller minus for å zoome."><img alt="" draggable="false"></div>
-        <div class="row" style="gap:12px;flex-wrap:nowrap"><span aria-hidden="true">${H.icon('search', 16)}</span><label class="sr" for="cropZoom">Zoom</label><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" class="crop-range"><button type="button" class="ibtn" data-c="rotate" aria-label="Roter 90 grader" title="Roter">${H.icon('rotate', 18)}</button></div>
-        <div class="row" style="justify-content:flex-end"><button type="button" class="btn soft" data-c="cancel">Avbryt</button><button type="button" class="btn primary" data-c="save">Bruk bildet</button></div>
-      </div>`;
-    dlg.show();
-    const view = wrap.querySelector('.crop-view'), img = view.querySelector('img'), zoomEl = wrap.querySelector('#cropZoom');
-    let src = null, iw = 0, ih = 0, V = 0, VH = 0, base = 1, zoom = 1, x = 0, y = 0;
-    const clamp = () => {
-      const s = base * zoom, mx = Math.max(0, (iw * s - V) / 2), my = Math.max(0, (ih * s - VH) / 2);
-      x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y));
-    };
-    const draw = () => {
-      clamp(); const s = base * zoom;
-      img.style.width = iw + 'px'; img.style.height = ih + 'px';
-      img.style.transform = `translate(${x - (iw * s) / 2}px, ${y - (ih * s) / 2}px) scale(${s})`;
-      zoomEl.value = zoom;
-    };
-    const setSource = (canvasOrImg) => {
-      src = canvasOrImg; iw = src.width || src.naturalWidth; ih = src.height || src.naturalHeight;
-      V = view.clientWidth; VH = view.clientHeight; base = Math.max(V / iw, VH / ih); zoom = 1; x = 0; y = 0;
-      img.src = src.toDataURL ? src.toDataURL('image/jpeg', 0.92) : src.src;
-      draw();
-    };
-    const load = new Image();
-    let rot = 0;
-    const rotate = () => {
-      const cv = document.createElement('canvas'); cv.width = ih; cv.height = iw;
-      const g = cv.getContext('2d'); g.translate(ih, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0); setSource(cv); rot = (rot + 1) % 4;
-    };
-    // o.state gjenoppretter et tidligere utsnitt, så du kan justere bildet uten å laste det opp på nytt
-    load.onload = () => {
-      setSource(load);
-      const st = o.state;
-      if (st) { for (let i = 0; i < (st.rot || 0); i++) rotate(); zoom = Math.min(4, Math.max(1, st.zoom || 1)); x = (st.rx || 0) * V; y = (st.ry || 0) * VH; draw(); }
-    };
-    load.onerror = () => { H.toast('Kunne ikke lese bildet. Prøv JPG eller PNG.'); finish(null); };
-    load.src = URL.createObjectURL(file);
-    const setZoom = (z, cx = 0, cy = 0) => {
-      const nz = Math.min(4, Math.max(1, z)), k = nz / zoom;
-      x = cx + (x - cx) * k; y = cy + (y - cy) * k; zoom = nz; draw();
-    };
-    // Dra og klyp
-    const pts = new Map(); let pinch = 0;
-    view.addEventListener('pointerdown', (e) => { view.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
-    view.addEventListener('pointermove', (e) => {
-      if (!pts.has(e.pointerId)) return;
-      const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) setZoom(zoom * (d / pinch)); pinch = d; return; }
-      x += e.clientX - prev[0]; y += e.clientY - prev[1]; draw();
-    });
-    const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; };
-    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
-    view.addEventListener('wheel', (e) => { e.preventDefault(); const r = view.getBoundingClientRect(); setZoom(zoom * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left - V / 2, e.clientY - r.top - VH / 2); }, { passive: false });
-    view.addEventListener('keydown', (e) => {
-      const m = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
-      if (m) { e.preventDefault(); x += m[0]; y += m[1]; draw(); }
-      if (e.key === '+' || e.key === '=') setZoom(zoom + 0.1);
-      if (e.key === '-') setZoom(zoom - 0.1);
-    });
-    zoomEl.addEventListener('input', () => setZoom(+zoomEl.value));
-    wrap.addEventListener('click', (e) => {
-      const c = e.target.closest('[data-c]'); if (!c) { if (e.target === wrap) finish(null); return; }
-      if (c.dataset.c === 'cancel') finish(null);
-      if (c.dataset.c === 'rotate' && src) rotate();
-      if (c.dataset.c === 'save' && src) {
-        const cv = document.createElement('canvas'); cv.width = OUTW; cv.height = OUTH;
-        const g = cv.getContext('2d'), k = OUTW / V, s = base * zoom * k;
-        g.fillStyle = '#fff'; g.fillRect(0, 0, OUTW, OUTH);
-        g.translate(OUTW / 2 + x * k, OUTH / 2 + y * k); g.scale(s, s);
-        g.imageSmoothingQuality = 'high'; g.drawImage(H.shrink(src, iw, ih, s), -iw / 2, -ih / 2, iw, ih);
-        const state = { zoom, rx: x / V, ry: y / VH, rot };
-        const done = (b) => { if (b) b.cropState = state; finish(b); };
-        cv.toBlob((b) => (b && b.type === 'image/webp' ? done(b) : cv.toBlob(done, 'image/jpeg', 0.88)), 'image/webp', 0.88);
-      }
-    });
-    setTimeout(() => view.focus(), 50);
-  });
-  H.photoNote = 'Profilbildet skal være et tydelig bilde av deg selv, der ansiktet ditt synes. Ikke bruk logo, tegning, kjæledyr eller bilder av arbeid du har gjort. Da vet kundene hvem de møter.';
-  H.photoPicker = (who) => `<div class="photo-pick">
-      ${H.avatar(who, 88)}
-      <div class="stack grow" style="gap:8px">
-        <b style="font-size:15px">Profilbilde</b>
-        <p class="hint">${H.photoNote}</p>
-        <label class="check"><input type="checkbox" id="photoOk"> <span>Bildet er av meg</span></label>
-        <div class="row"><label class="btn soft sm" for="photoFile" id="photoBtn">${who.photo ? 'Bytt bilde' : 'Last opp bilde'}</label><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" class="sr">${who.photo && who.photoSrc ? '<button type="button" class="btn soft sm" data-a="photoEdit">Juster bildet</button>' : ''}${who.photo ? '<button type="button" class="btn link small" data-a="photoRemove">Fjern bildet</button>' : ''}</div>
-        <span class="err-text" id="photoErr" role="alert"></span>
-      </div>
-    </div>`;
-  // Lagrer et nytt utsnitt av profilbildet. src er originalen (ny ved opplasting, samme ved justering).
-  H.setPhoto = async (blob, src) => {
-    const url = await H.storeImage('avatar', blob);
-    const old = S.user && S.user.photo, oldSrc = S.user && S.user.photoSrc;
-    if (S.user) Object.assign(S.user, { photo: url, photoSrc: src, photoCrop: blob.cropState || null });
-    if (S.profile) S.profile.photo = url;
-    H.save(); H.dropImage(old); if (oldSrc && oldSrc !== src) H.dropImage(oldSrc); H.mountHeader();
-    if (H.savePhotoMeta) H.savePhotoMeta(src, blob.cropState || null);
-  };
-  H.photoEditDone = null;
-  H.bindPhotoPicker = (done) => {
-    H.photoEditDone = done;
-    const inp = document.getElementById('photoFile'); if (!inp) return;
-    const err = (t) => { document.getElementById('photoErr').textContent = t; };
-    inp.addEventListener('click', (e) => { if (!document.getElementById('photoOk').checked) { e.preventDefault(); err('Kryss av for at bildet er av deg før du laster opp.'); } });
-    inp.addEventListener('change', async () => {
-      const file = inp.files[0]; inp.value = ''; if (!file) return;
-      if (!document.getElementById('photoOk').checked) { err('Kryss av for at bildet er av deg før du laster opp.'); return; }
-      const btn = document.getElementById('photoBtn');
-      try {
-        if (!/^image\//.test(file.type)) throw new Error('Velg en bildefil (JPG, PNG eller WebP).');
-        btn.textContent = 'Juster bildet …';
-        const blob = await H.cropImage(file);
-        if (!blob) { btn.textContent = S.user && S.user.photo ? 'Bytt bilde' : 'Last opp bilde'; return; }
-        btn.textContent = 'Laster opp …';
-        // Originalen lagres også, så bildet kan justeres senere uten ny opplasting
-        const orig = await H.resizeImage(file, 1600);
-        await H.setPhoto(blob, await H.storeImage('avatar-src', orig.blob));
-        H.toast('Profilbildet er oppdatert'); done && done();
-      } catch (e) { err(e.message || 'Kunne ikke laste opp bildet.'); btn.textContent = 'Last opp bilde'; }
-    });
-  };
   // Merket for bekreftet identitet vises ikke før innlogging med BankID er på plass.
   H.verified = () => '';
   // Hvem kunden handler med: næringsdrivende (forbrukerreglene gjelder) eller privatperson. Frilanseren oppgir det selv i profilen.
@@ -447,14 +228,14 @@
 
   // Bla gjennom porteføljen rett fra kortet. Med et fagfelt valgt vises bare bilder fra det fagfeltet.
   // Ellers kortbildet (eller bakgrunnsbildet) først, så hele porteføljen.
-  H.carousel = (f, cat) => {
+  H.carousel = (f, cat, nr) => {
     const pfl = f.portfolio || [];
     const inCat = cat && cat !== 'alle' ? pfl.filter((x) => (x.cat || f.cat) === cat) : [];
     const lead = f.cardImg || f.coverImg;
     const imgs = (inCat.length ? inCat : [].concat(lead ? [lead] : [], pfl)).slice(0, 8);
     if (!imgs.length || (imgs.length < 2 && !inCat.length)) return '';
     return `<div class="fc-car">
-      <a class="fc-track" href="frilanser?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="${H.imgAlt(f, x)}" loading="lazy" draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
+      <a class="fc-track" href="frilanser?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x, i) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="${H.imgAlt(f, x)}" ${H.imgLoad(i ? undefined : nr)} draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
       ${imgs.length > 1 ? `<button class="fc-nav prev" data-a="car" data-v="-1" aria-label="Forrige bilde" hidden>${H.icon('back', 16, 2.2)}</button>
       <button class="fc-nav next" data-a="car" data-v="1" aria-label="Neste bilde">${H.icon('back', 16, 2.2)}</button>
       <span class="fc-dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span>` : ''}</div>`;
@@ -463,7 +244,7 @@
     const saved = S.saved.includes(f.id);
     const inCmp = S.cmp.includes(f.id);
     return `<article class="fcard">
-      ${H.carousel(f, opts.cat) || H.ph(f, 'card', '', 'a', `href="frilanser?id=${f.id}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}"`)}
+      ${H.carousel(f, opts.cat, opts.nr) || H.ph(f, 'card', '', 'a', `href="frilanser?id=${f.id}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}"`, '', false, opts.nr)}
       <button class="ibtn heart" data-a="save" data-v="${f.id}" aria-pressed="${saved}" aria-label="${saved ? 'Fjern fra lagrede' : 'Lagre'} ${H.esc(f.name)}" style="color:${saved ? 'var(--like)' : 'var(--fg)'}">${H.icon('heart', 18, 1.8, saved ? 'currentColor' : 'none')}</button>
       ${opts.cmp ? `<button class="cmp" data-a="cmp" data-v="${f.id}" aria-pressed="${inCmp}">${H.icon(inCmp ? 'check' : 'plus', 13, 2.4)} Sammenlign</button>` : ''}
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><a href="frilanser?id=${f.id}" class="t"><span class="tn">${H.esc(f.name)}</span>${H.verified(f)}</a>${f.reviews > 0 ? `<span class="rate">${H.rate(f)}</span>` : ''}</div>
@@ -493,7 +274,7 @@
   H.fagfelt = (kats) => {
     const treff = (f) => kats.find((k) => H.inCat(f, k));
     const list = H.all().filter(treff);
-    document.getElementById('ffCards').innerHTML = list.map((f) => H.fCard(f, { cat: treff(f) })).join('')
+    document.getElementById('ffCards').innerHTML = list.map((f, nr) => H.fCard(f, { cat: treff(f), nr })).join('')
       || H.empty('Ingen frilansere her akkurat nå', 'Legg ut oppdraget, så kan frilansere sende deg tilbud.', `<a class="btn primary sm" href="ny-annonse?kat=${kats[0]}">Legg ut oppdrag</a>`, true);
     const pris = list.map((f) => +f.from).filter((n) => n > 0);
     const min = Math.min(...pris), max = Math.max(...pris);
@@ -668,43 +449,6 @@
   H.cancelRule = `Gratis til og med ${H.CANCEL_FREE} dager før avtalt dato. Fra ${H.CANCEL_FREE - 1} til ${H.CANCEL_HALF} dager før får du 50 % tilbake. Senere enn det får du ikke noe tilbake.`;
   H.usageTxt = (u) => (u === 'k' ? 'Kommersiell bruk' : 'Privat bruk');
   H.usageHint = (u) => (u === 'k' ? 'Du kan bruke bildene fritt, også i reklame og annen næringsvirksomhet.' : 'Du kan lagre, skrive ut og dele bildene privat, også i egne sosiale medier. Ikke til reklame eller videresalg.');
-  // Versjon 2 av avtalen (fra november 2026). Bestillinger fra før har versjon 1 og beholder teksten de ble booket med.
-  H.contractSections = (c) => {
-    if (+c.v !== 2) return H.contractSectionsV1(c);
-    const e = H.esc, price = +c.price || 0, fee = Math.round(price * H.FEE), dd = +c.delD;
-    const fn = e(c.freelancerName || 'Frilanseren'), cn = e(c.customerName || 'Kunden');
-    const seller = c.seller === 'naering' ? `${fn} er næringsdrivende${c.orgnr ? ' (org.nr. ' + e(c.orgnr) + ')' : ''}${c.mva ? ' og registrert i Merverdiavgiftsregisteret' : ''}.` : c.seller === 'privat' ? `${fn} selger som privatperson. Da gjelder ikke forbrukerlovene, som angrerettloven, for denne avtalen.` : `${fn} har ikke oppgitt om hen er næringsdrivende eller privatperson.`;
-    const consumer = c.seller !== 'privat';
-    return [
-      ['1. Parter', `Avtalen gjelder mellom ${cn} (kunden) og ${fn} (frilanseren). ${seller} Freelio formidler oppdraget, men er ikke part i avtalen. Betalingen tas imot og holdes av Freelios betalingspartner på vegne av frilanseren. Freelio holder ikke pengene selv, men gir betalingspartneren beskjed om når de skal betales ut eller tilbake etter denne avtalen.`],
-      ['2. Oppdraget', `${e(c.title)}${c.desc ? ': ' + e(c.desc) : ''}. Dato: ${e(c.date || 'etter avtale')}. Sted: ${e(c.place || 'etter avtale')}. Pris: ${H.kr(price)}. Det er totalprisen${c.mva ? ', inkludert merverdiavgift' : ''}, med alle kostnadene frilanseren har.`],
-      ['3. Betaling og utbetaling', `Kunden betaler hele beløpet ved booking. Beløpet holdes av betalingspartneren og utbetales til frilanseren når kunden har godkjent leveransen. Har kunden verken godkjent eller meldt fra om feil innen ${H.APPROVE_DAYS} dager etter levering, betales beløpet ut. Fristen på ${H.APPROVE_DAYS} dager styrer bare når pengene betales ut. Kunden kan fortsatt reklamere til frilanseren etter vanlige regler etterpå. Frilanseren får ${H.kr(price - fee)} etter Freelios avgift på 5 %. Betaling utenom Freelio er ikke tillatt.`],
-      ['4. Levering', `Frilanseren leverer filene i Freelio${Number.isFinite(dd) ? `, normalt innen ${dd} ${dd === 1 ? 'dag' : 'dager'} etter oppdraget` : ''}. Er leveransen mer enn ${H.LATE_DAYS} dager forsinket uten at partene har avtalt noe annet, kan kunden heve avtalen og få hele beløpet tilbake. Frilanseren tar sikkerhetskopi av opptakene og har ansvaret for dem til leveransen er godkjent. Før godkjenning ser kunden bare forhåndsvisninger med vannmerke. Originalene låses opp når kunden godkjenner, og ligger i Freelio i minst ${H.KEEP_DAYS} dager etter det. Kunden bør laste dem ned og ta egen kopi.`],
-      ['5. Eierskap og rettigheter', `Frilanseren har opphavsretten til materialet fra oppdraget. Frem til kunden har godkjent leveransen, har kunden ikke rett til å bruke, kopiere, dele eller publisere noe av materialet, heller ikke forhåndsvisningene. Når kunden godkjenner, får kunden en tidsubegrenset rett til ${c.usage === 'k' ? 'å bruke, redigere og publisere de leverte filene, også kommersielt' : 'privat bruk av de leverte filene: lagre, skrive ut og dele dem med familie og venner og i egne sosiale medier. Bruk i reklame, videresalg og annen næringsvirksomhet krever egen avtale med frilanseren'}. Frilanseren beholder retten til å bli navngitt der det er naturlig. ${c.portfolio ? 'Kunden har sagt ja til at frilanseren kan vise utvalgte bilder fra oppdraget i porteføljen sin, på Freelio og i egne kanaler. Frilanseren har ansvaret for at personer som kan kjennes igjen på bildene, har samtykket før de vises. Kunden kan trekke samtykket ved å si fra til frilanseren.' : 'Frilanseren kan ikke vise materialet i portefølje eller markedsføring uten skriftlig samtykke fra kunden.'}`],
-      ['6. Feil og retting', `Er leveransen ikke som avtalt, melder kunden fra i Freelio innen ${H.APPROVE_DAYS} dager etter levering og beskriver hva som er feil. Frilanseren har da ${H.FIX_DAYS} dager på å rette opp og levere på nytt. Leverer ikke frilanseren innen fristen, eller er kunden fortsatt ikke fornøyd etter ${H.MAX_DISPUTES} runder, kan saken sendes til Freelio. Frilanseren kan også sende saken til Freelio hvis hen mener leveransen er som avtalt. Da stopper all utbetaling. Freelio ser på avtalen, leveransen og meldingene i Freelio, hører begge parter og avgjør normalt innen ${H.CASE_DAYS} dager hvordan beløpet som holdes, skal fordeles. Avgjørelsen gjelder bare beløpet som holdes, og hindrer ingen av partene i å gå videre etter punkt 10.${consumer ? ' Kundens rett til å reklamere etter loven gjelder uansett.' : ''}`],
-      ['7. Avbestilling og avlysning', `Kunden kan avbestille før leveransen er sendt og før avtalt dato: gratis til og med ${H.CANCEL_FREE} dager før avtalt dato, med 50 % tilbake fra ${H.CANCEL_FREE - 1} til ${H.CANCEL_HALF} dager før, og uten refusjon senere enn det. Etter avtalt dato kan oppdraget ikke avbestilles. Har oppdraget ingen fast dato, er avbestilling gratis til frilanseren har godtatt avtalen, og gir 50 % tilbake etter det. ${consumer ? `Er kunden forbruker, har kunden i tillegg ${H.REGRET_DAYS} dagers angrerett fra booking, se brukervilkårene. ${c.early ? 'Kunden har bedt om at oppdraget kan starte før angrefristen er ute. Angreretten faller da bort når oppdraget er fullført. Angrer kunden før det, betaler kunden for den delen som er utført.' : 'Innenfor angrefristen får kunden hele beløpet tilbake.'} ` : ''}Avlyser frilanseren, får kunden hele beløpet tilbake. Frilanseren skal si fra så tidlig som mulig og hjelpe kunden med å finne en erstatter. Skyldes avlysningen sykdom eller forhold frilanseren ikke rår over, har kunden ikke krav på mer enn refusjonen. Avlyser frilanseren uten slik grunn, kan kunden kreve erstatning for dokumenterte merkostnader etter vanlige regler.`],
-      ['8. Tilleggsvilkår', `${c.fTerms ? `Frilanserens egne vilkår:<blockquote>${e(c.fTerms)}</blockquote>` : 'Frilanseren har ingen egne vilkår. '}${c.cTerms ? `Kundens tillegg:<blockquote>${e(c.cTerms)}</blockquote>` : 'Kunden har ikke lagt til noe. '}Tilleggsvilkårene gjelder i tillegg til denne avtalen. Ved motstrid gjelder denne avtalen for betaling, utbetaling, avbestilling, reklamasjon og rettigheter.`],
-      ['9. Når avtalen gjelder', 'Kunden godtar avtalen ved booking. Frilanseren godtar den før arbeidet leveres, og kan ikke sende leveransen uten å ha godtatt. Avtalen, datoen og stedet kan ikke endres etter booking. Freelio lagrer når hver av partene godtok. Begge finner avtalen under bestillingen og kan lagre den som PDF.'],
-      ['10. Uenighet', 'Partene skal først prøve å løse uenighet i meldingene i Freelio. Forbrukere kan få hjelp til mekling hos Forbrukerrådet. Norsk lov gjelder. En forbruker kan alltid reise sak ved domstolen der hen bor.']
-    ];
-  };
-  H.contractSectionsV1 = (c) => {
-    const e = H.esc, price = +c.price || 0, fee = Math.round(price * H.FEE), dd = +c.delD;
-    const fn = e(c.freelancerName || 'Frilanseren'), cn = e(c.customerName || 'Kunden');
-    return [
-      ['1. Parter', `Avtalen gjelder mellom ${cn} (kunden) og ${fn} (frilanseren). Freelio formidler oppdraget og holder betalingen, men er ikke part i avtalen.`],
-      ['2. Oppdraget', `${e(c.title)}${c.desc ? ': ' + e(c.desc) : ''}. Dato: ${e(c.date || 'etter avtale')}. Sted: ${e(c.place || 'etter avtale')}. Pris: ${H.kr(price)}, med alle kostnadene frilanseren har.`],
-      ['3. Betaling og utbetaling', `Kunden betaler hele beløpet ved booking. Beløpet holdes av betalingspartneren og utbetales til frilanseren først når kunden har godkjent leveransen. Har kunden verken godkjent eller meldt fra om feil innen ${H.APPROVE_DAYS} dager etter levering, regnes leveransen som godkjent. Frilanseren får ${H.kr(price - fee)} etter Freelios avgift på 5 %. Betaling utenom Freelio er ikke tillatt.`],
-      ['4. Levering', `Frilanseren leverer filene i Freelio${Number.isFinite(dd) ? `, normalt innen ${dd} ${dd === 1 ? 'dag' : 'dager'} etter oppdraget` : ''}. Før godkjenning ser kunden bare forhåndsvisninger med vannmerke. Originalene låses opp når kunden godkjenner.`],
-      ['5. Eierskap og rettigheter', `Frilanseren eier alt materiale fra oppdraget, og alle rettigheter til det, frem til kunden har godkjent leveransen. Før det har kunden ikke rett til å bruke, kopiere, dele eller publisere noe av materialet, heller ikke forhåndsvisningene. Når kunden godkjenner, får kunden full og tidsubegrenset rett til å bruke, redigere og publisere de leverte filene, også kommersielt. Frilanseren beholder retten til å bli navngitt der det er naturlig, og kan vise materialet i egen portefølje, med mindre noe annet står i tilleggsvilkårene.`],
-      ['6. Feil og retting', `Er leveransen ikke som avtalt, melder kunden fra i Freelio innen ${H.APPROVE_DAYS} dager etter levering og beskriver hva som er feil. Frilanseren har da ${H.FIX_DAYS} dager på å rette opp og levere på nytt. Kunden kan melde fra om feil høyst ${H.MAX_DISPUTES} ganger. Blir partene ikke enige, avgjør Freelio hvordan beløpet fordeles, basert på avtalen og meldingene i Freelio.`],
-      ['7. Avbestilling og avlysning', 'Kunden kan avbestille før leveransen er sendt: gratis frem til 7 dager før avtalt dato, og med 50 % tilbake etter det. Avlyser frilanseren, får kunden hele beløpet tilbake. Når leveransen er sendt, kan oppdraget ikke avbestilles, bare reklameres etter punkt 6.'],
-      ['8. Tilleggsvilkår', `${c.fTerms ? `Frilanserens egne vilkår:<blockquote>${e(c.fTerms)}</blockquote>` : 'Frilanseren har ingen egne vilkår. '}${c.cTerms ? `Kundens tillegg:<blockquote>${e(c.cTerms)}</blockquote>` : 'Kunden har ikke lagt til noe. '}Tilleggsvilkårene gjelder i tillegg til denne avtalen. Ved motstrid gjelder denne avtalen for betaling, utbetaling, avbestilling og reklamasjon.`],
-      ['9. Når avtalen gjelder', 'Kunden godtar avtalen ved booking. Frilanseren godtar den før arbeidet leveres, og kan ikke sende leveransen uten å ha godtatt. Avtalen kan ikke endres etter booking. Freelio lagrer når hver av partene godtok.'],
-      ['10. Uenighet', 'Partene skal først prøve å løse uenighet i meldingene i Freelio. Partene kan i tillegg bruke Forbrukerrådet eller domstolene. Norsk lov gjelder.']
-    ];
-  };
-  H.contractHTML = (c) => H.contractSections(c).map(([t, b]) => `<section class="ctr-sec"><h3>${t}</h3><p>${b}</p></section>`).join('');
   H.when = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ' kl.'); };
   // Har bestillingen en avtale som frilanseren ikke har godtatt ennå? (Bestillinger fra før avtalen fantes, har ingen.)
   H.needsAccept = (o) => !!(o && o.contract && typeof o.contract === 'object' && !o.contract.freelancerAt && ['paid', 'dispute'].includes(o.status));
@@ -736,36 +480,6 @@
     if (!auto) { H.save(); onChange && onChange('sent'); return; }
     H.save(); onChange && onChange('typing');
     setTimeout(() => { S.threads[fid].push({ who: 'them', text: reply, at: Date.now() }); H.save(); onChange && onChange('reply'); H.mountHeader(); }, 1300);
-  };
-
-  /* ---------- assistent ---------- */
-  H.ANSWERS = {
-    'Hva bør jeg se etter i en fotograf?': { text: 'Se etter dette:\n\n1. Hele serier, ikke bare de beste bildene. Be om et fullt galleri fra en lignende jobb.\n2. Bilder i samme lys som ditt oppdrag. Vinterstid betyr lite dagslys.\n3. Lik stil i redigeringen gjennom hele serien.\n4. Hvor mye du får levert, og når.\n5. Hvem som eier rettighetene til bildene.\n\nI Sammenlign ser du leveringstid, svartid og pris side om side.', act: ['sammenlign', 'Åpne sammenligning'] },
-    // Prisene regnes ut fra pakkene til frilanserne som ligger på Freelio nå
-    get 'Hva er en vanlig pris?'() { return { text: H.priceAnswer() }; },
-    'Hva bør jeg spørre om før jeg booker?': { text: 'Gode spørsmål:\n\n· Har du reserveutstyr?\n· Hva skjer hvis du blir syk?\n· Kan jeg se en hel jobb du har gjort?\n· Er reise inkludert?\n· Hvor mange runder med endringer får jeg?' },
-    'Hvordan fungerer trygg betaling?': { text: 'Du betaler når du booker. Pengene holdes av betalingspartneren vår, og frilanseren får dem først når du har godkjent leveransen.\n\nDu har 5 dager på å se over. Er noe feil, melder du fra, og pengene holdes til saken er løst. Svarer du ikke, betales pengene ut. Du kan fortsatt reklamere til frilanseren etter vanlige regler.\n\nFreelio tar 5 % av beløpet fra frilanseren.', act: ['slik-fungerer-det#betaling', 'Les mer om betaling'] },
-    'Skriv annonsen for meg': { text: 'Her er et forslag for et bryllup i Bærum. Du kan endre alt før du publiserer.', act: ['ny-annonse?eksempel=1', 'Åpne utfylt annonse'] }
-  };
-  H.priceAnswer = () => {
-    const rows = HDATA.CATS.map((c) => {
-      const prices = H.all().filter((f) => f.demo === false && H.inCat(f, c.id)).map((f) => +f.from).filter((n) => n > 0);
-      return prices.length ? `${c.name}: fra ${H.kr(Math.min(...prices))}${prices.length > 1 ? ' til ' + H.kr(Math.max(...prices)) : ''} (${prices.length} ${prices.length === 1 ? 'frilanser' : 'frilansere'})` : '';
-    }).filter(Boolean);
-    const tip = 'Sett maks budsjett litt over det du helst vil betale. Da får du flere tilbud å velge mellom.';
-    return rows.length ? 'Laveste pakkepris hos frilanserne på Freelio akkurat nå:\n\n' + rows.join('\n') + '\n\nPrisen avhenger av hvor lenge oppdraget varer og hva som er med. ' + tip : 'Det er for få frilansere på Freelio ennå til å si hva som er vanlig pris. Legg ut oppdraget med et maks budsjett, så ser du hva du får av tilbud.\n\n' + tip;
-  };
-  H.answer = (q) => {
-    if (H.ANSWERS[q]) return H.ANSWERS[q];
-    const t = q.toLowerCase();
-    if (/pris|koste|budsjett|dyrt/.test(t)) return H.ANSWERS['Hva er en vanlig pris?'];
-    if (/betal|penger|depositum|trygg|refus/.test(t)) return H.ANSWERS['Hvordan fungerer trygg betaling?'];
-    if (/annonse|skriv/.test(t)) return H.ANSWERS['Skriv annonsen for meg'];
-    if (/fotograf|foto|bilde/.test(t)) return H.ANSWERS['Hva bør jeg se etter i en fotograf?'];
-    if (/drone|luft/.test(t)) return { text: 'For dronefoto: spør om piloten har sertifikat (A1/A3 eller A2), om de har forsikring, og om området tillater flyging. Sjekk også at været er tatt med i avtalen.', act: ['sok?kat=drone', 'Se dronepiloter'] };
-    if (/bolig|eiendom|leilighet|hytte/.test(t)) return { text: 'For boligbilder: spør om leveringstid (48 timer er vanlig), antall bilder, og om dronebilder og kveldsbilder er med.', act: ['sok?kat=eiendom', 'Se eiendomsfotografer'] };
-    if (/film|video|reklame|reels|tiktok/.test(t)) return { text: 'For video: spør om lengde, format (16:9 eller 9:16), hvem som velger musikk, hvor mange runder med endringer du får, og om du får råfilene.', act: ['sok?kat=reklamefilm', 'Se videografer'] };
-    return { text: 'Fortell meg hva slags jobb det gjelder, når og hvor, så hjelper jeg deg å finne riktig person og skrive en tydelig annonse.' };
   };
 
   /* ---------- auth ---------- */
@@ -1172,17 +886,6 @@
       if ((fromHere || location.search) && history.length > 1) history.back();
       else H.go('./');
     },
-    photoEdit: async () => {
-      const src = S.user && S.user.photoSrc; if (!src) return;
-      try {
-        const file = await (await fetch(src)).blob();
-        const blob = await H.cropImage(file, { state: S.user.photoCrop });
-        if (!blob) return;
-        await H.setPhoto(blob, src);
-        H.toast('Profilbildet er oppdatert'); if (H.photoEditDone) H.photoEditDone();
-      } catch (e) { H.toast(e.message || 'Kunne ikke åpne bildet'); }
-    },
-    photoRemove: () => { const old = S.user && S.user.photo; H.dropImage(S.user && S.user.photoSrc); if (S.user) { S.user.photoSrc = null; S.user.photoCrop = null; } if (H.savePhotoMeta) H.savePhotoMeta(null, null); if (S.user) S.user.photo = null; if (S.profile) S.profile.photo = null; H.save(); H.dropImage(old); H.mountHeader(); H.toast('Profilbildet er fjernet'); H.rerender(); },
     hideBugbar: () => { try { localStorage.setItem('freelio:feilstripe', '1'); } catch (e) { /* privat modus */ } const b = document.querySelector('.bugbar'); if (b) b.remove(); },
     save: (v) => {
       const i = S.saved.indexOf(v);
@@ -1205,6 +908,11 @@
   };
   H.popIn = popIn;
   H.render = null;
+  // Tegner bare på nytt når innholdet er endret, så bilder og bla-posisjoner blir stående mens noen skriver i søket
+  const drawn = new WeakMap();
+  H.draw = (el, html) => { if (drawn.get(el) !== html) { drawn.set(el, html); el.innerHTML = html; } };
+  // Endrer adressen uten å laste siden, bare når den er en annen. Safari stopper sider som gjør det for ofte.
+  H.setUrl = (url) => { if (new URL(url, document.baseURI).href !== location.href) history.replaceState(null, '', url); };
   H.rerender = () => { if (H.render) H.render(); };
 
   const closeMenu = () => { const t = document.querySelector('.top.open'); if (!t) return; t.classList.remove('open'); const b = t.querySelector('.menu-btn'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = H.icon('menu', 20); };
