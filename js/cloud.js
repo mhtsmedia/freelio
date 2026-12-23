@@ -53,6 +53,18 @@
   const dateTxt = (iso) => new Date(iso).toLocaleDateString('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric' });
   // Antall nye feilmeldinger (bare admin får lese tabellen)
   const countBugs = async () => { const r = await sb.from('bug_reports').select('id', { count: 'exact', head: true }).eq('status', 'ny'); return r.error ? 0 : r.count || 0; };
+  // Henter alle radene i en liste. Supabase gir høyst 1000 om gangen, så lengre lister hentes i flere deler.
+  // make lager spørringen. Den må ha en fast rekkefølge, så ingen rader faller mellom to deler.
+  const PAGE = 1000;
+  const allRows = async (make) => {
+    let rows = [];
+    for (let from = 0; ; from += PAGE) {
+      const r = await make().range(from, from + PAGE - 1);
+      if (r.error) return r;
+      rows = rows.concat(r.data);
+      if (r.data.length < PAGE) return { data: rows, error: null };
+    }
+  };
   const must = (r) => { if (r.error) throw r.error; return r.data; };
   const pick = (o, keys) => { const r = {}; Object.keys(o).forEach((k) => { if (!keys.includes(k)) r[k] = o[k]; }); return r; };
   H.uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (crypto.getRandomValues(new Uint8Array(1))[0] & 15).toString(16)));
@@ -87,12 +99,12 @@
     C.uid = session ? session.user.id : null;
 
     const [fr, rv, jobs, posts, posters] = await Promise.all([
-      sb.from('freelancers').select('id,user_id,demo,published,data').order('created_at'),
+      allRows(() => sb.from('freelancers').select('id,user_id,demo,published,data').order('created_at').order('id')),
       // author_id og order_id hentes bare når du er logget inn (de trengs for å kjenne igjen og slette egne omtaler).
       // Uinnlogget får dem ikke, så interne id-er ikke lekkes til folk som skraper siden.
-      sb.from('reviews').select('id,freelancer_id,author_name,stars,text,job_label,created_at' + (C.uid ? ',author_id,order_id' : '')).order('created_at', { ascending: false }),
+      allRows(() => sb.from('reviews').select('id,freelancer_id,author_name,stars,text,job_label,created_at' + (C.uid ? ',author_id,order_id' : '')).order('created_at', { ascending: false }).order('id')),
       // owner_id (hvem som la ut oppdraget) hentes bare når du er logget inn, så det ikke lekkes til uinnlogget
-      sb.from('jobs').select('id,demo,status,data,created_at' + (C.uid ? ',owner_id' : '')).order('created_at', { ascending: false }),
+      allRows(() => sb.from('jobs').select('id,demo,status,data,created_at' + (C.uid ? ',owner_id' : '')).order('created_at', { ascending: false }).order('id')),
       sb.from('posts').select('id,freelancer_id,data,created_at').order('created_at', { ascending: false }).limit(300),
       // Hvem som har lagt ut hvert oppdrag (navn og bilde fra profilen). Mangler funksjonen, vises «Kunde på Freelio».
       sb.rpc('job_posters')
@@ -126,9 +138,10 @@
     if (C.uid) {
       const [prof, offers, orders, msgs, saved, fo, adm] = await Promise.all([
         sb.from('profiles').select('id,name,avatar_url,created_at').eq('id', C.uid).maybeSingle(),
-        sb.from('offers').select('*'),
-        sb.from('orders').select('*').order('created_at'),
-        sb.from('messages').select('*').order('created_at'),
+        allRows(() => sb.from('offers').select('job_id,freelancer_id,price,msg,visible_at,seen,created_at').order('created_at').order('id')),
+        allRows(() => sb.from('orders').select('id,customer_id,freelancer_id,job_id,status,title,price,reviewed,data,created_at').order('created_at').order('id')),
+        // Bare tid i rekkefølgen: meldinger som ble sendt samtidig, skal stå slik de ble lagret
+        allRows(() => sb.from('messages').select('customer_id,freelancer_id,sender,text,created_at,files').order('created_at')),
         sb.from('saved').select('freelancer_id'),
         sb.from('saved_folders').select('id,name,items,created_at').order('created_at'),
         // Admin kan fjerne andres annonser (database/admin.sql). Mangler funksjonen, er ingen admin.
@@ -410,7 +423,7 @@
       const out = Object.fromEntries(ids.map((id) => [id, { likes: 0, liked: false, comments: 0 }]));
       for (let i = 0; i < ids.length; i += 100) {
         const part = ids.slice(i, i + 100);
-        const [l, c] = await Promise.all([sb.from('post_likes').select('post_id,user_id').in('post_id', part), sb.from('post_comments').select('post_id').in('post_id', part)]);
+        const [l, c] = await Promise.all([allRows(() => sb.from('post_likes').select('post_id,user_id').in('post_id', part).order('post_id').order('user_id')), allRows(() => sb.from('post_comments').select('post_id').in('post_id', part).order('id'))]);
         if (l.error || c.error) { H.social.ready = false; return localSocial.stats(ids); }
         l.data.forEach((r) => { const o = out[r.post_id]; if (o) { o.likes++; if (r.user_id === C.uid) o.liked = true; } });
         c.data.forEach((r) => { const o = out[r.post_id]; if (o) o.comments++; });

@@ -127,7 +127,7 @@ async function loadAdmin() {
 }
 function drawAdmin() {
   const box = $('admin'); box.hidden = false;
-  const KIND = { bilde: ['bad', 'Meld bilde'], liten: ['acc', 'Småting'], 'virker-ikke': ['warn', 'Virker ikke'], stopper: ['bad', 'Stopper'] };
+  const KIND = { kontakt: ['acc', 'Kontakt'], bilde: ['bad', 'Meld bilde'], liten: ['acc', 'Småting'], 'virker-ikke': ['warn', 'Virker ikke'], stopper: ['bad', 'Stopper'] };
   const STATUS = { ny: ['new', 'Ny'], fikset: ['ok', 'Fikset'], avvist: ['', 'Avvist'] };
   const list = (reports || []).filter((r) => show === 'alle' || r.status === show);
   const count = (s) => (reports || []).filter((r) => s === 'alle' || r.status === s).length;
@@ -136,7 +136,7 @@ function drawAdmin() {
     <div class="seg" role="group" aria-label="Vis">${[['ny', 'Nye'], ['fikset', 'Fikset'], ['avvist', 'Avvist'], ['alle', 'Alle']].map(([k, t]) => `<button aria-pressed="${show === k}" data-a="bugShow" data-v="${k}">${t} (${count(k)})</button>`).join('')}</div>
     ${loadErr ? `<div class="banner bad">${H.esc(loadErr)}</div>` : !reports ? '<p class="muted">Henter …</p>' : !list.length ? '<p class="muted">Ingen her.</p>'
       : list.map((r) => `<div class="card stack" style="gap:8px">
-        <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px">${(([farge, navn]) => `<span class="pill ${farge}">${navn}</span>`)(r.info && r.info.skjema === 'kontakt' ? ['acc', 'Kontakt'] : KIND[r.kind] || ['', H.esc(r.kind)])}<span class="pill ${STATUS[r.status][0]}">${STATUS[r.status][1]}</span></span><span class="meta">${new Date(r.created_at).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
+        <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="pill ${KIND[r.kind] ? KIND[r.kind][0] : ''}">${KIND[r.kind] ? KIND[r.kind][1] : H.esc(r.kind)}</span><span class="pill ${STATUS[r.status][0]}">${STATUS[r.status][1]}</span></span><span class="meta">${new Date(r.created_at).toLocaleString('nb-NO', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
         <span style="white-space:pre-line;overflow-wrap:anywhere">${H.esc(r.what)}</span>
         ${r.expected ? `<span class="muted small" style="white-space:pre-line">Forventet: ${H.esc(r.expected)}</span>` : ''}
         <span class="meta">Side: ${link(r.page)}${/^\S+@\S+\.\S+$/.test(r.email) ? ` · <a href="mailto:${H.esc(r.email)}">${H.esc(r.email)}</a>` : ''}</span>
