@@ -110,7 +110,7 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:109px
 .fs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 16px}
 /* mens kortene hentes: grå flater med samme mål som kortene, så siden under ikke hopper */
 .fs-grid .cards{grid-template-columns:subgrid;gap:inherit}
-.fs-grid .cards > div{padding-bottom:70px}
+.fs-grid .cards > div{padding-bottom:74px}
 .fs-grid .sk-img{aspect-ratio:1/1}
 .fs-card{position:relative;min-width:0}
 .fs-card .ph{display:block;aspect-ratio:1/1;border-radius:var(--r-m);overflow:hidden}
