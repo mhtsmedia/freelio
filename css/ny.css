@@ -130,9 +130,13 @@ body[data-page="meldinger"] .inbox{flex:1;height:auto;min-height:0;margin:0;bord
 body[data-page="meldinger"] .threads{background:var(--bg2)}
 body[data-page="meldinger"] .thread-btn{background:transparent}
 body[data-page="meldinger"] .thread-btn[aria-current="true"]{background:var(--accent-soft)}
-body[data-page="meldinger"] .msgs{padding:24px clamp(16px,3vw,48px)}
-body[data-page="meldinger"] .composer{padding:12px clamp(12px,3vw,48px)}
-body[data-page="meldinger"] .convo-h{padding:12px clamp(16px,3vw,48px)}
+/* samme venstrekant på hode, meldinger, hurtigsvar og skrivefelt */
+body[data-page="meldinger"] .convo{--x:16px}
+@media (min-width:761px){body[data-page="meldinger"] .convo{--x:24px}}
+@media (min-width:1100px){body[data-page="meldinger"] .convo{--x:40px}}
+body[data-page="meldinger"] .msgs{padding:24px var(--x)}
+body[data-page="meldinger"] .convo > .chips.scroll{padding:8px var(--x)}
+body[data-page="meldinger"] :is(.composer,.convo-h){padding:12px var(--x)}
 .bubble{max-width:min(78%,680px)}
 
 /* toppmeny: Min side-meny på PC (som «Min FINN»), gruppert meny på mobil og nettbrett */
