@@ -623,10 +623,6 @@ body:has(.cmpbar:not([hidden])) .toast{bottom:calc(var(--toast-b,24px) + var(--c
 
 /* Lagre i mappe */
 .folder-box{width:min(440px,100%)}
-.review-box{width:min(480px,100%)}
-.review-box .sum dt{flex:none}
-.review-box .sum dd{margin:0;min-width:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
-.review-box .sum .tom dd{font-weight:400;color:var(--muted)}
 /* Varsel om nye oppdrag (js/varsler.js) */
 #alertcta[hidden],#alPlaceF[hidden]{display:none}
 .folder-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--bg);text-align:left;font-weight:600;color:var(--fg);transition:border-color .2s,background .2s}
