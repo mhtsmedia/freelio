@@ -27,6 +27,8 @@ Ny endring: lag en fil `ÅÅÅÅMMDDTTMMSS_navn.sql` i `supabase/migrations/`, l
 
 `database/opprydding.sql` (desember 2026) skal kjøres sist, siden de andre filene legger inn eldre utgaver av tilgangsreglene. Den gjør reglene raskere uten å endre hvem som ser hva, fjerner rettigheter som ikke brukes, og gir kontaktskjemaet sin egen type.
 
+`supabase/migrations/20261223214500_oppdragsbilder.sql` slår på referansebilder på oppdrag. Kunden kan legge ved høyst 5 bilder. De ligger i den private mappen `oppdrag`, bare innloggede ser dem, og de slettes sammen med annonsen. Kjør den før koden legges ut. Uten den får kunden beskjed om at bildene ikke kan lastes opp, men kan legge ut oppdraget uten.
+
 ### Automatiske sjekker
 
 GitHub kjører `.github/workflows/sjekk.yml` hver gang noe sendes inn. Den bruker ingen hemmeligheter og rører aldri den ekte databasen. Nettsiden har ikke TypeScript eller byggesteg, så dette er sjekkene i stedet:
@@ -36,6 +38,7 @@ node tools/sjekk-js.mjs                       All JavaScript kan leses, også ko
 python3 tools/seo-sjekk.py                    Titler, beskrivelser, lenker og sitemap
 node tools/test-database.mjs <mappe>          Migrasjoner, tilgangsregler og sikkerhetssjekk i en database i minnet
 node tools/test-oppdragsvarsel.mjs <mappe>    Varsel om nye oppdrag
+node tools/test-oppdragsbilder.mjs <mappe>    Hvem som kan se, laste opp og slette referansebilder på oppdrag
 ```
 
 `<mappe>` er en mappe med testdatabasen: `npm install --no-save --prefix <mappe> @electric-sql/pglite@0.6.4`.

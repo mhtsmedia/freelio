@@ -1,5 +1,5 @@
 /* Bilder og video som brukerne laster opp: krymping, utsnitt, profilbilde og komprimering av video.
-   Brukes på bli-frilanser.html, min-side.html, utforsk.html og bestilling.html. Lastes etter app.js, så de andre sidene slipper det.
+   Brukes på bli-frilanser.html, min-side.html, utforsk.html, bestilling.html og ny-annonse.html. Lastes etter app.js, så de andre sidene slipper det.
    H.storeImage og H.dropImage (lagring) ligger i app.js og cloud.js. */
 (function () {
   const H = window.H, S = H.S;

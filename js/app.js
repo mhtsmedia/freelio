@@ -222,6 +222,13 @@
   // Lagrer et bilde og gir tilbake en adresse. I demo-modus blir det en data-URL. cloud.js bytter til Supabase Storage.
   H.storeImage = (kind, blob) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
   H.dropImage = async () => {};
+  // Referansebilder på oppdrag. Oppdraget har en liste med navn (images), og bildene ligger i en privat mappe som bare
+  // innloggede ser (cloud.js). I demo-modus er navnet selve bildet. Listen kommer fra databasen, så den sjekkes før bruk.
+  H.JOB_IMAGES = 5;
+  H.jobImages = (j) => (Array.isArray(j.images) ? j.images : []).filter((n) => typeof n === 'string' && (H.isDemo() ? /^data:image\/(webp|jpeg);base64,/ : /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/).test(n)).slice(0, H.JOB_IMAGES);
+  H.storeJobImage = (jid, blob) => H.storeImage('oppdrag', blob);
+  H.jobImageUrls = async (j) => H.jobImages(j);
+  H.dropJobImages = async () => {};
   // Innlegg på Utforsk. Uten database lagres de bare i nettleseren. cloud.js bytter til Supabase.
   H.addPost = async (p) => { S.posts = S.posts || []; S.posts.unshift(Object.assign({}, p, { id: H.uid(), fid: S.profile.id, at: Date.now() })); H.save(); };
   H.removePost = async (id) => { S.posts = (S.posts || []).filter((x) => x.id !== id); H.save(); };

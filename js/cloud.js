@@ -245,7 +245,8 @@
       if (!snap.jobs[j.id]) must(await sb.from('jobs').insert(row));
       else if (snap.jobs[j.id] !== next.jobs[j.id]) must(await sb.from('jobs').update({ status: row.status, data: row.data }).eq('id', j.id));
     }
-    for (const id of Object.keys(snap.jobs)) if (!next.jobs[id]) must(await sb.from('jobs').delete().eq('id', id));
+    // Referansebildene slettes når oppdraget er borte
+    for (const id of Object.keys(snap.jobs)) if (!next.jobs[id]) { must(await sb.from('jobs').delete().eq('id', id)); await H.dropJobImages({ id, images: JSON.parse(snap.jobs[id]).data.images }); }
 
     for (const j of S.myJobs) for (const o of j.offersList || []) {
       const k = j.id + '|' + o.fid;
@@ -332,6 +333,7 @@
   H.adminDeleteJob = async (id, reason) => {
     const r = await sb.rpc('admin_delete_job', { p_id: id, p_reason: reason || '' });
     if (r.error) throw new Error(errText(r.error));
+    await H.dropJobImages(D.JOBS.find((j) => j.id === id));
     D.JOBS = D.JOBS.filter((j) => j.id !== id);
   };
   /* ---------- sak hos Freelio (database/juridisk.sql) ---------- */
@@ -463,6 +465,32 @@
     if (m && C.uid) await sb.storage.from('profiles').remove([decodeURIComponent(m[1])]);
   };
 
+  /* ---------- referansebilder på oppdrag ---------- */
+  // Privat mappe med stien <oppdrag-id>/<bilde-id>. Reglene i databasen lar bare innloggede se bildene, og bare så lenge
+  // oppdraget finnes (supabase/migrations/20261223214500_oppdragsbilder.sql).
+  const jobImagePaths = (j) => (j ? H.jobImages(j).map((n) => `${j.id}/${n}`) : []);
+  // Lagrer ett bilde og gir tilbake navnet som skal stå i oppdraget. Navnet er det samme når kunden prøver igjen,
+  // så et bilde som kom frem før nettet falt ut, ikke lagres to ganger.
+  H.storeJobImage = async (jid, blob, name) => {
+    const r = await sb.storage.from('oppdrag').upload(`${jid}/${name}`, blob, { contentType: blob.type, upsert: false });
+    if (r.error && !/already exists/i.test(r.error.message)) throw new Error(/bucket not found/i.test(r.error.message) ? 'Referansebilder er ikke slått på ennå.' : errText(r.error));
+    return name;
+  };
+  // Adresser som virker i en time, i samme rekkefølge som i oppdraget. Bilder som mangler, hoppes over.
+  H.jobImageUrls = async (j) => {
+    const paths = jobImagePaths(j);
+    if (!paths.length || !C.uid) return [];
+    const r = await sb.storage.from('oppdrag').createSignedUrls(paths, 3600);
+    if (r.error) throw new Error(errText(r.error));
+    return r.data.filter((x) => !x.error && x.signedUrl).map((x) => x.signedUrl);
+  };
+  // Sletter bildene til et oppdrag. Går det ikke, er de likevel stengt for andre når oppdraget er borte.
+  H.dropJobImages = async (j) => {
+    const paths = jobImagePaths(j);
+    if (!paths.length || !C.uid) return;
+    try { const r = await sb.storage.from('oppdrag').remove(paths); if (r.error) console.error(r.error); } catch (e) { console.error(e); }
+  };
+
   /* ---------- innlogging ---------- */
   C.signUp = async (name, email, password) => {
     const back = location.href.replace(/[^/]*$/, '') + 'logg-inn';
@@ -533,7 +561,7 @@
     S.user.adult = true; H.saveLocal();
   };
   C.signOut = async () => { await H.flush(); await sb.auth.signOut(); };
-  C.deleteAccount = async () => { await H.flush(); const r = await sb.rpc('delete_my_account'); if (r.error) throw r.error; await sb.auth.signOut(); };
+  C.deleteAccount = async () => { await H.flush(); const jobs = S.myJobs.slice(), r = await sb.rpc('delete_my_account'); if (r.error) throw r.error; await Promise.all(jobs.map(H.dropJobImages)); await sb.auth.signOut(); };
   C.authError = (e) => {
     const m = (e && e.message) || '';
     if (/Invalid login credentials/i.test(m)) return 'Feil e-post eller passord.';

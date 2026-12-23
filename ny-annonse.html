@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="preload" href="css/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=e83fc1cd">
+<link rel="stylesheet" href="css/style.css?v=337033c6">
 <link rel="stylesheet" href="css/ny.css?v=ddaafd3b" id="ny-css">
 <link rel="stylesheet" href="css/finn.css?v=79e94277" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
@@ -40,7 +40,7 @@
           <label class="field"><span class="label">Omfang</span><input class="inp" id="scope" maxlength="120" placeholder="F.eks. 5 timer, 20 m², 40 produkter"></label>
         </div>
         <label class="field"><span class="label">Hva skal leveres?</span><input class="inp" id="delivery" maxlength="200" placeholder="F.eks. 200 redigerte bilder i høy oppløsning"><span class="hint">Dette er det betalingen frigjøres mot. Jo tydeligere, jo tryggere for begge.</span></label>
-        <label class="field"><span class="label">Referansebilder</span><input class="inp" id="files" type="file" accept="image/*" multiple><span class="hint" id="filenames">Valgfritt. Vis stilen du liker.</span></label>
+        <div class="field" role="group" aria-labelledby="reflabel"><span class="label" id="reflabel">Referansebilder</span><div class="pf-grid refs" id="refs" hidden></div><label class="btn soft" id="refbtn" style="align-self:flex-start"><input type="file" id="files" accept="image/*" multiple class="sr" aria-describedby="refhint"><span id="refadd">Velg bilder</span></label><span class="hint" id="refhint">Valgfritt. Vis stilen du liker, med høyst 5 bilder. Bare innloggede brukere ser dem.</span><span class="err-text" id="referr" role="alert"></span></div>
         <label class="check"><input type="checkbox" id="own"> Frilanseren må ha med eget utstyr</label>
         <div id="errors"></div>
         <button class="btn primary" type="button" id="pub">Publiser oppdrag</button>
@@ -63,8 +63,9 @@
 <script src="js/data.js?v=352a5efd"></script>
 <script src="js/config.js?v=20f783f1"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=491f9c15"></script>
-<script src="js/cloud.js?v=1f430c98"></script>
+<script src="js/app.js?v=b8a3ede9"></script>
+<script src="js/bilder.js?v=509982cc"></script>
+<script src="js/cloud.js?v=0f0f3594"></script>
 <script type="text/freelio">
 if (H.requireLogin()) {
   const $ = (id) => document.getElementById(id);
@@ -98,7 +99,34 @@ if (H.requireLogin()) {
   }
   H.actions.cat = (v) => { cat = v; cats(); };
   $('jform').addEventListener('input', progress);
-  $('files').addEventListener('change', (e) => { const n = [...e.target.files].map((f) => f.name); $('filenames').textContent = n.length ? n.length + ' bilde(r): ' + n.join(', ') : 'Valgfritt. Vis stilen du liker.'; });
+  // Referansebilder. De krympes med en gang (da forsvinner også GPS-posisjonen i bildet) og lastes opp når kunden legger ut oppdraget.
+  const jobId = H.uid();
+  const refs = []; // { id, blob, src, name }. name får bildet når det er lastet opp.
+  function drawRefs() {
+    $('refs').hidden = !refs.length;
+    $('refs').innerHTML = refs.map((r, i) => `<div class="pf-item"><img src="${r.src}" alt="Referansebilde ${i + 1}"><button type="button" class="ibtn" data-a="rmRef" data-v="${i}" aria-label="Fjern bilde ${i + 1}">${H.icon('close', 14, 2.4)}</button></div>`).join('');
+    $('refadd').textContent = refs.length ? 'Legg til flere bilder' : 'Velg bilder';
+    $('refbtn').hidden = refs.length >= H.JOB_IMAGES;
+  }
+  $('files').addEventListener('change', async (e) => {
+    const files = [...e.target.files]; e.target.value = '';
+    if (!files.length || saving) return;
+    let err = '';
+    ask(false); $('pub').disabled = $('files').disabled = true; $('refadd').textContent = 'Gjør klar bildene …'; $('referr').textContent = '';
+    for (const f of files) {
+      if (refs.length >= H.JOB_IMAGES) { err = `Du kan legge ved høyst ${H.JOB_IMAGES} bilder.`; break; }
+      try { const { blob } = await H.resizeImage(f, H.isDemo() ? 900 : 1600); refs.push({ id: H.uid(), blob, src: URL.createObjectURL(blob) }); }
+      catch (x) { err = `${f.name}: ${x.message}`; }
+    }
+    $('pub').disabled = $('files').disabled = false; $('referr').textContent = err; drawRefs();
+  });
+  H.actions.rmRef = (v) => {
+    if (saving || $('files').disabled) return;
+    const r = refs.splice(+v, 1)[0]; if (!r) return;
+    URL.revokeObjectURL(r.src); $('referr').textContent = '';
+    H.dropJobImages({ id: jobId, images: [r.id] }); // kan være lastet opp i et forsøk som feilet
+    drawRefs(); ($('refs').querySelectorAll('button')[Math.min(+v, refs.length - 1)] || $('files')).focus();
+  };
   // Enter går videre til neste felt. Oppdraget legges bare ut med knappen, og først når kunden har svart ja.
   const FLOW = ['title', 'desc', 'budget', 'date', 'area', 'scope', 'delivery'];
   $('jform').addEventListener('keydown', (e) => {
@@ -135,8 +163,16 @@ if (H.requireLogin()) {
     $('errors').innerHTML = '';
     if (!sure) { ask(true); $('askno').focus(); return; }
     saving = true; ask(false);
+    const btn = $('pub'); btn.disabled = true;
+    // Bildene først. Kommer ikke alle opp, legges oppdraget ikke ut, så kunden aldri tror at de er med når de ikke er det.
+    try {
+      for (let i = 0; i < refs.length; i++) { btn.textContent = `Laster opp bilde ${i + 1} av ${refs.length} …`; refs[i].name = refs[i].name || await H.storeJobImage(jobId, refs[i].blob, refs[i].id); }
+    } catch (e) {
+      saving = false; btn.disabled = false; btn.textContent = 'Publiser oppdrag';
+      $('errors').innerHTML = `<div class="banner bad" role="alert"><span>Bildene ble ikke lastet opp, så oppdraget er ikke lagt ut. ${H.esc(e.message)} Du kan også fjerne bildene og legge ut uten.</span></div>`; btn.focus(); return;
+    }
     // Omtrentlig posisjon, så frilansere i nærheten kan få varsel. Finnes ikke stedet, publiseres oppdraget likevel.
-    const btn = $('pub'); btn.disabled = true; btn.textContent = 'Publiserer …';
+    btn.textContent = 'Publiserer …';
     const pos = await Promise.race([H.geocode(H.clip($('area').value, 60)).catch(() => null), new Promise((r) => setTimeout(() => r(null), 4000))]);
     const now = Date.now();
     const pool = H.all().filter((f) => H.inCat(f, cat) && !(H.S.profile && f.id === H.S.profile.id));
@@ -144,7 +180,8 @@ if (H.requireLogin()) {
     const cands = window.Cloud && Cloud.on ? [] : pool.slice(0, 3);
     const msgs = ['Jeg er ledig og har gjort mange lignende jobber. Prisen inkluderer alt du har beskrevet.', 'Høres ut som et fint oppdrag! Jeg kan levere raskt og tar gjerne en prat på forhånd.', 'Gjerne med. Jeg kan ta et kort møte først for å avklare ønsker.'];
     const offersList = cands.map((f, i) => ({ fid: f.id, price: budget === null ? f.from : Math.max(f.from, Math.min(budget, Math.round(budget * (0.82 + i * 0.07) / 100) * 100)), msg: msgs[i], at: now + [8, 25, 50][i] * 1000, seen: false }));
-    const job = { id: H.uid(), cat, title: H.clip($('title').value, 80), desc: H.clip($('desc').value, 3000, true), budget, date: flex ? 'Fleksibel' : H.dateTxt($('date').value), area: H.clip($('area').value, 60), scope: H.clip($('scope').value, 120), delivery: H.clip($('delivery').value, 200), ownGear: $('own').checked, status: 'open', created: now, postedTxt: H.today(), offersList };
+    const job = { id: jobId, cat, title: H.clip($('title').value, 80), desc: H.clip($('desc').value, 3000, true), budget, date: flex ? 'Fleksibel' : H.dateTxt($('date').value), area: H.clip($('area').value, 60), scope: H.clip($('scope').value, 120), delivery: H.clip($('delivery').value, 200), ownGear: $('own').checked, status: 'open', created: now, postedTxt: H.today(), offersList };
+    if (refs.length) job.images = refs.map((r) => r.name);
     if (pos) Object.assign(job, { lat: pos[0], lng: pos[1] });
     H.S.myJobs.push(job); H.save();
     H.flash('Oppdraget er publisert. Frilansere kan nå sende deg tilbud.');

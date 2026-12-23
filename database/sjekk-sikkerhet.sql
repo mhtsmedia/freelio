@@ -52,7 +52,8 @@ pol as (
 forventet_lagring(navn) as (values
   ('profilbilder last opp'), ('profilbilder endre'), ('profilbilder slett'),
   ('leveranser les'), ('leveranser last opp'), ('leveranser slett'),
-  ('vedlegg les'), ('vedlegg last opp'), ('vedlegg slett')
+  ('vedlegg les'), ('vedlegg last opp'), ('vedlegg slett'),
+  ('oppdragsbilder les'), ('oppdragsbilder last opp'), ('oppdragsbilder slett')
 ),
 lagring_pol as (
   select 'Tilgangsregel (filer)', 'storage.objects: ' || f.navn,
@@ -195,6 +196,13 @@ filer as (
                         and allowed_mime_types is not null
                         and not ('text/html' = any (allowed_mime_types)) and not ('image/svg+xml' = any (allowed_mime_types))) then 'OK'
          else 'ÅPEN' end, ''
+  union all
+  select 'Fillagring', 'oppdrag (referansebilder): privat, høyst 5 MB, bare WebP og JPEG',
+    case when not exists (select 1 from storage.buckets where id = 'oppdrag') then 'MANGLER'
+         when exists (select 1 from storage.buckets where id = 'oppdrag' and not public and file_size_limit <= 5242880
+                        and allowed_mime_types <@ array['image/webp', 'image/jpeg']) then 'OK'
+         else 'ÅPEN' end,
+    'Kjør supabase/migrations/20261223214500_oppdragsbilder.sql.'
 ),
 
 -- Fra database/sjekkliste.sql
