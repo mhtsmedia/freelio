@@ -110,6 +110,8 @@
   // Bokstavene i avataren når det ikke finnes noe bilde
   H.initials = (name) => String(name || '?').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
   H.FEE = 0.05;
+  // Stedet avstand regnes fra når kunden ikke har skrevet et annet sted, og midten av kartet før nålene er på plass
+  H.HOME = { name: 'Sandvika', lat: 59.89, lng: 10.52 };
   // Betaling er ikke koblet på ennå (testfase). Sett til true når betalingspartneren tar imot ekte betalinger,
   // så forsvinner testfase-tekstene på booking og bestilling.
   H.PAY_LIVE = false;
@@ -150,9 +152,12 @@
       const baseN = real ? 0 : f.reviews || 0, baseSum = real ? 0 : (f.rating || 0) * baseN;
       const n = baseN + extra.length;
       const done = real ? Math.max(f.jobs || 0, extra.length, (S.orders || []).filter((o) => o.fid === f.id && o.status === 'approved').length) : f.jobs;
-      return Object.assign({}, f, { jobs: done, rv: extra.concat(real ? [] : f.rv || []), reviews: n, realReviews: extra.length, rating: n ? (baseSum + extra.reduce((t, r) => t + r[1], 0)) / n : 0 });
+      // Eldre profiler kan mangle nyere felt. Reservene settes bare i kopien, så de aldri lagres i databasen.
+      const old = { km: 0, jobs: 0, respH: 99, from: Math.min(...f.pk.map((p) => +p[1]).filter((n) => n > 0)) };
+      if (!Number.isFinite(old.from)) old.from = 0;
+      return Object.assign(old, f, { jobs: done || 0, rv: extra.concat(real ? [] : f.rv || []), reviews: n, realReviews: extra.length, rating: n ? (baseSum + extra.reduce((t, r) => t + r[1], 0)) / n : 0 });
     };
-    const want = (f) => only === undefined || f.id === only;
+    const want = (f) => only == null || f.id === only;
     const list = D.FREELANCERS.filter((f) => want(f) && (!S.profile || f.id !== S.profile.id)).map(withReviews);
     if (S.profile && S.profile.published && want(S.profile)) list.push(withReviews(S.profile));
     // Skjulte profiler (bare admin får dem fra databasen) tas med når en enkelt profil slås opp
@@ -162,7 +167,15 @@
     list.sort((a, b) => rank(a) - rank(b));
     return list;
   };
-  H.byId = (id) => H.all(true, id)[0];
+  H.byId = (id) => (id == null ? undefined : H.all(true, id)[0]);
+  // Frilanseren i en bestilling eller et tilbud. Har hen skjult eller slettet profilen, finnes den ikke i listen. Da brukes
+  // din egen profil hvis det er deg, ellers en reserve med navnet fra avtalen (gone: true), så siden fortsatt virker.
+  H.freelancerOf = (o) => {
+    const f = H.byId(o.fid) || (S.profile && S.profile.id === o.fid ? H.clean(H.fixCats(S.profile)) : null);
+    if (f) return f;
+    const name = (o.contract && o.contract.freelancerName) || 'Frilanseren';
+    return { id: o.fid, name, ini: H.initials(name), col: '#5B5F97', photo: null, pal: 0, km: 0, resp: '', reviews: 0, rating: 0, demo: false, gone: true };
+  };
   // Rydd bort data som peker til frilansere som ikke finnes lenger (for eksempel fra en eldre versjon)
   H.prune = function prune() {
     const ok = (id) => !!H.byId(id);

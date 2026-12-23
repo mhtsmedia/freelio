@@ -87,7 +87,7 @@ $('fq').addEventListener('input', (e) => {
   document.querySelectorAll('#faq details').forEach((d) => { const m = !q || d.textContent.toLowerCase().includes(q); d.hidden = !m; if (m) hits++; if (q && m) d.open = true; });
   $('nohit').hidden = hits > 0;
 });
-$('co').innerHTML = '<option>Nei</option>' + H.S.orders.map((o) => `<option>${H.esc(o.title)} med ${H.esc(H.byId(o.fid).name)} (${H.esc(o.date)})</option>`).join('');
+$('co').innerHTML = '<option>Nei</option>' + H.S.orders.map((o) => `<option>${H.esc(o.title)} med ${H.esc(H.freelancerOf(o).name)} (${H.esc(o.date)})</option>`).join('');
 if (H.S.user) $('cn').value = H.S.user.name;
 $('cform').addEventListener('submit', (e) => {
   e.preventDefault();

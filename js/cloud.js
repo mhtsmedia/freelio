@@ -557,7 +557,7 @@
       H.save = H.saveLocal; H.go = (url) => { location.href = url; }; H.flush = () => Promise.resolve(); H.social = localSocial;
       Object.assign(S, H.load(true));
       H.prune();
-      H.flashNow = missing ? 'Databasen er ikke satt opp ennå. Siden kjører i demo-modus.' : 'Fikk ikke kontakt med databasen. Siden kjører i demo-modus.';
+      H.flashNow = missing ? 'Databasen er ikke satt opp ennå. Siden kjører i demo-modus.' : 'Fikk ikke kontakt med Freelio. Det du gjør nå, blir ikke lagret. Last inn siden på nytt.';
     })
     .finally(runPageScripts);
 })();

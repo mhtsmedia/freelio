@@ -55,7 +55,7 @@ if (H.requireLogin()) {
   function render() {
     const main = document.getElementById('main');
     if (!o) { main.innerHTML = `<div class="wrap section"><div class="empty">Fant ikke bestillingen. <a class="btn primary sm" href="mine-oppdrag">Til mine oppdrag</a></div></div>`; return; }
-    const f = H.byId(o.fid); const fn = H.esc(H.first(f.name));
+    const f = H.freelancerOf(o); const fn = H.esc(H.first(f.name));
     // Rollen avgjør hva du ser: kunden godkjenner, frilanseren leverer. For demo-frilansere leverer kunden selv.
     const asFreelancer = o.role === 'freelancer';
     const canDeliver = asFreelancer || f.demo !== false;
@@ -222,7 +222,7 @@ if (H.requireLogin()) {
     const ok = await Media.save(o.id, x);
     if (!ok) H.toast('Fant ikke filen. Prøv å laste inn siden på nytt.');
   }
-  const f0 = () => H.byId(o.fid);
+  const f0 = () => H.freelancerOf(o);
   const upd = (msg) => { H.save(); H.mountHeader(); render(); if (msg) H.toast(msg); };
   Object.assign(H.actions, {
     sampleFiles: async () => { busy += 4; render(); const out = await Media.sample(o.id, 4, (i) => H.pal(f0().pal + i)); pending.push(...out); busy -= 4; render(); },

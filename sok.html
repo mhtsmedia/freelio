@@ -82,7 +82,7 @@
 const F = { q: H.qs('q') || '', sted: H.qs('sted') || '', kat: H.qs('kat') || 'alle' };
 const $ = (id) => document.getElementById(id);
 $('q').value = F.q; $('sted').value = F.sted;
-const stedLabel = () => { const v = $('sted').value.trim(); $('distlabel').textContent = 'Avstand fra ' + (v ? v.charAt(0).toUpperCase() + v.slice(1) : 'Sandvika'); };
+const stedLabel = () => { const v = $('sted').value.trim(); $('distlabel').textContent = 'Avstand fra ' + (v ? v.charAt(0).toUpperCase() + v.slice(1) : H.HOME.name); };
 stedLabel(); $('sted').addEventListener('input', stedLabel);
 $('fcat').innerHTML = H.catRadios(F.kat);
 

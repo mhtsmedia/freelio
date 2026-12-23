@@ -202,7 +202,7 @@ function pick(id) {
 function startOSM() {
   if (!window.L) return false;
   const el = document.getElementById('mapx'); el.innerHTML = '';
-  M.map = L.map(el, { scrollWheelZoom: true }).setView([59.89, 10.52], 10);
+  M.map = L.map(el, { scrollWheelZoom: true }).setView([H.HOME.lat, H.HOME.lng], 10);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(M.map);
   M.layer = L.layerGroup().addTo(M.map);
   // Grupperingen avhenger av zoomnivået, så nålene tegnes på nytt når du zoomer
@@ -217,7 +217,7 @@ function startGoogle() {
   window.gm_authFailure = fallback;
   window.__freelioMap = () => {
     try {
-      M.map = new google.maps.Map(document.getElementById('mapx'), { center: { lat: 59.89, lng: 10.52 }, zoom: 10, mapId: CFG.googleMapId || 'DEMO_MAP_ID', clickableIcons: false, streetViewControl: false });
+      M.map = new google.maps.Map(document.getElementById('mapx'), { center: { lat: H.HOME.lat, lng: H.HOME.lng }, zoom: 10, mapId: CFG.googleMapId || 'DEMO_MAP_ID', clickableIcons: false, streetViewControl: false });
       M.kind = 'google'; M.fitted = false;
       let lastZ = null; M.map.addListener('idle', () => { const z = M.map.getZoom(); if (z !== lastZ) { lastZ = z; drawPins(); } });
       document.getElementById('map').classList.add('real');

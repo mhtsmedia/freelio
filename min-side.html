@@ -49,7 +49,7 @@ if (H.requireLogin()) {
   function todos() {
     const out = [];
     S.orders.forEach((o) => {
-      const f = o.role === 'freelancer' ? H.partner('c:' + o.customerId) : H.byId(o.fid); if (!f) return;
+      const f = o.role === 'freelancer' ? H.partner('c:' + o.customerId) : H.freelancerOf(o);
       let what = '';
       if (o.role === 'freelancer') what = o.status === 'paid' ? (H.needsAccept(o) ? 'Godta avtalen' : 'Lever jobben') : o.status === 'dispute' ? 'Kunden har meldt fra om feil' : o.status === 'case' ? 'Sak hos Freelio' : '';
       else what = o.status === 'delivered' ? 'Se over og godkjenn leveransen' : o.status === 'approved' && !o.reviewed ? 'Gi en omtale' : '';

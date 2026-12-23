@@ -43,10 +43,10 @@ function render() {
     ['Antall omtaler', (f) => f.reviews, 'max', (f) => f.reviews],
     ['Fullførte oppdrag', (f) => f.jobs, 'max', (f) => f.jobs],
     ['Startpris', (f) => f.from, 'min', (f) => H.kr(f.from) + (f.unit || '')],
-    ['Svartid', (f) => f.respH, 'min', (f) => f.resp],
-    ['Leveringstid', (f) => f.delD || 0.5, 'min', (f) => (f.delD ? f.delD + ' dager' : 'Samme dag')],
+    ['Svartid', (f) => f.respH, 'min', (f) => f.resp || '–'],
+    ['Leveringstid', (f) => (f.delD == null ? 99 : f.delD || 0.5), 'min', (f) => (f.delD == null ? '–' : f.delD ? f.delD + ' dager' : 'Samme dag')],
     ['Avstand', (f) => f.km, 'min', (f) => f.km + ' km'],
-    ['Erfaring', (f) => f.years, 'max', (f) => f.years + ' år'],
+    ['Erfaring', (f) => f.years || 0, 'max', (f) => (f.years == null ? '–' : f.years + ' år')],
     ['Ledig kapasitet', (f) => (f.free ? 1 : 0), 'max', (f) => (f.free ? 'Ja' : 'Begrenset')],
     ['Selger som', () => 0, 'max', (f) => H.sellerTxt(f)]
   ];
