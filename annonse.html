@@ -106,7 +106,7 @@ function render() {
     ? `<span class="small">Fjerne «${H.esc(j.title)}» for godt? Tilbudene på den slettes også. Det kan ikke angres.</span><label class="field"><span class="label">Grunn (valgfritt, bare til loggen)</span><input class="inp" id="adReason" maxlength="200" placeholder="F.eks. Tull eller spam"></label><div class="row"><button class="btn soft sm grow" data-a="noAdminDel">Avbryt</button><button class="btn dark sm grow" data-a="adminDel">Fjern annonsen</button></div>`
     : `<span class="muted small">Du kan fjerne annonser som bryter reglene. Det logges hvem som fjernet hva.</span><button class="btn soft block" data-a="askAdminDel">Fjern annonsen</button>`}</div>`;
   main.innerHTML = `<div class="wrap" style="max-width:1300px">
-    <div class="crumbs"><a href="oppdrag">Oppdrag</a><span>/</span><a href="oppdrag?kat=${c.id}">${c.name}</a><span>/</span><span>${H.esc(j.title)}</span></div>
+    <nav class="crumbs" aria-label="Brødsmuler"><a href="oppdrag">Oppdrag</a><span>/</span><a href="oppdrag?kat=${c.id}">${c.name}</a><span>/</span><span>${H.esc(j.title)}</span></nav>
     <div class="two">
       <div class="stack" style="gap:20px">
         <div class="row" style="gap:6px"><span class="pill">${H.icon(c.icon, 14)} ${c.name}</span>${j.status === 'booked' ? '<span class="pill ok">Booket</span>' : '<span class="pill acc">Åpen for tilbud</span>'}${j.mine ? '' : `<button class="btn soft sm" style="margin-left:auto" data-a="folder" data-v="j:${j.id}" aria-pressed="${H.isSavedItem('j', j.id)}">${H.icon('save', 16, 1.8, H.isSavedItem('j', j.id) ? 'currentColor' : 'none')} ${H.isSavedItem('j', j.id) ? 'Lagret' : 'Lagre'}</button>`}</div>

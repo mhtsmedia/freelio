@@ -35,7 +35,7 @@
 <div id="site-header"></div>
 <main id="main">
   <div class="wrap">
-    <div class="crumbs"><a href="./">Forside</a><span>/</span><span>Finn frilanser</span></div>
+    <nav class="crumbs" aria-label="Brødsmuler"><a href="./">Forside</a><span>/</span><span>Finn frilanser</span></nav>
     <form class="searchbox" id="sform" role="search" style="margin-top:16px;box-shadow:none;border:1px solid var(--line)">
       <label class="sr" for="q">Hva trenger du?</label><input class="inp" id="q" name="q" maxlength="100" placeholder="Bryllup, drone, produktbilder …" autocomplete="off">
       <label class="sr" for="sted">Hvor?</label><input class="inp" id="sted" name="sted" maxlength="60" placeholder="Sted">
@@ -45,7 +45,7 @@
       <aside class="side" id="side" aria-label="Filtre">
         <fieldset><legend>Fagfelt</legend><div id="fcat" class="stack" style="gap:0"></div></fieldset>
         <fieldset><legend id="distlabel">Avstand fra Sandvika</legend>
-          <select class="inp" id="dist"><option value="5">Innen 5 km</option><option value="10">Innen 10 km</option><option value="25" selected>Innen 25 km</option><option value="999">Hele landet</option></select></fieldset>
+          <select class="inp" id="dist" aria-labelledby="distlabel"><option value="5">Innen 5 km</option><option value="10">Innen 10 km</option><option value="25" selected>Innen 25 km</option><option value="999">Hele landet</option></select></fieldset>
         <fieldset><legend>Maks startpris</legend><input class="inp" id="maxp" maxlength="7" inputmode="numeric" data-kr placeholder="kr"></fieldset>
         <fieldset><legend>Vurdering</legend>
           <label class="check"><input type="radio" name="minr" value="0" checked> Alle</label>

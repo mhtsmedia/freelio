@@ -248,7 +248,7 @@
     const imgs = (inCat.length ? inCat : [].concat(lead ? [lead] : [], pfl)).slice(0, 8);
     if (!imgs.length || (imgs.length < 2 && !inCat.length)) return '';
     return `<div class="fc-car">
-      <a class="fc-track" href="frilanser?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x, i) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="${H.imgAlt(f, x)}" ${H.imgLoad(i ? undefined : nr)} draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
+      <a class="fc-track" href="frilanser?id=${f.id}${inCat.length ? '&kat=' + cat : ''}" aria-label="${H.esc(f.name)}, ${H.esc(f.role)}. ${imgs.length} bilder">${imgs.map((x, i) => `<span class="fc-slide"><img src="${H.esc(x.thumb || x.url)}" alt="${i ? '' : H.imgAlt(f, x)}" ${H.imgLoad(i ? undefined : nr)} draggable="false">${x.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</span>`).join('')}</a>
       ${imgs.length > 1 ? `<button class="fc-nav prev" data-a="car" data-v="-1" aria-label="Forrige bilde" hidden>${H.icon('back', 16, 2.2)}</button>
       <button class="fc-nav next" data-a="car" data-v="1" aria-label="Neste bilde">${H.icon('back', 16, 2.2)}</button>
       <span class="fc-dots" aria-hidden="true">${imgs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</span>` : ''}</div>`;
@@ -752,7 +752,7 @@
   const bugbar = () => {
     if (!H.BUGS || page !== 'index') return '';
     try { if (localStorage.getItem('freelio:feilstripe')) return ''; } catch (e) { /* privat modus */ }
-    return `<div class="bugbar"><div class="wrap bugbar-in">${H.ui('bug', 18)}<span class="grow"><b>Freelio er i testfasen.</b><span class="bugbar-more"> Ser du noe som ikke virker, vil vi gjerne vite det.</span></span><a class="bugbar-btn" href="${H.bugLink()}">Meld feil</a><button class="ibtn bugbar-x" type="button" data-a="hideBugbar" aria-label="Skjul stripen" title="Skjul">${H.ui('close', 16)}</button></div></div>`;
+    return `<div class="bugbar" role="region" aria-label="Om testfasen"><div class="wrap bugbar-in">${H.ui('bug', 18)}<span class="grow"><b>Freelio er i testfasen.</b><span class="bugbar-more"> Ser du noe som ikke virker, vil vi gjerne vite det.</span></span><a class="bugbar-btn" href="${H.bugLink()}">Meld feil</a><button class="ibtn bugbar-x" type="button" data-a="hideBugbar" aria-label="Skjul stripen" title="Skjul">${H.ui('close', 16)}</button></div></div>`;
   };
   /* ---------- toppmeny i det nye designet ----------
      PC: hovedvalgene til venstre, «Lagret», «Meldinger» og en Min side-meny til høyre (som «Min FINN»).

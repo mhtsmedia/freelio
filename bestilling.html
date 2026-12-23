@@ -98,7 +98,7 @@ if (H.requireLogin()) {
       cancelled: ['warn', `${o.cancelledBy === 'freelio' ? 'Freelio har avgjort saken' : o.cancelledBy === 'frilanser' ? `${fn} har avlyst oppdraget` : 'Avbestilt'}. ${refundTxt}${o.cancelledBy === 'freelio' && o.caseNote ? ' Begrunnelse: ' + H.esc(o.caseNote) : ''}`]
     }[st];
     main.innerHTML = `<div class="wrap" style="max-width:1300px">
-      <div class="crumbs"><a href="mine-oppdrag">Mine oppdrag</a><span>/</span><span>${H.esc(o.title)}</span></div>
+      <nav class="crumbs" aria-label="Brødsmuler"><a href="mine-oppdrag">Mine oppdrag</a><span>/</span><span>${H.esc(o.title)}</span></nav>
       <div class="two">
         <div class="stack" style="gap:20px">
           <div class="row">${H.avatar(asFreelancer ? H.partner(chatKey) : f, 56)}<div class="stack grow" style="gap:2px"><h1 style="font-size:28px">${H.esc(o.title)}</h1><span class="muted">${asFreelancer ? 'Kunde: ' + H.esc(o.customerName || 'Kunde') : H.esc(f.name)} · ${H.esc(o.date)}${o.place ? ' · ' + H.esc(o.place) : ''}</span></div></div>

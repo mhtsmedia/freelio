@@ -56,7 +56,7 @@ function render() {
   const shown = c || { v: 2, usage: 'p', portfolio: false, early: false, seller: 'naering', orgnr: '[org.nr.]', mva: false, title: '[Oppdraget]', desc: '', price: 0, date: '[dato]', place: '[sted]', delD: NaN, freelancerName: '[Frilanseren]', customerName: '[Kunden]', fTerms: '', cTerms: '' };
   const who = (at, name) => (at ? `${H.icon('check', 14, 3)} ${H.esc(name)} godtok ${H.esc(H.when(at))}` : `${H.icon('clock', 14, 2)} ${H.esc(name)} har ikke godtatt ennå`);
   main.innerHTML = `<div class="wrap section"><article class="prose ctr-doc">
-    ${o ? `<div class="crumbs" style="padding-top:0"><a href="mine-oppdrag">Mine oppdrag</a><span>/</span><a href="bestilling?id=${encodeURIComponent(o.id)}">${H.esc(o.title)}</a><span>/</span><span>Avtale</span></div>` : ''}
+    ${o ? `<nav class="crumbs" style="padding-top:0" aria-label="Brødsmuler"><a href="mine-oppdrag">Mine oppdrag</a><span>/</span><a href="bestilling?id=${encodeURIComponent(o.id)}">${H.esc(o.title)}</a><span>/</span><span>Avtale</span></nav>` : ''}
     <h1>Oppdragsavtale</h1>
     <p class="muted">${c ? `Avtale ${H.esc(String(o.id).slice(0, 8).toUpperCase())} · versjon ${+c.v || 1}` : 'Standardavtalen som gjelder for alle bestillinger på Freelio. Når du booker, fylles den ut med parter, pris, dato, bruksrett og eventuelle egne vilkår. Eksempelet under viser privat bruk hos en næringsdrivende frilanser.'}</p>
     ${c ? `<div class="ctr-status ctr-sign"><span>${who(c.customerAt, c.customerName || 'Kunden')}</span><span>${who(c.freelancerAt, c.freelancerName || 'Frilanseren')}</span></div>` : ''}

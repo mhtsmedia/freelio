@@ -40,5 +40,5 @@
       ['10. Uenighet', 'Partene skal først prøve å løse uenighet i meldingene i Freelio. Partene kan i tillegg bruke Forbrukerrådet eller domstolene. Norsk lov gjelder.']
     ];
   };
-  H.contractHTML = (c) => H.contractSections(c).map(([t, b]) => `<section class="ctr-sec"><h3>${t}</h3><p>${b}</p></section>`).join('');
+  H.contractHTML = (c) => H.contractSections(c).map(([t, b]) => `<section class="ctr-sec"><h2>${t}</h2><p>${b}</p></section>`).join('');
 })();

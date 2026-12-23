@@ -48,7 +48,7 @@ if (H.requireLogin()) {
     const p = f.pk[pk]; const fee = Math.round(p[1] * H.FEE);
     const miss = (k) => tried && !String(form[k]).trim();
     main.innerHTML = `<div class="wrap narrow" style="max-width:1300px">
-      <div class="crumbs"><a href="frilanser?id=${f.id}">${H.esc(f.name)}</a><span>/</span><span>Book</span></div>
+      <nav class="crumbs" aria-label="Brødsmuler"><a href="frilanser?id=${f.id}">${H.esc(f.name)}</a><span>/</span><span>Book</span></nav>
       <div class="two">
         <form class="stack" style="gap:20px" id="bform" novalidate>
           <h1>Book ${H.esc(H.first(f.name))}</h1>

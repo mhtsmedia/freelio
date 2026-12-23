@@ -148,7 +148,7 @@ if (H.requireLogin()) {
   function render() {
     document.title = (vis ? VIEWS[vis] + ' | ' : '') + 'Min side | Freelio';
     document.getElementById('main').innerHTML = `<div class="wrap section">${vis
-      ? `<div class="mside-sub stack"><div class="crumbs" style="padding-top:0"><a href="min-side" data-vis="">Min side</a><span>/</span>${VIEWS[vis]}</div><h1 style="font-size:28px">${VIEWS[vis]}</h1>${view()}</div>`
+      ? `<div class="mside-sub stack"><nav class="crumbs" style="padding-top:0" aria-label="Brødsmuler"><a href="min-side" data-vis="">Min side</a><span>/</span>${VIEWS[vis]}</nav><h1 style="font-size:28px">${VIEWS[vis]}</h1>${view()}</div>`
       : hub()}</div>`;
     H.bindPhotoPicker(render);
     const pf = document.getElementById('pwform'); if (pf) pf.addEventListener('submit', savePass);

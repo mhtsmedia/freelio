@@ -54,7 +54,7 @@ const note = () => {
   if (Cloud.foldersReady === false) return `<div class="banner warn">${H.icon('lock', 20)}<span>Mappene lagres foreløpig bare i denne nettleseren. Kjør database/mapper.sql i Supabase for å lagre dem på kontoen.</span></div>`;
   return '';
 };
-const crumbs = (last) => `<div class="crumbs" style="padding-top:0">${S.user ? '<a href="min-side">Min side</a><span>/</span>' : ''}${last}</div>`;
+const crumbs = (last) => `<nav class="crumbs" style="padding-top:0" aria-label="Brødsmuler">${S.user ? '<a href="min-side">Min side</a><span>/</span>' : ''}${last}</nav>`;
 
 function overview() {
   const folders = H.folders();
