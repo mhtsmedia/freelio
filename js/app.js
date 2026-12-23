@@ -167,6 +167,18 @@
     list.sort((a, b) => rank(a) - rank(b));
     return list;
   };
+  // Rettferdig rekkefølge i søket og på kartet: en ny blanding hver dag, så alle får stå øverst, også de uten omtaler.
+  // Den er lik hele dagen og for alle, så listen ikke hopper når noen går tilbake eller laster siden på nytt.
+  H.blandet = (list, dag) => {
+    const d = dag == null ? new Date().toDateString() : dag;
+    const tall = (id) => {
+      let h = 2166136261;
+      for (const c of d + '|' + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+      h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^ (h >>> 16)) >>> 0;
+    };
+    return list.map((f) => [tall(f.id), f]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+  };
   H.byId = (id) => (id == null ? undefined : H.all(true, id)[0]);
   // Frilanseren i en bestilling eller et tilbud. Har hen skjult eller slettet profilen, finnes den ikke i listen. Da brukes
   // din egen profil hvis det er deg, ellers en reserve med navnet fra avtalen (gone: true), så siden fortsatt virker.

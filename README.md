@@ -209,6 +209,10 @@ js/app.js       Felles kode: lagring, meny, cookies, kort, filtre, dialoger og m
 
 Nettleseren spør om posisjonen når forsiden åpnes (`H.herVedStart` i `js/app.js`), høyst én gang i måneden, og når noen sorterer etter «Nærmest» i søket eller på oppdragslisten uten å ha skrevet et sted. Det finnes ingen egne lenker eller knapper for det. Posisjonen brukes til å sortere etter avstand, og den lagres ikke, sendes ikke til databasen og står ikke i adressen (der står bare `?sted=Min posisjon`). Varsler om oppdrag bruker fortsatt et stedsnavn.
 
+### Rekkefølgen på frilanserne
+
+«Finn frilanser» og kartet starter med «Tilfeldig» (`H.blandet` i `js/app.js`): en ny blanding hver dag, lik for alle den dagen. Slik får også nye frilansere uten omtaler stå øverst. Kunden kan selv velge vurdering, avstand, pris, svartid eller antall oppdrag. Forsiden har sin egen rekkefølge.
+
 ### Mål i designet
 
 Målene står som variabler øverst i `css/style.css` og gjelder alle de tre designene. Bruk variablene i stedet for nye tall.
