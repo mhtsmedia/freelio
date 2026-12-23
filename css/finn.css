@@ -5,7 +5,7 @@
    Mål fra FINN: 948 px innhold på alle sider, 48 px søkefelt, 32 px ikoner og kort på rundt 225 px.
    Fargene er de samme som i det nye designet (skifer), så lys og mørk modus virker som før. */
 
-html[data-design="finn"]{--fs-field:color-mix(in srgb,var(--fg) 45%,var(--bg))}
+html[data-design="finn"]{--field:color-mix(in srgb,var(--fg) 45%,var(--bg));--field-hover:var(--fg)}
 
 /* ---------- samme smale bredde på alle sider ----------
    Toppmenyen, innholdet og bunnteksten står på linje overalt, og ingenting hopper når man bytter side. */
@@ -18,24 +18,17 @@ html[data-design="finn"] h2{font-size:20px}
 /* ---------- toppmenyen: lav, med små ikoner og tekst, som på FINN ---------- */
 html[data-design="finn"] .top-in{height:60px;gap:18px}
 html[data-design="finn"] .logo .mk{height:22px}
-html[data-design="finn"] .mainnav{gap:0}
-html[data-design="finn"] .mainnav a{padding:8px 10px;font-size:14px;font-weight:500;color:var(--muted)}
+html[data-design="finn"] .mainnav a{padding:0 8px;font-size:14px;font-weight:500;color:var(--muted)}
 html[data-design="finn"] .mainnav a:hover{color:var(--fg)}
 html[data-design="finn"] .mainnav a[aria-current="page"]{color:var(--fg);background:var(--surface)}
 html[data-design="finn"] .mainnav .hide-lg{display:none}
-html[data-design="finn"] .ibtn.lbl{height:36px;padding:0 8px;gap:6px}
 html[data-design="finn"] .ibtn.lbl .lbl-t{font-size:12.5px;font-weight:700;color:var(--fg)}
 html[data-design="finn"] .prof-btn{font-size:12.5px;font-weight:700}
 html[data-design="finn"] .prof-btn .lbl-t{display:none}
 @media (min-width:901px){
   html[data-design="finn"] .usernav .ibtn.lbl:not(.theme-btn):not([href="assistent"]) .lbl-t{display:inline}
 }
-html[data-design="finn"] .usernav .btn.primary{height:36px;padding:0 16px}
 
-/* ---------- skjema og knapper: tynn, tydelig kant som på FINN ---------- */
-html[data-design="finn"] .inp{border:1px solid var(--fs-field)}
-html[data-design="finn"] .inp:hover{border-color:var(--fg)}
-html[data-design="finn"] .searchbox{border:1px solid var(--fs-field)}
 
 /* ---------- kort: firkantede bilder, navn, pris og sted ---------- */
 html[data-design="finn"] .cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:32px 16px}
@@ -75,20 +68,22 @@ html[data-design="finn"] .two{gap:32px}
 html[data-design="finn"] body[data-page="index"] .foot{margin-top:88px}
 .fs a:not(.btn){text-decoration:none}
 /* Før skriptene er lastet: hold av plass til toppmenyen (med «Meld feil»-stripen), så siden ikke hopper */
-html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px}
+html[data-design="finn"] body[data-page="index"] #site-header:empty{height:109px}
 
 /* overskrift og søk */
 .fs-find{padding-top:48px}
 .fs-title{margin:0 0 8px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
 .fs-lead{margin:0 0 18px;font-size:16px;line-height:1.5;color:var(--muted)}
 .fs-search-row{display:flex;align-items:center;gap:16px}
-.fs-search{flex:1;min-width:0;display:flex;align-items:center;height:48px;border:1px solid var(--fs-field);border-radius:var(--r-s);background:var(--bg);transition:border-color .15s,box-shadow .15s}
-.fs-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.fs-si{display:grid;padding-left:15px;color:var(--muted)}
-.fs-search input{flex:1;min-width:0;height:100%;margin:0;padding:0 10px;border:0;border-radius:0;outline:0;background:none;box-shadow:none;font:inherit;font-size:16px;color:var(--fg)}
+.fs-search{flex:1;min-width:0;display:flex;align-items:center;height:var(--h-l);border:1px solid var(--field);border-radius:var(--r-s);background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.fs-search:hover{border-color:var(--field-hover)}
+.fs-search:has(input:focus){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 0 4px var(--accent-soft)}
+.fs-si{display:grid;padding-left:12px;color:var(--muted)}
+.fs-search input{flex:1;min-width:0;height:100%;margin:0;padding:0 8px;border:0;border-radius:0;outline:0;background:none;box-shadow:none;font:inherit;font-size:16px;color:var(--fg)}
 .fs-search input::placeholder{color:var(--muted);opacity:.85}
-.fs-search button{flex:none;height:32px;margin-right:7px;padding:0 16px;border:0;border-radius:0;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
-.fs-search button:hover{background:var(--accent-hover)}
+.fs-search button{flex:none;height:var(--h-s);margin-right:3px;padding:0 16px;border:0;border-radius:0;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+.fs-search button:hover,.fs-search button:active{background:var(--accent-hover)}
+.fs-search button:focus-visible{outline-color:currentColor;outline-offset:-4px}
 .fs-kart{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;color:var(--fg)}
 .fs-kart:hover span:last-child{text-decoration:underline;text-underline-offset:3px}
 .fs [data-ic]{display:grid}
@@ -120,6 +115,9 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
 .fs-card .ph{border:1px solid color-mix(in srgb,var(--fg) 30%,var(--bg));box-shadow:0 2px 10px color-mix(in srgb,var(--fg) 14%,transparent)}
 .fs-card .ph > .fs-av{position:absolute;left:8px;bottom:8px;z-index:2;width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--bg);background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .fs-fav{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--fg);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.fs-fav{transition:transform .15s var(--ease)}
+.fs-fav:hover{background:var(--surface)}
+.fs-fav:active{transform:scale(.92)}
 .fs-fav[aria-pressed="true"]{color:var(--like)}
 .fs-name{display:flex;align-items:center;gap:5px;min-width:0;margin-top:10px;font-size:16px;line-height:1.35;font-weight:500;color:var(--fg)}
 .fs-name span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -160,7 +158,6 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:105px
   .fs-title{font-size:22px}
   .fs-lead{margin-bottom:14px;font-size:15px}
   .fs-search-row{gap:12px}
-  .fs-search button{padding:0 14px}
   .fs-kart span:last-child{display:none}
   .fs-kart svg{width:24px;height:24px}
   .fs-cats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:2px;margin-top:20px}

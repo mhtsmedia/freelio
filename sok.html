@@ -36,7 +36,7 @@
 <main id="main">
   <div class="wrap">
     <nav class="crumbs" aria-label="Brødsmuler"><a href="./">Forside</a><span>/</span><span>Finn frilanser</span></nav>
-    <form class="searchbox" id="sform" role="search" style="margin-top:16px;box-shadow:none;border:1px solid var(--line)">
+    <form class="searchbox" id="sform" role="search" style="margin-top:16px">
       <label class="sr" for="q">Hva trenger du?</label><input class="inp" id="q" name="q" maxlength="100" placeholder="Bryllup, drone, produktbilder …" autocomplete="off">
       <label class="sr" for="sted">Hvor?</label><input class="inp" id="sted" name="sted" maxlength="60" placeholder="Sted">
       <button class="btn primary" type="submit">Søk</button>
@@ -61,7 +61,7 @@
           <h1 id="rh" style="font-size:24px">Finn fotograf eller videograf</h1>
           <div class="row">
             <button class="btn soft sm filters-toggle" type="button" id="ftoggle" aria-expanded="false">Filtre</button>
-            <label class="row small" style="gap:6px">Sorter <select class="inp" id="sort" style="height:38px;width:auto;font-size:14px"><option value="rating">Best vurdert</option><option value="near">Nærmest</option><option value="price">Lavest pris</option><option value="fast">Raskest svar</option><option value="jobs">Flest oppdrag</option></select></label>
+            <label class="row small" style="gap:6px">Sorter <select class="inp sm" id="sort"><option value="rating">Best vurdert</option><option value="near">Nærmest</option><option value="price">Lavest pris</option><option value="fast">Raskest svar</option><option value="jobs">Flest oppdrag</option></select></label>
             <div class="seg"><a href="sok" aria-current="page">Liste</a><a id="maplink" href="kart">Kart</a></div>
           </div>
         </div>
