@@ -24,7 +24,7 @@
     placeTxt: (a) => (a.km ? `Innen ${a.km} km fra ${a.place}` : 'Hele landet')
   });
 
-  // Skjemaet. pre: { cat, km } fra filtrene. done kalles når varselet er lagret.
+  // Skjemaet. pre: { cat, km, place } fra filtrene. Uten place brukes området i profilen. done kalles når varselet er lagret.
   A.open = (pre = {}, done) => {
     const last = document.activeElement, email = mail();
     const cat = D.CATS.some((c) => c.id === pre.cat) ? pre.cat : 'alle', km = KM.includes(+pre.km) ? +pre.km : 0;
@@ -34,7 +34,7 @@
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px" id="alTitle">Varsle meg om nye oppdrag</b><button type="button" class="ibtn" data-al="close" aria-label="Lukk">${H.icon('close', 18, 2)}</button></div>
       <label class="field"><span class="label">Fagfelt</span><select class="inp" id="alCat"><option value="alle">Alle fagfelt</option>${D.CATS.map((c) => `<option value="${c.id}" ${c.id === cat ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
       <label class="field"><span class="label">Område</span><select class="inp" id="alKm"><option value="0">Hele landet</option>${KM.map((k) => `<option value="${k}" ${k === km ? 'selected' : ''}>Innen ${k} km</option>`).join('')}</select></label>
-      <label class="field" id="alPlaceF" ${km ? '' : 'hidden'}><span class="label">Fra sted</span><input class="inp" id="alPlace" maxlength="60" placeholder="F.eks. Drammen" autocomplete="off" value="${H.esc((H.S.profile && H.S.profile.area) || '')}"></label>
+      <label class="field" id="alPlaceF" ${km ? '' : 'hidden'}><span class="label">Fra sted</span><input class="inp" id="alPlace" maxlength="60" placeholder="F.eks. Drammen" autocomplete="off" value="${H.esc(pre.place || (H.S.profile && H.S.profile.area) || '')}"></label>
       <fieldset style="border:0;padding:0;margin:0"><legend class="label">Send varsel på</legend>
         <label class="check"><input type="checkbox" id="alMail" ${email ? 'checked' : 'disabled'}> <span style="min-width:0;overflow-wrap:anywhere">E-post${email ? ` til ${H.esc(email)}` : ' (kontoen din har ingen e-postadresse)'}</span></label>
         <label class="check"><input type="checkbox" id="alPush"> <span>Push på denne enheten</span></label></fieldset>

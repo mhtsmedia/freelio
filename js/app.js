@@ -579,20 +579,29 @@
     return hit;
   };
 
+  // Avstand i luftlinje mellom to posisjoner [lat, lng], i km. Samme formel som varslene bruker i database/oppdragsvarsel.sql.
+  H.distKm = (a, b) => {
+    const rad = (d) => d * Math.PI / 180, s = (d) => Math.sin(rad(d) / 2) ** 2;
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(s(b[0] - a[0]) + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * s(b[1] - a[1]))));
+  };
+  // Posisjonen til et oppdrag eller en profil. null når den mangler, som på oppdrag fra før desember 2026.
+  H.posOf = (x) => (x && Number.isFinite(x.lat) && Number.isFinite(x.lng) ? [x.lat, x.lng] : null);
+
   /* ---------- oppdrag (annonser) ---------- */
-  H.allJobs = () => S.myJobs.map((j) => Object.assign({ mine: true, km: 0, by: 'Deg', posted: j.postedTxt || 'nå' }, j)).reverse().concat(D.JOBS);
+  H.allJobs = () => S.myJobs.map((j) => Object.assign({ mine: true, by: 'Deg', posted: j.postedTxt || 'nå' }, j)).reverse().concat(D.JOBS);
   H.jobById = (id) => H.allJobs().find((j) => j.id === id);
   // Ledige oppdrag: bare de som fortsatt tar imot tilbud. Bookede oppdrag ligger under Mine oppdrag.
   H.openJobs = () => H.allJobs().filter((j) => (j.status || 'open') === 'open');
   H.jobOffers = (j) => (j.offersList || []).filter((o) => o.at <= Date.now());
-  H.jobRow = (j) => {
+  // away: tekst om avstanden, for eksempel «ca. 12 km unna». Brukes bare på oppdrag.html.
+  H.jobRow = (j, away) => {
     const c = H.cat(j.cat);
     const n = j.mine ? H.jobOffers(j).length : j.offers + (S.sentOffers[j.id] ? 1 : 0);
     // Nye tilbud du ikke har sett ennå, på dine egne annonser
     const fresh = j.mine && (j.status || 'open') === 'open' ? H.jobOffers(j).filter((o) => !o.seen).length : 0;
     const tags = (fresh ? `<span class="pill new">${fresh} ${fresh === 1 ? 'nytt tilbud' : 'nye tilbud'}</span>` : '') + (j.mine ? '<span class="pill acc">Din annonse</span>' : '') + (S.sentOffers[j.id] ? '<span class="pill ok">Tilbud sendt</span>' : '') + (j.status === 'booked' ? '<span class="pill ok">Booket</span>' : '');
     return `<a class="jrow" href="annonse?id=${j.id}"><span class="ico">${H.icon(c.icon, 22, 1.6)}</span>
-      <div class="grow stack" style="gap:2px"><b style="font-size:15px;font-weight:700">${H.esc(j.title)}</b><span class="meta">${c.name} · ${H.esc(j.area)} · ${H.esc(j.date)} · ${n} tilbud${j.mine ? '' : ' · ' + H.esc(j.by || 'Kunde på Freelio')}</span>${tags ? `<span class="row" style="gap:6px;margin-top:4px">${tags}</span>` : ''}</div>
+      <div class="grow stack" style="gap:2px"><b style="font-size:15px;font-weight:700">${H.esc(j.title)}</b><span class="meta">${c.name} · ${H.esc(j.area)}${typeof away === 'string' ? ` (${away})` : ''} · ${H.esc(j.date)} · ${n} tilbud${j.mine ? '' : ' · ' + H.esc(j.by || 'Kunde på Freelio')}</span>${tags ? `<span class="row" style="gap:6px;margin-top:4px">${tags}</span>` : ''}</div>
       <span class="budget">${H.kr(j.budget)}</span></a>`;
   };
 

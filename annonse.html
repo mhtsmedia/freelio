@@ -38,8 +38,8 @@
 <script src="js/data.js?v=1c7f6e83"></script>
 <script src="js/config.js?v=a134ef64"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=7f3cbabd"></script>
-<script src="js/cloud.js?v=52d3c5b1"></script>
+<script src="js/app.js?v=c6547eee"></script>
+<script src="js/cloud.js?v=36ae8f97"></script>
 <script type="text/freelio">
 const jid = H.qs('id');
 let confirmDelete = false, confirmAdmin = false, offerPrice = '', offerMsg = '';
@@ -81,7 +81,7 @@ function render() {
   const offers = j.mine ? H.jobOffers(j) : [];
   if (j.mine) { const raw = S.myJobs.find((x) => x.id === j.id); H.jobOffers(raw).forEach((o) => (o.seen = true)); H.save(); }
   const sent = S.sentOffers[j.id];
-  const facts = [['Maks budsjett', H.kr(j.budget)], ['Dato', j.date], ['Område', j.area + (j.km ? ' (' + j.km + ' km)' : '')], j.scope ? ['Omfang', j.scope] : null, j.delivery ? ['Leveranse', j.delivery] : null, j.ownGear ? ['Utstyr', 'Frilanser tar med eget'] : null].filter(Boolean);
+  const facts = [['Maks budsjett', H.kr(j.budget)], ['Dato', j.date], ['Område', j.area], j.scope ? ['Omfang', j.scope] : null, j.delivery ? ['Leveranse', j.delivery] : null, j.ownGear ? ['Utstyr', 'Frilanser tar med eget'] : null].filter(Boolean);
   let side;
   if (j.mine) {
     side = `${j.status === 'open' ? '<div class="card stack push-cta" data-push="kort" hidden></div>' : ''}<div class="card stack"><b>Din annonse</b><span class="muted small">Lagt ut ${H.esc(j.postedTxt || 'nå')}. ${j.status === 'booked' ? 'Oppdraget er booket.' : 'Frilansere kan sende deg tilbud.'}</span>

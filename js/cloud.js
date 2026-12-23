@@ -119,7 +119,7 @@
 
     // Oppdrag
     const myJobRows = jobRows.filter((r) => C.uid && r.owner_id === C.uid);
-    D.JOBS = jobRows.filter((r) => !r.demo && !(C.uid && r.owner_id === C.uid)).map((r) => Object.assign({ offers: 0, km: 0 }, r.data, { id: r.id, status: r.status, posted: r.data.posted || posted(r.created_at), by: (who[r.id] && who[r.id].name) || 'Kunde på Freelio', poster: who[r.id] || null }));
+    D.JOBS = jobRows.filter((r) => !r.demo && !(C.uid && r.owner_id === C.uid)).map((r) => Object.assign({ offers: 0 }, r.data, { id: r.id, status: r.status, posted: r.data.posted || posted(r.created_at), by: (who[r.id] && who[r.id].name) || 'Kunde på Freelio', poster: who[r.id] || null }));
     S.myJobs = myJobRows.reverse().map((r) => Object.assign({}, r.data, { id: r.id, status: r.status, created: Date.parse(r.created_at), postedTxt: dateTxt(r.created_at), offersList: [] }));
 
     S.orders = []; S.threads = {}; S.sentOffers = {}; S.saved = []; S.partners = {};
