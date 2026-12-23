@@ -83,23 +83,22 @@ const $ = (id) => document.getElementById(id);
 $('q').value = F.q; $('sted').value = F.sted;
 const stedLabel = () => { const v = $('sted').value.trim(); $('distlabel').textContent = 'Avstand fra ' + (v ? v.charAt(0).toUpperCase() + v.slice(1) : 'Sandvika'); };
 stedLabel(); $('sted').addEventListener('input', stedLabel);
-$('fcat').innerHTML = [{ id: 'alle', name: 'Alle fagfelt' }].concat(HDATA.CATS).map((c) => `<label class="check"><input type="radio" name="kat" value="${c.id}" ${F.kat === c.id ? 'checked' : ''}> ${c.name}</label>`).join('');
+$('fcat').innerHTML = H.catRadios(F.kat);
 
 // Filtrene ligger i adressen, så de følger med til kartet og tilbake
-if (+H.qs('maxp')) $('maxp').value = H.num(+H.qs('maxp'));
-const minr0 = document.querySelector(`input[name=minr][value="${H.qs('minr') === '4.5' || H.qs('minr') === '4.8' ? H.qs('minr') : 0}"]`); minr0.checked = true;
-$('free').checked = H.qs('free') === '1'; $('fast').checked = H.qs('fast') === '1';
+const f0 = H.urlFilter();
+if (f0.maxp) $('maxp').value = H.num(f0.maxp);
+document.querySelector(`input[name=minr][value="${f0.minr}"]`).checked = true;
+$('free').checked = f0.free; $('fast').checked = f0.fast;
 
 function render() {
   const all = H.all();
   const q = $('q').value.trim().toLowerCase();
   const kat = (document.querySelector('input[name=kat]:checked') || {}).value || 'alle';
   const dist = +$('dist').value;
-  const maxp = +$('maxp').value.replace(/\D/g, '') || Infinity;
-  const minr = +document.querySelector('input[name=minr]:checked').value;
+  const x = { kat, maxp: +$('maxp').value.replace(/\D/g, '') || 0, minr: +document.querySelector('input[name=minr]:checked').value, free: $('free').checked, fast: $('fast').checked };
   const words = q.split(/\s+/).filter(Boolean);
-  let list = all.filter((f) => H.inCat(f, kat) && f.km <= dist && f.from <= maxp && f.rating >= minr
-    && (!$('free').checked || f.free) && (!$('fast').checked || f.respH <= 2)
+  let list = all.filter((f) => H.matchFilter(f, x) && f.km <= dist
     && words.every((w) => (f.name + ' ' + f.role + ' ' + f.tags.join(' ') + ' ' + (f.niches || [f.cat]).map((n) => H.cat(n).name).join(' ') + ' ' + f.area).toLowerCase().includes(w.replace(/er$|en$/, ''))));
   const s = $('sort').value;
   const sorters = { rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews, near: (a, b) => a.km - b.km, price: (a, b) => a.from - b.from, fast: (a, b) => a.respH - b.respH, jobs: (a, b) => b.jobs - a.jobs };
@@ -107,15 +106,17 @@ function render() {
   const catName = kat === 'alle' ? 'fotografer og videografer' : H.cat(kat).name.toLowerCase();
   $('rh').textContent = `${list.length} treff på ${q ? '«' + $('q').value.trim() + '»' : catName}`;
   $('results').innerHTML = list.length ? list.map((f) => H.fCard(f, { cmp: true, cat: kat })).join('')
-    : `<div class="empty" style="grid-column:1/-1"><b style="color:var(--fg)">Ingen treff med disse filtrene.</b><span>Prøv et annet ord, øk avstanden eller legg ut et oppdrag, så kommer frilanserne til deg.</span><a class="btn primary sm" href="ny-annonse">Legg ut oppdrag</a></div>`;
+    : H.empty('Ingen treff med disse filtrene.', 'Prøv et annet ord, øk avstanden eller legg ut et oppdrag, så kommer frilanserne til deg.', '<a class="btn primary sm" href="ny-annonse">Legg ut oppdrag</a>', true);
   const bar = $('cmpbar');
   const sel = H.S.cmp.map(H.byId).filter(Boolean);
   bar.hidden = !sel.length;
   bar.innerHTML = `<div class="wrap"><b>${sel.length} valgt</b><span class="row" style="gap:6px">${sel.map((f) => H.avatar(f, 32)).join('')}</span><span class="grow meta">${sel.length < 2 ? 'Velg minst én til for å sammenligne.' : 'Se pris, omtaler og leveringstid side om side.'}</span>
     <button class="btn link" data-a="clearCmp">Fjern alle</button><a class="btn primary sm" href="sammenlign" ${sel.length < 2 ? 'aria-disabled="true" tabindex="-1" onclick="return false"' : ''}>Sammenlign</a></div>`;
-  const u = new URLSearchParams(); if ($('q').value.trim()) u.set('q', $('q').value.trim()); if ($('sted').value.trim()) u.set('sted', $('sted').value.trim()); if (kat !== 'alle') u.set('kat', kat);
-  if (maxp !== Infinity) u.set('maxp', maxp); if (minr) u.set('minr', minr); if ($('free').checked) u.set('free', '1'); if ($('fast').checked) u.set('fast', '1');
-  const m = new URLSearchParams(u); m.delete('q'); m.delete('sted'); $('maplink').href = 'kart' + (m.toString() ? '?' + m : '');
+  // Søkeordet og stedet følger ikke med til kartet, bare filtrene
+  const m = new URLSearchParams(H.filterParams(x)), u = new URLSearchParams();
+  ['q', 'sted'].forEach((k) => { const v = $(k).value.trim(); if (v) u.set(k, v); });
+  m.forEach((v, k) => u.set(k, v));
+  $('maplink').href = 'kart' + (m.toString() ? '?' + m : '');
   history.replaceState(null, '', 'sok' + (u.toString() ? '?' + u : ''));
 }
 H.actions.clearCmp = () => { H.S.cmp = []; H.save(); render(); };

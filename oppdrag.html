@@ -102,7 +102,7 @@ H.actions.finnSted = finnSted;
 H.actions.velgSted = () => { $('side').classList.add('open'); $('ftoggle').setAttribute('aria-expanded', true); $('sted').focus(); $('sted').select(); };
 // Rundes opp, så et oppdrag som viser 10 km alltid er med i «Innen 10 km»
 const unna = (km) => (km === null ? 'ukjent avstand' : km < 1 ? 'under 1 km unna' : `ca. ${Math.ceil(km)} km unna`);
-$('fcat').innerHTML = [{ id: 'alle', name: 'Alle fagfelt' }].concat(HDATA.CATS).map((c) => `<label class="check"><input type="radio" name="kat" value="${c.id}" ${k0 === c.id ? 'checked' : ''}> ${c.name}</label>`).join('');
+$('fcat').innerHTML = H.catRadios(k0);
 // Vises bare når listen er tom, tydelig merket. De kan ikke åpnes eller få tilbud.
 const EKSEMPLER = [
   { cat: 'bryllup', title: 'Fotograf til vielse og portretter', meta: 'Stavanger · en lørdag i juni', text: '4 timer. Kunden vil ha rundt 150 redigerte bilder i et nettgalleri innen fire uker.', budget: 12000 },
@@ -110,7 +110,7 @@ const EKSEMPLER = [
 ];
 function tomt(filtrert) {
   const p = H.S.profile;
-  return `<div class="empty"><b style="color:var(--fg)">${filtrert ? 'Ingen oppdrag med disse filtrene' : 'Ingen ledige oppdrag akkurat nå'}</b>
+  return `<div class="empty"><b>${filtrert ? 'Ingen oppdrag med disse filtrene' : 'Ingen ledige oppdrag akkurat nå'}</b>
     <span>${p ? 'Sørg for at profilen din er oppdatert, så kan kunder booke deg direkte imens.' : 'Lag en gratis frilanserprofil imens, så kan kunder finne og booke deg direkte.'}</span>
     <div class="row" style="justify-content:center">${filtrert ? '<button class="btn soft sm" type="button" data-a="clearF">Nullstill filtre</button>' : ''}<a class="btn primary sm" href="bli-frilanser">${p ? 'Oppdater profilen' : 'Lag frilanserprofil'}</a></div></div>
     <div class="stack" style="gap:4px;margin-top:24px"><b>Slik kan et oppdrag se ut</b><span class="hint">Dette er eksempler, ikke ekte oppdrag. Du kan ikke sende tilbud på dem.</span></div>
@@ -134,7 +134,7 @@ function render() {
   $('count').textContent = list.length + ' oppdrag' + innen;
   const info = fraTekst(dist > 0 || s === 'near'); if (info !== fraVist) $('fra').innerHTML = fraVist = info;
   $('list').innerHTML = (list.length ? list.map(rad).join('')
-    : ukjente.length ? `<div class="empty"><b style="color:var(--fg)">Ingen oppdrag${H.esc(innen)}</b><span>Velg en større avstand, eller se på oppdragene under.</span></div>`
+    : ukjente.length ? H.empty('Ingen oppdrag' + H.esc(innen), 'Velg en større avstand, eller se på oppdragene under.')
     : tomt(kat !== 'alle' || avgrens || minb > 0))
     + (ukjente.length ? `<div class="stack" style="gap:4px;margin-top:24px"><h2 style="font-size:18px">Uten kjent avstand (${ukjente.length})</h2><span class="hint">Disse oppdragene mangler posisjon, så vi vet ikke hvor langt unna de er. Se på stedet i annonsen.</span></div>${ukjente.map(rad).join('')}` : '');
   $('who').innerHTML = H.S.profile ? `<b>Du er registrert som frilanser</b><span class="muted">Åpne et oppdrag for å sende tilbud.</span>` : `<b>Vil du sende tilbud?</b><span class="muted">Lag en gratis frilanserprofil først.</span><a class="btn primary sm" href="bli-frilanser">Bli frilanser</a>`;

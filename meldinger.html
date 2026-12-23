@@ -97,14 +97,12 @@ if (H.requireLogin()) {
   }
   // Bildet i full størrelse, med knapp for å laste det ned
   async function viewImg(x) {
-    const lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', x.n);
+    const { el: lb, show, close } = H.dialog({ cls: 'lb', label: x.n });
     lb.innerHTML = `<div class="lb-top"><span class="small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${H.esc(x.n)}</span><div class="row" style="flex-wrap:nowrap"><button type="button" class="btn sm lb-dl" data-x="dl">${H.icon('download', 16, 2)} Last ned</button><button type="button" class="ibtn" data-x="close" aria-label="Lukk">${H.icon('close', 20, 2)}</button></div></div><div class="lb-stage"><img alt="${H.esc(x.n)}"></div>`;
-    const close = () => { lb.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); };
-    const key = (e) => { if (e.key === 'Escape') close(); };
     let downBg = false;
     lb.addEventListener('pointerdown', (e) => { downBg = e.target === lb || e.target.classList.contains('lb-stage'); });
     lb.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (b) { if (b.dataset.x === 'close') close(); else Vedlegg.save(x).catch((er) => H.toast(er.message)); return; } if (downBg && (e.target === lb || e.target.classList.contains('lb-stage'))) close(); });
-    document.addEventListener('keydown', key); document.body.appendChild(lb); document.body.style.overflow = 'hidden';
+    show();
     lb.querySelector('[data-x="close"]').focus();
     try { lb.querySelector('.lb-stage img').src = await Vedlegg.url(x); } catch (e) { H.toast(e.message); close(); }
   }

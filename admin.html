@@ -40,7 +40,7 @@ async function load() {
 function render() {
   const main = document.getElementById('main');
   if (!H.S.user) { location.replace('logg-inn?neste=admin'); return; }
-  if (!H.isAdmin()) { main.innerHTML = `<div class="wrap section"><div class="empty"><b style="color:var(--fg)">Bare for admin</b><span>Denne siden er for dem som driver Freelio.</span><a class="btn primary sm" href="./">Til forsiden</a></div></div>`; return; }
+  if (!H.isAdmin()) { main.innerHTML = `<div class="wrap section"><div class="empty"><b>Bare for admin</b><span>Denne siden er for dem som driver Freelio.</span><a class="btn primary sm" href="./">Til forsiden</a></div></div>`; return; }
   const hidden = (data && data.hidden) || [], log = (data && data.log) || [];
   main.innerHTML = `<div class="wrap section stack" style="max-width:860px;gap:24px">
     <div class="stack" style="gap:6px"><h1 class="row" style="gap:10px">${H.icon('shield', 28)} Admin</h1><p class="muted">Fjern innhold som bryter reglene. Alt du gjør, logges nederst.</p></div>

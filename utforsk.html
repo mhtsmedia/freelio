@@ -61,7 +61,7 @@ function composer() {
     <div class="row"><button class="btn primary" data-a="publish" ${busy ? 'disabled' : ''}>${busy ? H.esc(busy) : 'Publiser'}</button><button class="btn soft" data-a="cancelPost" ${busy ? 'disabled' : ''}>Avbryt</button></div></div>`;
 }
 function render() {
-  document.getElementById('chips').innerHTML = [{ id: 'alle', name: 'For deg' }].concat(HDATA.CATS).map((c) => `<button class="chip" data-a="cat" data-v="${c.id}" aria-pressed="${cat === c.id}">${c.name}</button>`).join('');
+  document.getElementById('chips').innerHTML = H.catChips(cat, 'For deg');
   document.getElementById('compose').innerHTML = composer();
   const fIn = document.getElementById('postFile'); if (fIn) fIn.addEventListener('change', () => pick(fIn));
   const cap = document.getElementById('postCap'); if (cap) cap.addEventListener('input', () => (caption = cap.value));
@@ -79,7 +79,7 @@ function tomt() {
   const cta = own && !draft ? '<label class="btn primary sm" for="postFile">Del ditt første arbeid</label>' : H.S.user ? '' : '<a class="btn primary sm" href="bli-frilanser">Er du frilanser? Del ditt første arbeid</a>';
   const per = H.all().map((f) => (f.portfolio || []).filter((x) => (x.thumb || x.type !== 'video') && (x.thumb || x.url) && (cat === 'alle' || (x.cat || f.cat) === cat)).slice(0, 6).map((x) => ({ f, x })));
   const list = []; for (let i = 0; i < 6; i++) per.forEach((l) => l[i] && list.push(l[i]));
-  if (!list.length) return `<div class="empty" style="grid-column:1/-1"><b style="color:var(--fg)">Ingen innlegg ${where}</b><span>Frilansere legger selv ut arbeid her.</span>${cta}</div>`;
+  if (!list.length) return H.empty('Ingen innlegg ' + where, 'Frilansere legger selv ut arbeid her.', cta, true);
   return `<div class="row xnote"><span class="muted small">Ingen innlegg ${where}. Her er bilder fra porteføljene. Trykk på et bilde for å åpne profilen.</span>${cta}</div>`
     + list.map(({ f, x }) => `<a class="xtile" href="frilanser?id=${f.id}"><img src="${H.esc(x.thumb || x.url)}" alt="${H.imgAlt(f, x)}" loading="lazy">${x.type === 'video' ? `<span class="xtile-play" aria-hidden="true">${H.icon('play', 18, 2, 'currentColor')}</span>` : ''}
       <span class="xtile-by" aria-hidden="true">${H.avatar(f, 24)}<span>${H.esc(f.name)}</span></span></a>`).join('');
@@ -218,6 +218,7 @@ function openReel(startId) {
   });
   const key = (e) => {
     if (document.querySelector('.crop-wrap')) return;
+    if (e.key === 'Tab') return H.trapTab(e, el);
     if (e.target.closest && e.target.closest('input,textarea')) { if (e.key === 'Escape') closeComments(); return; }
     if (e.key === 'Escape') { if (!panel.hidden) closeComments(); else close(); }
     else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); step(1); }

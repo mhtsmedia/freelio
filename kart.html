@@ -73,16 +73,14 @@ const CFG = window.FREELIO_CONFIG || {};
 const M = { kind: null, map: null, layer: null, markers: {}, fitted: false, pos: {} };
 // Samme filtre som på søkesiden (sok.html). De ligger i adressen, så de følger med når du bytter mellom liste og kart.
 const $ = (id) => document.getElementById(id);
-if (+H.qs('maxp')) $('maxp').value = H.num(+H.qs('maxp'));
-if (['4.5', '4.8'].includes(H.qs('minr'))) $('minr').value = H.qs('minr');
-$('free').checked = H.qs('free') === '1'; $('fast').checked = H.qs('fast') === '1';
-const filt = () => ({ maxp: +$('maxp').value.replace(/\D/g, '') || 0, minr: +$('minr').value, free: $('free').checked, fast: $('fast').checked });
-const current = () => { const x = filt(); return H.all().filter((f) => H.inCat(f, cat) && (!x.maxp || f.from <= x.maxp) && f.rating >= x.minr && (!x.free || f.free) && (!x.fast || f.respH <= 2)).sort((a, b) => a.km - b.km); };
+const f0 = H.urlFilter();
+if (f0.maxp) $('maxp').value = H.num(f0.maxp);
+$('minr').value = f0.minr; $('free').checked = f0.free; $('fast').checked = f0.fast;
+const filt = () => ({ kat: cat, maxp: +$('maxp').value.replace(/\D/g, '') || 0, minr: +$('minr').value, free: $('free').checked, fast: $('fast').checked });
+const current = () => { const x = filt(); return H.all().filter((f) => H.matchFilter(f, x)).sort((a, b) => a.km - b.km); };
 function syncFilters() {
-  const x = filt(), u = new URLSearchParams();
-  if (cat !== 'alle') u.set('kat', cat);
-  Object.entries(x).forEach(([k, v]) => { if (v) u.set(k, v === true ? '1' : v); });
-  const n = Object.values(x).filter(Boolean).length, qs = u.toString() ? '?' + u : '';
+  const x = filt(), p = new URLSearchParams(H.filterParams(x)).toString(), qs = p ? '?' + p : '';
+  const n = [x.maxp, x.minr, x.free, x.fast].filter(Boolean).length;
   $('ftoggle').textContent = 'Filtre' + (n ? ` (${n})` : ''); $('listlink').href = 'sok' + qs;
   history.replaceState(null, '', 'kart' + qs);
 }
@@ -99,7 +97,7 @@ function render() {
   syncFilters();
   const list = current();
   if (!list.find((f) => f.id === sel)) sel = list[0] ? list[0].id : null;
-  document.getElementById('chips').innerHTML = [{ id: 'alle', name: 'Alle' }].concat(HDATA.CATS).map((c) => `<button class="chip" data-a="cat" data-v="${c.id}" aria-pressed="${cat === c.id}">${c.name}</button>`).join('');
+  document.getElementById('chips').innerHTML = H.catChips(cat, 'Alle');
   document.getElementById('list').innerHTML = list.length ? list.map((f) => `<button class="li ${f.id === sel ? 'on' : ''}" data-a="sel" data-v="${f.id}">${f.photo ? H.avatar(f, 56) : H.ph(f)}<span class="stack grow" style="gap:2px"><b>${H.esc(f.name)}</b><span class="meta">${H.esc(f.role)} · ${H.esc(f.area)}</span><span class="small">${f.reviews > 0 ? H.rate(f) + ' · ' : ''}${H.priceTxt(f)}</span></span></button>`).join('') : '<div class="empty"><span>Ingen frilansere med disse valgene.</span><button class="btn soft sm" type="button" data-a="clearF">Nullstill filtre</button></div>';
   document.getElementById('pins').innerHTML = M.kind ? '' : list.map((f) => `<button class="pin dotpin ${f.id === sel ? 'on' : ''}" style="left:${f.mx}%;top:${f.my}%" data-a="sel" data-v="${f.id}" aria-label="${H.esc(f.name)}, ${H.priceTxt(f)}">${dotHTML(f, f.id === sel)}</button>`).join('');
   const f = sel && H.byId(sel);

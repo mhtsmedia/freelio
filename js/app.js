@@ -312,10 +312,8 @@
     const A = o.aspect || 1, ROUND = o.round !== false && A === 1 && !o.aspect;
     const OUTW = o.outW || 512, OUTH = Math.round(OUTW / A);
     const TITLE = o.title || 'Juster profilbildet';
-    const finish = (val) => { document.removeEventListener('keydown', onKey); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 200); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); resolve(val); };
-    const lastFocus = document.activeElement;
-    const wrap = document.createElement('div');
-    wrap.className = 'crop-wrap'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', TITLE);
+    const finish = (val) => { dlg.close(200); resolve(val); };
+    const dlg = H.dialog({ label: TITLE, onEsc: () => finish(null) }), wrap = dlg.el;
     wrap.innerHTML = `<div class="crop-box"${A > 1 ? ' style="width:min(680px,100%)"' : ''}>
         <div class="row" style="justify-content:space-between"><b style="font-size:17px">${H.esc(TITLE)}</b><button type="button" class="ibtn" data-c="cancel" aria-label="Avbryt">${H.icon('close', 18, 2)}</button></div>
         <p class="hint">${H.esc(o.hint || 'Dra bildet for å flytte det. Zoom slik at ansiktet ditt fyller sirkelen.')}</p>
@@ -323,7 +321,7 @@
         <div class="row" style="gap:12px;flex-wrap:nowrap"><span aria-hidden="true">${H.icon('search', 16)}</span><label class="sr" for="cropZoom">Zoom</label><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" class="crop-range"><button type="button" class="ibtn" data-c="rotate" aria-label="Roter 90 grader" title="Roter">${H.icon('rotate', 18)}</button></div>
         <div class="row" style="justify-content:flex-end"><button type="button" class="btn soft" data-c="cancel">Avbryt</button><button type="button" class="btn primary" data-c="save">Bruk bildet</button></div>
       </div>`;
-    document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
+    dlg.show();
     const view = wrap.querySelector('.crop-view'), img = view.querySelector('img'), zoomEl = wrap.querySelector('#cropZoom');
     let src = null, iw = 0, ih = 0, V = 0, VH = 0, base = 1, zoom = 1, x = 0, y = 0;
     const clamp = () => {
@@ -379,8 +377,6 @@
       if (e.key === '-') setZoom(zoom - 0.1);
     });
     zoomEl.addEventListener('input', () => setZoom(+zoomEl.value));
-    const onKey = (e) => { if (e.key === 'Escape') finish(null); };
-    document.addEventListener('keydown', onKey);
     wrap.addEventListener('click', (e) => {
       const c = e.target.closest('[data-c]'); if (!c) { if (e.target === wrap) finish(null); return; }
       if (c.dataset.c === 'cancel') finish(null);
@@ -498,7 +494,7 @@
     const treff = (f) => kats.find((k) => H.inCat(f, k));
     const list = H.all().filter(treff);
     document.getElementById('ffCards').innerHTML = list.map((f) => H.fCard(f, { cat: treff(f) })).join('')
-      || `<div class="empty" style="grid-column:1/-1"><b style="color:var(--fg)">Ingen frilansere her akkurat nå</b><span>Legg ut oppdraget, så kan frilansere sende deg tilbud.</span><a class="btn primary sm" href="ny-annonse?kat=${kats[0]}">Legg ut oppdrag</a></div>`;
+      || H.empty('Ingen frilansere her akkurat nå', 'Legg ut oppdraget, så kan frilansere sende deg tilbud.', `<a class="btn primary sm" href="ny-annonse?kat=${kats[0]}">Legg ut oppdrag</a>`, true);
     const pris = list.map((f) => +f.from).filter((n) => n > 0);
     const min = Math.min(...pris), max = Math.max(...pris);
     // from er den billigste pakken på profilen, også når den gjelder et annet fagfelt
@@ -506,6 +502,50 @@
     document.getElementById('ffPris').textContent = !pris.length ? ''
       : min === max ? `Startprisen på Freelio er ${H.kr(min)} akkurat nå.${obs}`
         : `Startprisene på Freelio går fra ${H.kr(min)} til ${H.kr(max)} akkurat nå.${obs}`;
+  };
+
+  /* ---------- fagfelt og filtre ---------- */
+  // Fagfeltene som radioknapper (filtrene på sok.html og oppdrag.html)
+  H.catRadios = (kat) => [{ id: 'alle', name: 'Alle fagfelt' }].concat(D.CATS).map((c) => `<label class="check"><input type="radio" name="kat" value="${c.id}" ${kat === c.id ? 'checked' : ''}> ${c.name}</label>`).join('');
+  // Fagfeltene som knapper på rad (kart.html og utforsk.html). all er teksten på den første knappen.
+  H.catChips = (kat, all) => [{ id: 'alle', name: all }].concat(D.CATS).map((c) => `<button class="chip" data-a="cat" data-v="${c.id}" aria-pressed="${kat === c.id}">${c.name}</button>`).join('');
+  // Filtrene på frilansere: { kat, maxp, minr, free, fast }. De er like på sok.html og kart.html, og ligger i adressen,
+  // så de følger med når du bytter mellom liste og kart.
+  H.urlFilter = () => ({ maxp: +H.qs('maxp') || 0, minr: D.RATINGS.includes(+H.qs('minr')) ? +H.qs('minr') : 0, free: H.qs('free') === '1', fast: H.qs('fast') === '1' });
+  H.matchFilter = (f, x) => H.inCat(f, x.kat) && (!x.maxp || f.from <= x.maxp) && f.rating >= x.minr && (!x.free || f.free) && (!x.fast || f.respH <= D.FAST_H);
+  H.filterParams = (x) => {
+    const u = {};
+    if (x.kat !== 'alle') u.kat = x.kat;
+    ['maxp', 'minr'].forEach((k) => { if (x[k]) u[k] = x[k]; });
+    ['free', 'fast'].forEach((k) => { if (x[k]) u[k] = '1'; });
+    return u;
+  };
+
+  /* ---------- tomme lister og dialoger ---------- */
+  // Boksen som vises når det ikke er noe å vise. full: tar hele bredden i et rutenett. Tekstene må være trygg HTML.
+  H.empty = (title, text, act = '', full = false) => `<div class="empty"${full ? ' style="grid-column:1/-1"' : ''}><b>${title}</b><span>${text}</span>${act}</div>`;
+  // Holder Tab inne i et åpent vindu, så tastaturbrukere ikke havner på siden bak
+  H.trapTab = (e, el) => {
+    if (e.key !== 'Tab') return;
+    const f = [...el.querySelectorAll('a[href],button,input,select,textarea,video[controls],[tabindex="0"]')].filter((n) => !n.disabled && n.tabIndex > -1 && n.getClientRects().length);
+    const first = f[0], last = f[f.length - 1], at = document.activeElement;
+    if (!f.length) e.preventDefault();
+    else if (!el.contains(at) || at === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  };
+  // Felles for vinduer som ligger over siden. Escape lukker, Tab blir i vinduet, siden bak står stille, og etterpå går
+  // fokus tilbake dit det var. Fyll el med innhold, kall show(), og close() når det er ferdig.
+  // onEsc brukes når Escape skal gjøre noe mer enn å lukke. onKey får de andre tastene.
+  H.dialog = ({ cls = 'crop-wrap', label, onEsc, onKey }) => {
+    const last = document.activeElement, scroll = document.body.style.overflow, el = document.createElement('div');
+    el.className = cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); if (label) el.setAttribute('aria-label', label);
+    const key = (e) => { if (e.key === 'Escape') (onEsc || close)(); else if (e.key === 'Tab') H.trapTab(e, el); else if (onKey) onKey(e); };
+    // fade: millisekunder vinduet bruker på å tones ut (stilen .out i css/style.css)
+    function close(fade = 0) {
+      document.removeEventListener('keydown', key); document.body.style.overflow = scroll;
+      if (fade) { el.classList.add('out'); setTimeout(() => el.remove(), fade); } else el.remove();
+      if (last && last.isConnected && last.focus) last.focus();
+    }
+    return { el, close, show: () => { document.addEventListener('keydown', key); document.body.appendChild(el); document.body.style.overflow = 'hidden'; } };
   };
 
   /* ---------- lagret i mapper ---------- */
@@ -528,9 +568,8 @@
   H.folderItem = (x) => (x.t === 'f' ? H.byId(x.id) : x.t === 'j' ? H.jobById(x.id) : (S.posts || []).find((p) => p.id === x.id));
   // Velg mapper for en frilanser, et innlegg eller et oppdrag
   H.pickFolder = (t, id) => {
-    const last = document.activeElement;
-    const wrap = document.createElement('div');
-    wrap.className = 'crop-wrap'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Lagre i mappe');
+    const close = () => { dlg.close(); H.rerender(); };
+    const dlg = H.dialog({ label: 'Lagre i mappe', onEsc: close }), wrap = dlg.el;
     const what = { f: 'frilanseren', p: 'innlegget', j: 'oppdraget' }[t] || 'dette';
     const draw = () => {
       const list = H.folders();
@@ -542,8 +581,6 @@
         <div class="row" style="justify-content:space-between"><a class="small" href="lagret">Se alt du har lagret</a><button type="button" class="btn primary" data-f="close">Ferdig</button></div>
       </div>`;
     };
-    const close = () => { document.removeEventListener('keydown', key); wrap.remove(); document.body.style.overflow = ''; if (last && last.focus) last.focus(); H.rerender(); };
-    const key = (e) => { if (e.key === 'Escape') close(); };
     wrap.addEventListener('click', (e) => {
       const c = e.target.closest('[data-f]');
       if (!c) { if (e.target === wrap) close(); return; }
@@ -557,8 +594,7 @@
       const m = H.makeFolder(name); H.toggleInFolder(m.id, t, id); draw();
       wrap.querySelector('#newFolder').focus();
     });
-    draw();
-    document.addEventListener('keydown', key); document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
+    draw(); dlg.show();
     setTimeout(() => { const b = wrap.querySelector('.folder-opt') || wrap.querySelector('#newFolder'); if (b) b.focus(); }, 50);
   };
 

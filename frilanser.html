@@ -78,7 +78,7 @@ let pcat = H.qs('kat') || 'alle';
 function render() {
   const f = H.byId(id);
   const main = document.getElementById('main');
-  if (!f) { main.innerHTML = `<div class="wrap section"><div class="empty"><b style="color:var(--fg)">Fant ikke denne frilanseren.</b><span>Profilen kan være fjernet eller lenken er feil.</span><a class="btn primary sm" href="sok">Søk etter frilansere</a></div></div>`; if (Cloud.on) H.seo({ title: 'Fant ikke frilanseren | Freelio', index: false }); return; }
+  if (!f) { main.innerHTML = `<div class="wrap section">${H.empty('Fant ikke denne frilanseren.', 'Profilen kan være fjernet eller lenken er feil.', '<a class="btn primary sm" href="sok">Søk etter frilansere</a>')}</div>`; if (Cloud.on) H.seo({ title: 'Fant ikke frilanseren | Freelio', index: false }); return; }
   seo(f);
   const saved = H.S.saved.includes(f.id), inCmp = H.S.cmp.includes(f.id);
   // Fordeling av stjerner: ekte omtaler telles. Demo-frilansere har i tillegg et anslått grunnlag.
@@ -97,7 +97,7 @@ function render() {
       : f.demo === false ? `<div class="empty">${H.esc(H.first(f.name))} har ikke lastet opp bilder ennå.</div>` : `<div class="gallery">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<span class="ph" role="img" aria-label="Arbeid ${i + 1} fra ${H.esc(f.name)}" style="${H.phStyle(f.pal + i)}"></span>`).join('')}</div>`,
     pk: `<div class="stack">${f.pk.map((p, i) => `<a class="card pkg" href="book?id=${f.id}&pk=${i}" style="text-decoration:none;color:var(--fg)"><span class="pkg-top"><span>${H.esc(p[0])}</span><span>${H.kr(p[1])}</span></span><span class="muted">${H.esc(p[2])}</span><span class="meta">${H.usageTxt(p[3])}${f.mva ? ' · inkl. mva' : ''}</span><span class="small" style="font-weight:700">Book denne pakken</span></a>`).join('')}<p class="hint">Booking skjer med <a href="avtale">Freelios oppdragsavtale</a>${f.terms ? ` og vilkårene til ${H.esc(H.first(f.name))} (under Om)` : ''}. Du godtar den før du betaler.</p>
       <p class="hint">Trenger du noe annet? Send en melding, eller legg ut et oppdrag med eget budsjett.</p></div>`,
-    rv: f.reviews === 0 ? `<div class="empty"><b style="color:var(--fg)">Ingen omtaler ennå</b><span>Omtaler kommer fra kunder som har booket og betalt via Freelio.</span></div>`
+    rv: f.reviews === 0 ? H.empty('Ingen omtaler ennå', 'Omtaler kommer fra kunder som har booket og betalt via Freelio.')
       : `<div class="stack" style="gap:20px">${f.demo !== false && f.sum ? `<div class="banner acc">${H.icon('spark', 20)}<span><b>Oppsummert av assistenten.</b> ${H.esc(f.sum)}</span></div>` : ''}
       <div class="grid2"><div class="stack" style="gap:2px"><span style="font-family:var(--f-display);font-size:48px;font-weight:800;line-height:1">${H.ratingTxt(f)}</span><span class="rate" aria-label="${H.ratingTxt(f)} av 5 stjerner">${[1, 2, 3, 4, 5].map((k) => `<span style="color:${k <= Math.round(f.rating) ? 'var(--star)' : 'var(--surface2)'};display:inline-flex">${H.star(18)}</span>`).join('')}</span><span class="muted small">${f.reviews} ${f.reviews === 1 ? 'omtale' : 'omtaler'} fra kunder som har betalt via Freelio</span></div>
       <div class="bars">${dist.map(([s, c]) => `<div><span>${s} ${s === 1 ? 'stjerne' : 'stjerner'}</span><i><b style="width:${f.reviews ? (c / f.reviews) * 100 : 0}%"></b></i><span>${c}</span></div>`).join('')}</div></div>
@@ -165,8 +165,7 @@ H.actions.viewPf = (v) => {
   const pc = pcats.includes(pcat) ? pcat : 'alle';
   const list = pfl.map((x, i) => i).filter((i) => pc === 'alle' || (pfl[i].cat || f.cat) === pc);
   let at = Math.max(0, list.indexOf(+v));
-  const last = document.activeElement;
-  const lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Porteføljen til ' + f.name);
+  const { el: lb, show, close } = H.dialog({ cls: 'lb', label: 'Porteføljen til ' + f.name, onKey: (e) => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); } });
   const draw = () => {
     const x = pfl[list[at]];
     lb.innerHTML = `<div class="lb-top"><span class="small" aria-live="polite">${at + 1} / ${list.length}</span><a class="small" style="color:inherit;margin-left:auto;margin-right:12px" href="${H.reportImageLink()}">Meld bilde</a><button class="ibtn" data-lb="close" aria-label="Lukk">${H.icon('close', 20, 2)}</button></div>
@@ -176,8 +175,6 @@ H.actions.viewPf = (v) => {
     [1, -1].forEach((d) => { const y = pfl[list[(at + d + list.length) % list.length]]; if (y && y.type !== 'video') new Image().src = y.url; });
   };
   const go = (d) => { if (list.length < 2) return; at = (at + d + list.length) % list.length; draw(); };
-  const close = () => { document.removeEventListener('keydown', key); lb.remove(); document.body.style.overflow = ''; if (last && last.focus) last.focus(); };
-  const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); };
   // Lukker bare når både trykket og slippet skjer på bakgrunnen, så et klikk som starter på en pil aldri lukker visningen
   const bg = (t) => t === lb || (t.classList && t.classList.contains('lb-stage'));
   let downBg = false, sx = null;
@@ -189,7 +186,7 @@ H.actions.viewPf = (v) => {
   lb.addEventListener('pointerdown', (e) => { downBg = bg(e.target); sx = e.pointerType === 'touch' && e.target.tagName !== 'VIDEO' ? e.clientX : null; });
   lb.addEventListener('pointerup', (e) => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
   lb.addEventListener('pointercancel', () => { sx = null; });
-  draw(); document.addEventListener('keydown', key); document.body.appendChild(lb); document.body.style.overflow = 'hidden';
+  draw(); show();
   setTimeout(() => { const c = lb.querySelector('[data-lb="close"]'); if (c) c.focus(); }, 30);
 };
 H.boot(() => { render(); loadAdm(); });

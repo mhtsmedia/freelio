@@ -26,10 +26,9 @@
 
   // Skjemaet. pre: { cat, km, place } fra filtrene. Uten place brukes området i profilen. done kalles når varselet er lagret.
   A.open = (pre = {}, done) => {
-    const last = document.activeElement, email = mail();
+    const email = mail();
     const cat = D.CATS.some((c) => c.id === pre.cat) ? pre.cat : 'alle', km = KM.includes(+pre.km) ? +pre.km : 0;
-    const wrap = document.createElement('div');
-    wrap.className = 'crop-wrap'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'alTitle');
+    const { el: wrap, show, close } = H.dialog({}); wrap.setAttribute('aria-labelledby', 'alTitle');
     wrap.innerHTML = `<form class="crop-box folder-box" novalidate>
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px" id="alTitle">Varsle meg om nye oppdrag</b><button type="button" class="ibtn" data-al="close" aria-label="Lukk">${H.icon('close', 18, 2)}</button></div>
       <label class="field"><span class="label">Fagfelt</span><select class="inp" id="alCat"><option value="alle">Alle fagfelt</option>${D.CATS.map((c) => `<option value="${c.id}" ${c.id === cat ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
@@ -43,14 +42,6 @@
       <p class="hint">Du kan endre eller slette varselet når som helst under Min side, Varsler.</p>
     </form>`;
     const $ = (id) => wrap.querySelector('#' + id), btn = wrap.querySelector('[type=submit]');
-    const close = () => { document.removeEventListener('keydown', key); wrap.remove(); document.body.style.overflow = ''; if (last && last.isConnected && last.focus) last.focus(); };
-    // Escape lukker, og Tab holder seg inne i skjemaet
-    const key = (e) => {
-      if (e.key === 'Escape') return close();
-      if (e.key !== 'Tab') return;
-      const f = [...wrap.querySelectorAll('button,select,input')].filter((n) => !n.disabled && n.offsetParent), end = e.shiftKey ? f[0] : f[f.length - 1];
-      if (document.activeElement === end || !wrap.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
-    };
     const fail = (t, el) => { $('alErr').textContent = t; if (el) el.focus(); };
     const busy = (on) => { btn.disabled = on; btn.textContent = on ? 'Lagrer …' : 'Lagre varselet'; };
     wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target.closest('[data-al=close]')) close(); });
@@ -74,7 +65,7 @@
         if (done) done();
       } catch (x) { busy(false); fail(x.message); }
     });
-    document.addEventListener('keydown', key); document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
+    show();
     H.push.state().then((s) => { if (s === 'on') $('alPush').checked = true; if (s === 'unsupported') { $('alPush').disabled = true; $('alPush').nextElementSibling.textContent = 'Push (denne nettleseren støtter det ikke)'; } });
     $('alCat').focus();
   };

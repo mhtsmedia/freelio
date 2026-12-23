@@ -84,7 +84,7 @@ function folderView(m) {
         <div class="row">${confirmDel ? `<span class="small">Slette mappen? Det du har lagret, forsvinner bare fra denne mappen.</span><button class="btn soft sm" data-a="noDel">Avbryt</button><button class="btn dark sm" data-a="delFolder">Ja, slett</button>`
           : '<button class="btn soft sm" data-a="rename">Gi nytt navn</button><button class="btn ghost sm" data-a="askDel">Slett mappen</button>'}</div></div>`}
     ${note()}
-    ${items.length ? '' : `<div class="empty"><b style="color:var(--fg)">Mappen er tom</b><span>Lagre frilansere med hjertet, og innlegg og oppdrag med lagre-knappen. Da kan du velge denne mappen.</span><div class="row" style="justify-content:center"><a class="btn primary sm" href="sok">Finn frilansere</a><a class="btn soft sm" href="utforsk">Se innlegg</a><a class="btn soft sm" href="oppdrag">Se oppdrag</a></div></div>`}
+    ${items.length ? '' : `<div class="empty"><b>Mappen er tom</b><span>Lagre frilansere med hjertet, og innlegg og oppdrag med lagre-knappen. Da kan du velge denne mappen.</span><div class="row" style="justify-content:center"><a class="btn primary sm" href="sok">Finn frilansere</a><a class="btn soft sm" href="utforsk">Se innlegg</a><a class="btn soft sm" href="oppdrag">Se oppdrag</a></div></div>`}
     ${fr.length ? `<section class="stack"><h2>Frilansere (${fr.length})</h2><div class="cards">${fr.map(({ x, it }) => `<div class="stack" style="gap:6px">${H.fCard(it)}${rm(x)}</div>`).join('')}</div></section>` : ''}
     ${po.length ? `<section class="stack"><h2>Innlegg og videoer (${po.length})</h2><div class="ptiles">${po.map(({ x, it }) => { const f = H.byId(it.fid); return `<div class="ptile"><a class="ptile-img" href="frilanser?id=${encodeURIComponent(it.fid || '')}" aria-label="${f ? 'Innlegg fra ' + esc(f.name) : 'Innlegg'}"><img src="${esc(it.thumb || it.url)}" alt="" loading="lazy">${it.type === 'video' ? `<span class="play-badge">${H.icon('play', 16, 2, 'currentColor')}</span>` : ''}</a>${f ? `<a href="frilanser?id=${f.id}" class="small" style="font-weight:700;color:var(--fg)">${esc(f.name)}</a>` : ''}${it.cap ? `<span class="meta" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.cap)}</span>` : ''}${rm(x)}</div>`; }).join('')}</div></section>` : ''}
     ${jo.length ? `<section class="stack"><h2>Oppdrag (${jo.length})</h2><div class="stack list">${jo.map(({ x, it }) => `<div class="row" style="flex-wrap:nowrap;gap:8px"><div class="grow" style="min-width:0">${H.jobRow(it)}</div>${rm(x)}</div>`).join('')}</div></section>` : ''}
@@ -95,7 +95,7 @@ function render() {
   const main = document.getElementById('main');
   const id = H.qs('mappe');
   const m = id && H.folders().find((x) => x.id === id);
-  if (id && !m) { main.innerHTML = `<div class="wrap section"><div class="empty"><b style="color:var(--fg)">Fant ikke mappen</b><span>Den kan være slettet.</span><a class="btn primary sm" href="lagret">Til Lagret</a></div></div>`; return; }
+  if (id && !m) { main.innerHTML = `<div class="wrap section"><div class="empty"><b>Fant ikke mappen</b><span>Den kan være slettet.</span><a class="btn primary sm" href="lagret">Til Lagret</a></div></div>`; return; }
   document.title = (m ? m.name + ' | Lagret' : 'Lagret') + ' | Freelio';
   main.innerHTML = m ? folderView(m) : overview();
   const nf = document.getElementById('newForm');

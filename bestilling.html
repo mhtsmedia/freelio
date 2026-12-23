@@ -208,6 +208,7 @@ if (H.requireLogin()) {
   }
   document.addEventListener('keydown', (e) => {
     if (lb < 0) return;
+    H.trapTab(e, document.getElementById('lb'));
     if (e.key === 'Escape') { lb = -1; renderLightbox(); }
     if (e.key === 'ArrowRight') H.actions.nav(1);
     if (e.key === 'ArrowLeft') H.actions.nav(-1);

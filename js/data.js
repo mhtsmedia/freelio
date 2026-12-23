@@ -22,11 +22,14 @@ window.HDATA = (function () {
     ['#2F3A4A', '#1D2430', '#E9C77B'], ['#E6D5C3', '#C29C7A', '#FFFFFF'], ['#B3C7C2', '#6E8D86', '#FDF2DA']
   ];
 
+  // Valgene i filtrene på sok.html og kart.html: laveste vurdering, og hvor mange timer som regnes som raskt svar
+  const RATINGS = [4.5, 4.8], FAST_H = 2;
+
   // Bare ekte brukere. Frilansere og oppdrag hentes fra databasen.
   const FREELANCERS = [];
 
   // Oppdrag lagt ut av kunder (oppdragsbørsen)
   const JOBS = [];
 
-  return { CATS, PAL, FREELANCERS, JOBS };
+  return { CATS, PAL, RATINGS, FAST_H, FREELANCERS, JOBS };
 })();
