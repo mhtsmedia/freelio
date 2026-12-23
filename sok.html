@@ -26,9 +26,9 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="preload" href="css/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=e83fc1cd">
+<link rel="stylesheet" href="css/style.css?v=b382e9d8">
 <link rel="stylesheet" href="css/ny.css?v=ddaafd3b" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=79e94277" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=27a6677d" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="sok">
@@ -65,7 +65,7 @@
             <div class="seg"><a href="sok" aria-current="page">Liste</a><a id="maplink" href="kart">Kart</a></div>
           </div>
         </div>
-        <p class="small muted" id="fra" role="status" style="margin:-12px 0 20px;overflow-wrap:anywhere" hidden></p>
+        <p class="small muted" id="fra" role="status" style="margin:-12px 0 20px;overflow-wrap:anywhere"></p>
         <div class="cards" id="results" data-skel="cards:6"></div>
       </section>
     </div>
@@ -77,7 +77,7 @@
 <script src="js/data.js?v=352a5efd"></script>
 <script src="js/config.js?v=20f783f1"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=491f9c15"></script>
+<script src="js/app.js?v=b7b90b12"></script>
 <script src="js/cloud.js?v=1f430c98"></script>
 <script type="text/freelio">
 const F = { q: H.qs('q') || '', sted: H.qs('sted') || '', kat: H.qs('kat') || 'alle' };
@@ -88,6 +88,9 @@ const P = H.placePicker(() => render());
 const HELE = '999', dists = [...$('dist').options].map((o) => o.value);
 let valgtDist = dists.includes(H.qs('avstand')) ? H.qs('avstand') : null;
 const finnSted = () => P.set($('sted').value);
+// Med posisjonen din vises de nærmeste først, i hele landet
+const narmest = () => { if ($('sted').value.trim().toLowerCase() === H.HER.toLowerCase()) $('sort').value = 'near'; };
+H.actions.minPosisjon = () => { $('sted').value = H.HER; narmest(); P.set(H.HER, true); };
 H.actions.finnSted = finnSted;
 H.actions.velgSted = () => { $('sted').focus(); $('sted').select(); };
 H.actions.heleLandet = () => { valgtDist = HELE; render(); };
@@ -103,8 +106,8 @@ function render() {
   const all = H.all();
   const q = $('q').value.trim().toLowerCase();
   const kat = (document.querySelector('input[name=kat]:checked') || {}).value || 'alle';
-  $('dist').value = valgtDist || (P.at.navn ? '25' : HELE);
-  $('distlabel').textContent = P.at.navn ? 'Avstand fra ' + P.at.navn : 'Avstand';
+  $('dist').value = valgtDist || (P.at.navn && !P.at.geo ? '25' : HELE);
+  $('distlabel').textContent = P.at.navn ? 'Avstand fra ' + P.fra() : 'Avstand';
   const dist = +$('dist').value, fra = P.at.pos, avgrens = !!(fra && dist < +HELE), s = $('sort').value;
   const x = { kat, maxp: +$('maxp').value.replace(/\D/g, '') || 0, minr: +document.querySelector('input[name=minr]:checked').value, free: $('free').checked, fast: $('fast').checked };
   const words = q.split(/\s+/).filter(Boolean);
@@ -117,13 +120,12 @@ function render() {
   const antall = list.length, ukjente = avgrens ? list.filter((f) => f.km === null) : [];
   if (avgrens) list = list.filter((f) => f.km !== null && f.km <= dist);
   const vilHa = s === 'near' || dist < +HELE;
-  $('fra').hidden = !P.at.navn && !vilHa;
-  H.draw($('fra'), $('fra').hidden ? '' : P.text('frilansere', vilHa));
+  H.draw($('fra'), P.text('frilansere', vilHa));
   const catName = kat === 'alle' ? 'fotografer og videografer' : H.cat(kat).name.toLowerCase();
   $('rh').textContent = `${list.length} treff på ${q ? '«' + $('q').value.trim() + '»' : catName}`;
   const kort = (f, nr) => H.fCard(f, { cmp: true, cat: kat, nr, away: fra && H.awayTxt(f.km) });
   H.draw($('results'), (list.length ? list.map(kort).join('')
-    : antall ? H.empty(`Ingen treff innen ${dist} km fra ${H.esc(P.at.navn)}.`, `${antall} ${antall === 1 ? 'frilanser passer' : 'frilansere passer'} hvis du ser i hele landet.`, '<button class="btn primary sm" type="button" data-a="heleLandet">Vis hele landet</button>', true)
+    : antall ? H.empty(`Ingen treff innen ${dist} km fra ${H.esc(P.fra())}.`, `${antall} ${antall === 1 ? 'frilanser passer' : 'frilansere passer'} hvis du ser i hele landet.`, '<button class="btn primary sm" type="button" data-a="heleLandet">Vis hele landet</button>', true)
     : H.empty('Ingen treff med disse filtrene.', 'Prøv et annet ord, øk avstanden eller legg ut et oppdrag, så kommer frilanserne til deg.', '<a class="btn primary sm" href="ny-annonse">Legg ut oppdrag</a>', true))
     + (ukjente.length ? `<div class="stack" style="grid-column:1/-1;gap:4px;margin-top:8px"><h2 style="font-size:18px">Uten kjent avstand (${ukjente.length})</h2><span class="hint">Disse mangler posisjon, så vi vet ikke hvor langt unna de er. Se på stedet i profilen.</span></div>${ukjente.map(kort).join('')}` : ''));
   const bar = $('cmpbar');
@@ -151,7 +153,7 @@ $('q').addEventListener('input', render);
 $('clear').addEventListener('click', () => { document.querySelector('input[name=kat][value=alle]').checked = true; valgtDist = null; $('maxp').value = ''; document.querySelector('input[name=minr][value="0"]').checked = true; $('free').checked = false; $('fast').checked = false; $('q').value = ''; render(); });
 $('ftoggle').addEventListener('click', (e) => { const o = $('side').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
 H.boot(render);
-if (F.sted) finnSted();
+if (F.sted) { narmest(); finnSted(); }
 </script>
 </body>
 </html>

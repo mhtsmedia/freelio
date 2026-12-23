@@ -104,6 +104,12 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:109px
 .fs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 .fs-head h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .fs-head a{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--accent-ink)}
+.fs-her{min-height:24px;margin:-16px 0 16px;font-size:14px;line-height:24px;color:var(--muted)}
+.fs-her button{position:relative;display:inline-flex;align-items:center;vertical-align:top;height:24px;gap:8px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--accent-ink);cursor:pointer}
+.fs-her button::after{content:"";position:absolute;inset:-8px -4px}
+.fs-her button:hover,.fs-her a{text-decoration:underline;text-underline-offset:3px}
+.fs-her svg{width:16px;height:16px;flex:none}
+.fs-her span{display:flex}
 .fs-head a:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* frilanserkort */
@@ -170,6 +176,7 @@ html[data-design="finn"] body[data-page="index"] #site-header:empty{height:109px
   .fs-ci svg{width:26px;height:26px}
   .fs-sec{margin-top:44px}
   .fs-head{margin-bottom:12px}
+  .fs-her{margin:-8px 0 12px}
   .fs-head h2{font-size:20px}
   .fs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
   .fs-card .ph,.fs-grid .sk-img{aspect-ratio:5/4}

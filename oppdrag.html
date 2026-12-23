@@ -26,9 +26,9 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="preload" href="css/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=e83fc1cd">
+<link rel="stylesheet" href="css/style.css?v=b382e9d8">
 <link rel="stylesheet" href="css/ny.css?v=ddaafd3b" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=79e94277" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=27a6677d" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="oppdrag">
@@ -62,7 +62,7 @@
 <script src="js/data.js?v=352a5efd"></script>
 <script src="js/config.js?v=20f783f1"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=491f9c15"></script>
+<script src="js/app.js?v=b7b90b12"></script>
 <script src="js/varsler.js?v=2e6db835"></script>
 <script src="js/cloud.js?v=1f430c98"></script>
 <script type="text/freelio">
@@ -74,6 +74,8 @@ const P = H.placePicker(() => render(), () => { const p = H.S.profile, pos = H.p
 $('sted').value = H.clip(H.qs('sted'), 60) || P.at.navn;
 const finnSted = () => P.set($('sted').value);
 H.actions.finnSted = finnSted;
+const narmest = () => { if ($('sted').value.trim().toLowerCase() === H.HER.toLowerCase()) $('sort').value = 'near'; };
+H.actions.minPosisjon = () => { $('sted').value = H.HER; narmest(); P.set(H.HER, true); };
 H.actions.velgSted = () => { $('side').classList.add('open'); $('ftoggle').setAttribute('aria-expanded', true); $('sted').focus(); $('sted').select(); };
 $('fcat').innerHTML = H.catRadios(k0);
 // Vises bare når listen er tom, tydelig merket. De kan ikke åpnes eller få tilbud.
@@ -103,7 +105,7 @@ function render() {
   // Med avstandsfilter får oppdrag uten posisjon sin egen liste, så de verken forsvinner eller ser ut som treff
   const ukjente = avgrens ? list.filter((j) => j.km === null) : [];
   if (avgrens) list = list.filter((j) => j.km !== null && j.km <= dist);
-  const rad = (j) => H.jobRow(j, fra ? H.awayTxt(j.km) : undefined), innen = avgrens ? ` innen ${dist} km fra ${P.at.navn}` : '';
+  const rad = (j) => H.jobRow(j, fra ? H.awayTxt(j.km) : undefined), innen = avgrens ? ` innen ${dist} km fra ${P.fra()}` : '';
   $('count').textContent = list.length + ' oppdrag' + innen;
   const info = P.text('oppdrag', dist > 0 || s === 'near'); if (info !== fraVist) $('fra').innerHTML = fraVist = info;
   $('list').innerHTML = (list.length ? list.map(rad).join('')
@@ -115,7 +117,7 @@ function render() {
 $('side').addEventListener('change', (e) => (e.target.id === 'sted' ? finnSted() : render())); $('minb').addEventListener('input', render); $('sort').addEventListener('change', render);
 $('ftoggle').addEventListener('click', (e) => { const o = $('side').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
 // Varsel om nye oppdrag, fylt ut fra filtrene. Er du ikke logget inn, går turen om innloggingen og tilbake hit.
-const filtre = () => ({ cat: document.querySelector('input[name=kat]:checked').value, km: +$('dist').value, place: H.clip($('sted').value, 60) });
+const filtre = () => ({ cat: document.querySelector('input[name=kat]:checked').value, km: +$('dist').value, place: P.at.geo ? '' : H.clip($('sted').value, 60) }); // varsler trenger et stedsnavn, og posisjonen lagres ikke
 H.actions.alertMe = () => {
   const f = filtre();
   if (H.S.user) return H.alerts.open(f);
@@ -130,7 +132,7 @@ H.boot(() => {
     H.actions.alertMe();
   }
 });
-if (H.qs('sted')) finnSted();
+if (H.qs('sted')) { narmest(); finnSted(); }
 </script>
 </body>
 </html>
