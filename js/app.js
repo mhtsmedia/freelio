@@ -504,9 +504,11 @@
       || `<div class="empty" style="grid-column:1/-1"><b style="color:var(--fg)">Ingen frilansere her akkurat nå</b><span>Legg ut oppdraget, så kan frilansere sende deg tilbud.</span><a class="btn primary sm" href="ny-annonse?kat=${kats[0]}">Legg ut oppdrag</a></div>`;
     const pris = list.map((f) => +f.from).filter((n) => n > 0);
     const min = Math.min(...pris), max = Math.max(...pris);
+    // from er den billigste pakken på profilen, også når den gjelder et annet fagfelt
+    const obs = ' Det er den billigste pakken på profilen, og den kan gjelde en annen type jobb. Spør frilanseren om prisen for din.';
     document.getElementById('ffPris').textContent = !pris.length ? ''
-      : min === max ? `Startprisen på Freelio er ${H.kr(min)} akkurat nå.`
-        : `Startprisene på Freelio går fra ${H.kr(min)} til ${H.kr(max)} akkurat nå.`;
+      : min === max ? `Startprisen på Freelio er ${H.kr(min)} akkurat nå.${obs}`
+        : `Startprisene på Freelio går fra ${H.kr(min)} til ${H.kr(max)} akkurat nå.${obs}`;
   };
 
   /* ---------- lagret i mapper ---------- */
