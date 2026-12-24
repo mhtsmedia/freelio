@@ -69,11 +69,11 @@ env.VAPID_PUBLIC_KEY = b64(await crypto.subtle.exportKey('raw', vapid.publicKey)
 env.VAPID_PRIVATE_KEY = (await crypto.subtle.exportKey('jwk', vapid.privateKey)).d;
 for (const [n, id] of Object.entries(navn)) await pg.query('insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ($1, $2, $3, $4)',
   [id, `https://fcm.googleapis.com/${n}`, b64(await crypto.subtle.exportKey('raw', ua.publicKey)), b64(crypto.getRandomValues(new Uint8Array(16)))]);
-let mails = [], pushes = [], resendNede = false;
+let mails = [], pushes = [], resendNede = false, domeneKlart = true;
 const J = (x, status = 200) => new Response(x === undefined ? '' : JSON.stringify(x), { status });
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url), body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
-  if (u.host === 'api.resend.com') { if (resendNede) return J({ message: 'nede' }, 500); mails.push(...body); return J({ data: body.map((_, i) => ({ id: 'm' + i })) }); }
+  if (u.host === 'api.resend.com') { if (resendNede) return J({ message: 'nede' }, 500); if (!domeneKlart && /freelio\.no/.test(body[0].from)) return J({ message: 'domenet er ikke godkjent' }, 403); mails.push(...body); return J({ data: body.map((_, i) => ({ id: 'm' + i })) }); }
   if (u.host === 'fcm.googleapis.com') { pushes.push(u.pathname.slice(1)); return new Response('', { status: 201 }); }
   if (u.host !== 'db.test.invalid') throw new Error('Uventet kall til ' + u.host);
   const t = u.pathname.replace('/rest/v1/', ''), q = u.searchParams;
@@ -82,6 +82,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (t === 'rpc/job_alert_unsubscribe') return J((await kall('select public.job_alert_unsubscribe($1) as ok', [body.p_token]))[0].ok);
   if (t === 'push_log') { try { await kall('insert into public.push_log (kind, ref) values ($1, $2)', [body.kind, body.ref]); return J(undefined, 201); } catch (e) { return J({}, e.code === '23505' ? 409 : 500); } }
   if (t === 'jobs') return J(await kall('select id, status, data, created_at from public.jobs where id = $1', [q.get('id').slice(3)]));
+  if (t === 'bug_reports') return J(q.get('id') ? await kall('select id, kind, what, email, info, created_at from public.bug_reports where id = $1', [q.get('id').slice(3)]) : await kall('select id from public.bug_reports where created_at >= $1 limit 51', [q.get('created_at').slice(4)]));
+  if (t === 'admins') return J(await kall('select user_id from public.admins'));
   if (t === 'push_subscriptions') return J(await kall('select id, endpoint, p256dh, auth from public.push_subscriptions where user_id = any($1::uuid[])', [q.get('user_id').slice(4, -1).split(',')]));
   throw new Error('Uventet tabell: ' + t);
 };
@@ -133,6 +135,36 @@ o = await oppdrag({ budget: null, lat: 59.89, lng: 10.52 });
 ok('Oppdrag uten budsjett kan legges ut', o.calls.length === 1 && til() === 'baremail,dobbel,oslo', til());
 ok('Varselet nevner ikke et budsjett som mangler', mails.every((m) => !/Budsjett|null/.test(m.text + m.html)));
 for (const b of [0, -1, 1000001, '9000', true]) await nekt('Ugyldig budsjett stoppes: ' + JSON.stringify(b), () => oppdrag({ budget: b }));
+
+/* ---------- kontaktskjemaet på hjelp.html ---------- */
+await pg.query('insert into public.admins (user_id) values ($1)', [navn.bareMail]);
+const kontakt = async (rad = {}) => {
+  mails = []; pushes = []; await pg.exec('delete from net.calls');
+  const r = { kind: 'kontakt', what: 'Hei <b>dere</b>\nLinje to', email: 'kunde@test.invalid', info: { navn: 'Kari', oppdrag: 'Bryllup i Bergen' }, ...rad };
+  await som(null, 'insert into public.bug_reports (kind, what, page, email, info) values ($1, $2, $3, $4, $5)', [r.kind, r.what, 'hjelp', r.email, r.info], 'anon');
+  const c = (await pg.query('select body from net.calls')).rows[0].body;
+  return { c, svar: (await post(c)).body };
+};
+let k = await kontakt();
+ok('Uten KONTAKT_EPOST går bare push', mails.length === 0 && k.svar.mailed === 0 && enh() === 'bareMail', [k.svar, pushes]);
+env.KONTAKT_EPOST = 'oss@test.invalid'; k = await kontakt();
+ok('Kontaktmeldingen kommer på e-post til oss, og push går', mails.length === 1 && mails[0].to[0] === 'oss@test.invalid' && k.svar.mailed === 1 && enh() === 'bareMail', [k.svar, mails]);
+ok('«Svar» går til kunden', mails[0].reply_to?.[0] === 'kunde@test.invalid');
+ok('Navn, oppdrag og melding er med', ['Kari', 'Bryllup i Bergen', 'Linje to'].every((s) => mails[0].text.includes(s) && mails[0].html.includes(s)));
+ok('Teksten i meldingen kan ikke bli HTML', !mails[0].html.includes('<b>dere') && mails[0].html.includes('&lt;b&gt;dere'));
+ok('Samme melding sendes ikke igjen', (await post(k.c)).body.skipped === 'allerede varslet' && mails.length === 1);
+k = await kontakt({ kind: 'virker-ikke', info: { navn: 'Kari', skjema: 'kontakt' } });
+ok('Reserveløsningen i skjemaet gir også e-post', mails.length === 1, k.svar);
+k = await kontakt({ kind: 'virker-ikke', info: {} });
+ok('Vanlige feilmeldinger sendes ikke på e-post', mails.length === 0 && enh() === 'bareMail', k.svar);
+domeneKlart = false; k = await kontakt(); domeneKlart = true;
+ok('Uten godkjent domene brukes Resends avsender', mails.length === 1 && mails[0].from.includes('onboarding@resend.dev') && k.svar.mailed === 1, [k.svar, mails]);
+resendNede = true; k = await kontakt(); resendNede = false;
+ok('Push går selv om e-posten feiler', k.svar.mailed === 0 && enh() === 'bareMail', k.svar);
+k = await kontakt({ email: 'a@b.no, c@d.no' });
+ok('Ugyldig adresse gir e-post uten svaradresse', mails.length === 1 && !mails[0].reply_to, mails);
+await pg.exec(`insert into public.bug_reports (kind, what) select 'liten', 'Testfeil ' || i from generate_series(1, 45) i`); k = await kontakt();
+ok('Høyst 50 i døgnet på e-post, push går fortsatt', mails.length === 0 && enh() === 'bareMail', k.svar);
 
 /* ---------- avmelding ---------- */
 const g = await handle(new Request(`https://db.test.invalid/functions/v1/varsle?avmeld=${kode(m1)}`));

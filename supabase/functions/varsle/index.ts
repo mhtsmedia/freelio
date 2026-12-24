@@ -13,6 +13,8 @@
 // har lagret (job_alert_targets i database/oppdragsvarsel.sql). Hver person får høyst én e-post og ett push-varsel per oppdrag.
 // E-post sendes med Resend og krever Secret RESEND_API_KEY. Uten nøkkelen sendes bare push.
 // Avsender er varsel@freelio.no. Vil du bruke en annen, legg inn Secret EMAIL_FROM, for eksempel: Freelio <hei@freelio.no>
+// Meldinger fra kontaktskjemaet på hjelp.html sendes også på e-post til adressen i Secret KONTAKT_EPOST. «Svar» går til kunden.
+// Er freelio.no ikke godkjent i Resend ennå, brukes Resends egen avsender. Den når bare adressen Resend-kontoen er laget med.
 // Avmelding fra e-posten: POST til ?avmeld=<kode> (knappen i e-postprogrammet), eller
 // { "type": "avmeld", "id": "<kode>" } fra avmeld.html. Det krever ikke innlogging.
 // Nettsiden kan også be om et testvarsel til din egen enhet: { "type": "test" } med innloggingen din.
@@ -209,6 +211,35 @@ async function sendMails(mails, ref) {
   return sent;
 }
 
+// E-posten til oss når noen bruker kontaktskjemaet
+export function contactMail(r, to) {
+  const i = r.info || {}, navn = line(i.navn, 80) || "Ukjent navn", fra = line(r.email, 254);
+  const facts = [["Navn", navn], ["E-post", fra], ["Gjelder oppdrag", line(i.oppdrag, 200) || "Nei"]];
+  const url = `${SITE}meld-feil#admin`, font = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;";
+  return {
+    from: env("EMAIL_FROM") || "Freelio <varsel@freelio.no>",
+    to: [to],
+    ...(/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(fra) ? { reply_to: [fra] } : {}),
+    subject: `Kontaktskjema: ${navn}`,
+    text: `${facts.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${r.what}\n\nSvar på denne e-posten for å svare kunden.\nAlle meldinger: ${url}\n`,
+    html: `<!doctype html><html lang="no"><head><meta charset="utf-8"><title>Kontaktskjema</title></head><body style="margin:0;padding:24px;${font}font-size:16px;line-height:24px;color:#1A1D21;">
+${facts.map(([k, v]) => `<p style="margin:0 0 4px;"><span style="color:#5A626C;">${k}:</span> ${esc(v)}</p>`).join("\n")}
+<p style="margin:20px 0;white-space:pre-line;">${esc(r.what)}</p>
+<p style="margin:0;font-size:13px;line-height:20px;color:#5A626C;">Svar på denne e-posten for å svare kunden. <a href="${url}" style="color:#5A626C;">Alle meldinger</a></p>
+</body></html>`,
+  };
+}
+
+// Høyst 50 i døgnet, så noen som misbruker skjemaet, ikke bruker opp e-postene i Resend. Push og lista går uansett.
+async function mailContact(r) {
+  const to = secret("KONTAKT_EPOST");
+  if (!to) return 0;
+  const day = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  if (((await db(`bug_reports?created_at=gte.${day}&select=id&limit=51`)) || []).length > 50) return 0;
+  const m = contactMail(r, to), ref = "kontakt/" + r.id;
+  return (await sendMails([m], ref)) || (await sendMails([{ ...m, from: "Freelio <onboarding@resend.dev>" }], ref + "/reserve"));
+}
+
 async function notifyJob(id) {
   const j = await one(`jobs?id=eq.${id}&select=id,status,data,created_at`);
   if (!j || j.status !== "open" || !fresh(j.created_at)) return { sent: 0, skipped: "ikke ny" };
@@ -256,12 +287,13 @@ async function pushTo(users, note) {
 // Finner mottakerne og teksten i varselet. Gir null hvis det ikke skal varsles.
 async function build(type, id) {
   if (type === "bug") {
-    const r = await one(`bug_reports?id=eq.${id}&select=id,kind,what,created_at`);
+    const r = await one(`bug_reports?id=eq.${id}&select=id,kind,what,email,info,created_at`);
     if (!r || !fresh(r.created_at)) return null;
+    const kontakt = r.kind === "kontakt" || r.info?.skjema === "kontakt";
     const admins = ((await db("admins?select=user_id")) || []).map((a) => a.user_id);
-    if (!admins.length) return null;
+    if (!admins.length && !kontakt) return null;
     const label = { liten: "Småting", "virker-ikke": "Virker ikke", stopper: "Stopper" }[r.kind] || "Feil";
-    return { to: admins, note: { title: r.kind === "kontakt" ? "Ny melding fra kontaktskjemaet" : `Ny feilmelding: ${label}`, body: cut(r.what, 140), url: `${SITE}meld-feil#admin`, tag: "feil-" + r.id } };
+    return { to: admins, contact: kontakt ? r : null, note: { title: kontakt ? "Ny melding fra kontaktskjemaet" : `Ny feilmelding: ${label}`, body: cut(r.what, 140), url: `${SITE}meld-feil#admin`, tag: "feil-" + r.id } };
   }
   if (type === "offer") {
     const o = await one(`offers?id=eq.${id}&select=id,job_id,freelancer_id,price,created_at`);
@@ -325,9 +357,11 @@ export async function handle(req) {
       if (!b) return json({ sent: 0, skipped: "ikke ny" });
       if (!(await claim(type, id))) return json({ sent: 0, skipped: "allerede varslet" });
     }
+    // E-posten skal aldri stoppe push-varselet
+    const mail = b.contact ? { mailed: await mailContact(b.contact).catch((e) => { console.error("kontakt", e && e.name); return 0; }) } : {};
     const to = [].concat(b.to).filter((x) => UUID.test(String(x)));
-    if (!to.length) return json({ sent: 0, skipped: "ingen mottaker" });
-    return json(await pushTo(to, b.note));
+    if (!to.length) return json({ sent: 0, skipped: "ingen mottaker", ...mail });
+    return json({ ...(await pushTo(to, b.note)), ...mail });
   } catch (e) {
     console.error(e);
     return json({ error: "Kunne ikke sende varsel" }, 500);

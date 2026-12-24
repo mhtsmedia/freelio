@@ -115,6 +115,7 @@ Gjør dette i denne rekkefølgen, før sidene publiseres:
 - **Avmelding:** alle e-postene har en lenke til `avmeld.html`, som virker uten innlogging. Knappen «Avslutt abonnement» i Gmail og andre e-postprogrammer virker også. Begge slår av e-post på alle varslene til personen. Push slås av på Min side.
 - **Område:** `ny-annonse.html` lagrer en omtrentlig posisjon på nye oppdrag, og avstanden regnes i luftlinje. Mangler posisjonen, må stedsnavnet i varselet stå i området på oppdraget.
 - **Avstandsfilteret på `oppdrag.html`** bruker samme formel (`H.distKm` i `js/app.js`). Det regner fra posisjonen i frilanserprofilen, eller fra et sted brukeren skriver. Oppdrag uten posisjon vises for seg selv under «Uten kjent avstand».
+- **Kontaktskjemaet:** meldinger fra `hjelp.html` sendes også på e-post til adressen i Secret `KONTAKT_EPOST`, høyst 50 i døgnet. «Svar» går rett til kunden. Før freelio.no er godkjent i Resend, kommer e-posten bare fram hvis Resend-kontoen er laget med den samme adressen.
 - **Grenser:** hver bruker kan ha 10 varsler. Gratis på Resend er 100 e-poster per dag og 3000 per måned.
 - **Test uten å sende noe:** `node tools/test-oppdragsvarsel.mjs <mappe>` kjører SQL-filene og funksjonen mot en database i minnet. Første linjer i filen viser hvordan den settes opp.
 
