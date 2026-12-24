@@ -202,7 +202,7 @@ filer as (
          when exists (select 1 from storage.buckets where id = 'oppdrag' and not public and file_size_limit <= 5242880
                         and allowed_mime_types <@ array['image/webp', 'image/jpeg']) then 'OK'
          else 'ÅPEN' end,
-    'Kjør supabase/migrations/20261223214500_oppdragsbilder.sql.'
+    'Kjør supabase/migrations/20261224123033_oppdragsbilder.sql.'
 ),
 
 -- Fra database/sjekkliste.sql

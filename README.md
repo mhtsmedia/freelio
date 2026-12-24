@@ -27,7 +27,7 @@ Ny endring: lag en fil `ÅÅÅÅMMDDTTMMSS_navn.sql` i `supabase/migrations/`, l
 
 `database/opprydding.sql` (desember 2026) skal kjøres sist, siden de andre filene legger inn eldre utgaver av tilgangsreglene. Den gjør reglene raskere uten å endre hvem som ser hva, fjerner rettigheter som ikke brukes, og gir kontaktskjemaet sin egen type.
 
-`supabase/migrations/20261223214500_oppdragsbilder.sql` slår på referansebilder på oppdrag. Kunden kan legge ved høyst 5 bilder. De ligger i den private mappen `oppdrag`, bare innloggede ser dem, og de slettes sammen med annonsen. Kjør den før koden legges ut. Uten den får kunden beskjed om at bildene ikke kan lastes opp, men kan legge ut oppdraget uten.
+`supabase/migrations/20261224123033_oppdragsbilder.sql` slår på referansebilder på oppdrag. Kunden kan legge ved høyst 5 bilder. De ligger i den private mappen `oppdrag`, bare innloggede ser dem, og de slettes sammen med annonsen. Uten den får kunden beskjed om at bildene ikke kan lastes opp, men kan legge ut oppdraget uten.
 
 ### Automatiske sjekker
 
@@ -210,7 +210,11 @@ js/app.js       Felles kode: lagring, meny, cookies, kort, filtre, dialoger og m
 
 ### Posisjonen til brukeren
 
-«Bruk min posisjon» finnes på forsiden, i søket, på kartet og på oppdragslisten (`H.finnHer` i `js/app.js`). Nettleseren spør om lov bare når brukeren trykker på knappen. Posisjonen brukes til å sortere etter avstand, og den lagres ikke, sendes ikke til databasen og står ikke i adressen (der står bare `?sted=Min posisjon`). Varsler om oppdrag bruker fortsatt et stedsnavn.
+Nettleseren spør om posisjonen når forsiden åpnes (`H.herVedStart` i `js/app.js`), høyst én gang i måneden, og når noen sorterer etter «Nærmest» i søket eller på oppdragslisten uten å ha skrevet et sted. Det finnes ingen egne lenker eller knapper for det. Posisjonen brukes til å sortere etter avstand, og den lagres ikke, sendes ikke til databasen og står ikke i adressen (der står bare `?sted=Min posisjon`). Varsler om oppdrag bruker fortsatt et stedsnavn.
+
+### Rekkefølgen på frilanserne
+
+«Finn frilanser» og kartet starter med «Tilfeldig» (`H.blandet` i `js/app.js`): listen flytter seg ett hakk hver dag og er lik for alle den dagen. Slik står alle øverst like mange dager, også nye frilansere uten omtaler. Kunden kan selv velge vurdering, avstand, pris, svartid eller antall oppdrag. Forsiden har sin egen rekkefølge.
 
 ### Mål i designet
 

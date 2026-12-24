@@ -26,9 +26,9 @@
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://hweftjtulzjripkkbdeb.supabase.co" crossorigin>
 <link rel="preload" href="css/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=b87f3f81">
+<link rel="stylesheet" href="css/style.css?v=337033c6">
 <link rel="stylesheet" href="css/ny.css?v=ddaafd3b" id="ny-css">
-<link rel="stylesheet" href="css/finn.css?v=27a6677d" id="finn-css">
+<link rel="stylesheet" href="css/finn.css?v=79e94277" id="finn-css">
 <script src="js/design.js?v=4e33ce63"></script>
 </head>
 <body data-page="sok">
@@ -61,11 +61,11 @@
           <h1 id="rh" style="font-size:24px">Finn fotograf eller videograf</h1>
           <div class="row">
             <button class="btn soft sm filters-toggle" type="button" id="ftoggle" aria-expanded="false">Filtre</button>
-            <label class="row small" style="gap:8px">Sorter <select class="inp sm" id="sort"><option value="rating">Best vurdert</option><option value="near">Nærmest</option><option value="price">Lavest pris</option><option value="fast">Raskest svar</option><option value="jobs">Flest oppdrag</option></select></label>
+            <label class="row small" style="gap:8px">Sorter <select class="inp sm" id="sort"><option value="mix">Tilfeldig</option><option value="rating">Best vurdert</option><option value="near">Nærmest</option><option value="price">Lavest pris</option><option value="fast">Raskest svar</option><option value="jobs">Flest oppdrag</option></select></label>
             <div class="seg"><a href="sok" aria-current="page">Liste</a><a id="maplink" href="kart">Kart</a></div>
           </div>
         </div>
-        <p class="small muted" id="fra" role="status" style="margin:-12px 0 20px;overflow-wrap:anywhere"></p>
+        <p class="small muted" id="fra" role="status" style="margin:-12px 0 20px;overflow-wrap:anywhere" hidden></p>
         <div class="cards" id="results" data-skel="cards:6"></div>
       </section>
     </div>
@@ -77,8 +77,8 @@
 <script src="js/data.js?v=352a5efd"></script>
 <script src="js/config.js?v=20f783f1"></script>
 <script src="js/vendor/supabase-2.117.3.js"></script>
-<script src="js/app.js?v=3dfe91ee"></script>
-<script src="js/cloud.js?v=0f0f3594"></script>
+<script src="js/app.js?v=0957f12d"></script>
+<script src="js/cloud.js?v=9a5e5059"></script>
 <script type="text/freelio">
 const F = { q: H.qs('q') || '', sted: H.qs('sted') || '', kat: H.qs('kat') || 'alle' };
 const $ = (id) => document.getElementById(id);
@@ -88,9 +88,8 @@ const P = H.placePicker(() => render());
 const HELE = '999', dists = [...$('dist').options].map((o) => o.value);
 let valgtDist = dists.includes(H.qs('avstand')) ? H.qs('avstand') : null;
 const finnSted = () => P.set($('sted').value);
-// Med posisjonen din vises de nærmeste først, i hele landet
-const narmest = () => { if ($('sted').value.trim().toLowerCase() === H.HER.toLowerCase()) $('sort').value = 'near'; };
-H.actions.minPosisjon = () => { $('sted').value = H.HER; narmest(); P.set(H.HER, true); };
+// «Nærmest» uten et sted: nettleseren spør om posisjonen, og de nærmeste vises først, i hele landet
+const herfra = async () => { $('sort').value = 'near'; $('sted').value = H.HER; await P.set(H.HER); if (P.at.geo && !P.at.pos) $('sted').value = ''; };
 H.actions.finnSted = finnSted;
 H.actions.velgSted = () => { $('sted').focus(); $('sted').select(); };
 H.actions.heleLandet = () => { valgtDist = HELE; render(); };
@@ -111,16 +110,18 @@ function render() {
   const dist = +$('dist').value, fra = P.at.pos, avgrens = !!(fra && dist < +HELE), s = $('sort').value;
   const x = { kat, maxp: +$('maxp').value.replace(/\D/g, '') || 0, minr: +document.querySelector('input[name=minr]:checked').value, free: $('free').checked, fast: $('fast').checked };
   const words = q.split(/\s+/).filter(Boolean);
-  let list = all.filter((f) => H.matchFilter(f, x)
-    && words.every((w) => (f.name + ' ' + f.role + ' ' + f.tags.join(' ') + ' ' + (f.niches || [f.cat]).map((n) => H.cat(n).name).join(' ') + ' ' + f.area).toLowerCase().includes(w.replace(/er$|en$/, ''))))
+  let list = H.blandet(all.filter((f) => H.matchFilter(f, x)
+    && words.every((w) => (f.name + ' ' + f.role + ' ' + f.tags.join(' ') + ' ' + (f.niches || [f.cat]).map((n) => H.cat(n).name).join(' ') + ' ' + f.area).toLowerCase().includes(w.replace(/er$|en$/, '')))))
     .map((f) => Object.assign({}, f, { km: H.kmTo(fra, f) }));
   const sorters = { rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews, near: H.byKm, price: (a, b) => a.from - b.from, fast: (a, b) => a.respH - b.respH, jobs: (a, b) => b.jobs - a.jobs };
-  list.sort(sorters[s]);
+  // «Tilfeldig» er blandingen fra H.blandet. Den avgjør også når to står likt i de andre valgene.
+  if (sorters[s]) list.sort(sorters[s]);
   // Med avstandsfilter får frilansere uten posisjon sin egen liste, så de verken forsvinner eller ser ut som treff
   const antall = list.length, ukjente = avgrens ? list.filter((f) => f.km === null) : [];
   if (avgrens) list = list.filter((f) => f.km !== null && f.km <= dist);
   const vilHa = s === 'near' || dist < +HELE;
-  H.draw($('fra'), P.text('frilansere', vilHa));
+  $('fra').hidden = !P.at.navn && !P.at.geo && !vilHa;
+  H.draw($('fra'), $('fra').hidden ? '' : P.text('frilansere', vilHa));
   const catName = kat === 'alle' ? 'fotografer og videografer' : H.cat(kat).name.toLowerCase();
   $('rh').textContent = `${list.length} treff på ${q ? '«' + $('q').value.trim() + '»' : catName}`;
   const kort = (f, nr) => H.fCard(f, { cmp: true, cat: kat, nr, away: fra && H.awayTxt(f.km) });
@@ -147,13 +148,13 @@ H.actions.clearCmp = () => { H.S.cmp = []; H.save(); render(); };
 $('side').addEventListener('change', (e) => { if (e.target.id === 'dist') valgtDist = e.target.value; render(); });
 $('sted').addEventListener('change', finnSted);
 $('maxp').addEventListener('input', render);
-$('sort').addEventListener('change', render);
+$('sort').addEventListener('change', () => { if ($('sort').value === 'near' && !P.at.navn) herfra(); else render(); });
 $('sform').addEventListener('submit', (e) => { e.preventDefault(); finnSted(); render(); });
 $('q').addEventListener('input', render);
 $('clear').addEventListener('click', () => { document.querySelector('input[name=kat][value=alle]').checked = true; valgtDist = null; $('maxp').value = ''; document.querySelector('input[name=minr][value="0"]').checked = true; $('free').checked = false; $('fast').checked = false; $('q').value = ''; render(); });
 $('ftoggle').addEventListener('click', (e) => { const o = $('side').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); });
 H.boot(render);
-if (F.sted) { narmest(); finnSted(); }
+if (F.sted === H.HER) herfra(); else if (F.sted) finnSted();
 </script>
 </body>
 </html>

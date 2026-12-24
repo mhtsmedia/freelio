@@ -467,7 +467,7 @@
 
   /* ---------- referansebilder på oppdrag ---------- */
   // Privat mappe med stien <oppdrag-id>/<bilde-id>. Reglene i databasen lar bare innloggede se bildene, og bare så lenge
-  // oppdraget finnes (supabase/migrations/20261223214500_oppdragsbilder.sql).
+  // oppdraget finnes (supabase/migrations/20261224123033_oppdragsbilder.sql).
   const jobImagePaths = (j) => (j ? H.jobImages(j).map((n) => `${j.id}/${n}`) : []);
   // Lagrer ett bilde og gir tilbake navnet som skal stå i oppdraget. Navnet er det samme når kunden prøver igjen,
   // så et bilde som kom frem før nettet falt ut, ikke lagres to ganger.
