@@ -346,13 +346,17 @@
   // Alle kan sende inn. Bare admin kan lese og endre status. Mangler tabellen, sier vi hva som må kjøres.
   const bugTable = (e) => (/does not exist|schema cache|PGRST205|42P01/i.test((e && (e.message || e.code)) || '') ? 'Meld feil er ikke slått på ennå. Kjør database/feil.sql i Supabase.' : errText(e));
   H.reportBug = async (r) => {
-    const res = await sb.from('bug_reports').insert({ kind: r.kind, what: r.what, expected: r.expected || '', page: r.page || '', email: r.email || '', info: r.info || {} });
+    const send = (kind, info) => sb.from('bug_reports').insert({ kind, what: r.what, expected: r.expected || '', page: r.page || '', email: r.email || '', info });
+    let res = await send(r.kind, r.info || {});
+    // Kjøres en eldre SQL-fil på nytt, godtar ikke databasen typen «kontakt» lenger (database/opprydding.sql, punkt 5).
+    // Meldingen skal fram likevel, merket i info så lista på meld-feil#admin viser den som Kontakt.
+    if (res.error && r.kind === 'kontakt' && /bug_reports_kind_check/.test(res.error.message || '')) res = await send('virker-ikke', { ...r.info, skjema: 'kontakt' });
     if (res.error) throw new Error(bugTable(res.error));
   };
   H.bugReports = async () => {
     const res = await sb.from('bug_reports').select('id,kind,what,expected,page,email,info,status,created_at').order('created_at', { ascending: false }).limit(200);
     if (res.error) throw new Error(bugTable(res.error));
-    return res.data;
+    return res.data.map((r) => (r.info && r.info.skjema === 'kontakt' ? { ...r, kind: 'kontakt' } : r));
   };
   H.setBugStatus = async (id, status) => {
     const res = await sb.from('bug_reports').update({ status }).eq('id', id);
